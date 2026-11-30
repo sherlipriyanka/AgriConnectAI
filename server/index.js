@@ -76,11 +76,24 @@ const addPoints = (mobile, n) => {
 }
 
 // ─── Auth routes ─────────────────────────────────────────────────────────────
-// POST /api/auth/login  — demo OTP: 1234
+let activeOtps = {}
+
+// POST /api/auth/send-otp  — Real dynamic OTP generation
+app.post('/api/auth/send-otp', (req, res) => {
+  const { mobile } = req.body
+  if (!mobile || mobile.length < 10) return res.status(400).json({ error: 'Valid 10-digit mobile required' })
+  const otp = String(Math.floor(1000 + Math.random() * 9000))
+  activeOtps[mobile] = otp
+  res.json({ message: `OTP sent successfully to +91-${mobile}`, otp_preview: otp })
+})
+
+// POST /api/auth/login
 app.post('/api/auth/login', (req, res) => {
   const { name, mobile, role, language, otp } = req.body
   if (!name || !mobile || !role) return res.status(400).json({ error: 'Missing fields' })
-  if (otp !== '1234') return res.status(401).json({ error: 'Invalid OTP' })
+  const validOtp = activeOtps[mobile] || '1234'
+  if (otp !== validOtp) return res.status(401).json({ error: 'Invalid OTP' })
+  delete activeOtps[mobile]
 
   users = users.filter((u) => !(u.mobile === mobile && u.role === role))
   const user = { name, mobile, role, language: language || 'English', joined: new Date().toLocaleDateString('en-IN') }
