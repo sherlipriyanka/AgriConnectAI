@@ -28,6 +28,7 @@ from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
 
 from ai.chatbot.assistant import get_agricultural_assistant
+from ai.chatbot.prompts import SUPPORTED_LANGUAGES_22
 from ai.prediction.price_prediction import get_price_predictor
 from ai.prediction.demand_forecasting import get_demand_forecaster
 from ai.recommendation.market_recommendation import get_market_recommender
@@ -75,12 +76,24 @@ def health_check():
     except Exception as e:
         return jsonify({"status": "degraded", "error": str(e)}), 500
 
+@app.route("/api/ai/languages", methods=["GET"])
+def get_supported_languages():
+    """
+    Returns the catalog of 22 Official Indian Scheduled Languages (+ English)
+    with BCP-47 speech tags, native names, and voice parameters for speech synthesis.
+    """
+    return jsonify({
+        "success": True,
+        "total_languages": len(SUPPORTED_LANGUAGES_22),
+        "languages": list(SUPPORTED_LANGUAGES_22.values())
+    }), 200
+
 @app.route("/api/ai/chat", methods=["POST"])
 def ai_chat():
     """
     Intelligent Conversational Agent endpoint (Module 4).
     Accepts farmer messages, maintains multi-turn context,
-    and returns voice synthesis attributes for speech output.
+    and returns voice synthesis attributes for 22 languages.
     """
     data = request.get_json(silent=True) or {}
     message = data.get("message", "").strip()
@@ -92,10 +105,11 @@ def ai_chat():
         }), 400
 
     history = data.get("conversation_history", [])
+    language = data.get("language") or data.get("language_code")
     assistant = get_agricultural_assistant()
 
     try:
-        response = assistant.chat(user_message=message, conversation_history=history)
+        response = assistant.chat(user_message=message, conversation_history=history, language=language)
         return jsonify({
             "success": True,
             "response": response["text"],

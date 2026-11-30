@@ -252,3 +252,63 @@ def test_standalone_endpoints(client):
     })
     assert r.status_code == 200
     assert r.get_json()["success"] is True
+
+# ============================================================================
+# TEST 9: 22 Official Indian Languages Catalog Endpoint
+# ============================================================================
+def test_22_languages_catalog(client):
+    """
+    Verify /api/ai/languages returns all 22 official scheduled languages (+ English).
+    """
+    response = client.get("/api/ai/languages")
+    assert response.status_code == 200
+    data = response.get_json()
+    assert data["success"] is True
+    assert data["total_languages"] >= 23  # 22 scheduled + English
+    
+    codes = [l["code"] for l in data["languages"]]
+    for expected in ["hi", "pa", "mr", "bn", "gu", "ta", "te", "kn", "ml", "or", "as", "ur", "en"]:
+        assert expected in codes
+
+    first = data["languages"][0]
+    assert "bcp47" in first
+    assert "native_name" in first
+    assert "voice_attributes" in first
+    assert "language_code" in first["voice_attributes"]
+
+# ============================================================================
+# TEST 10: Multilingual Voice Chat & Speech Attributes
+# ============================================================================
+def test_multilingual_voice_chat(client):
+    """
+    Verify /api/ai/chat returns proper voice synthesis attributes for selected languages.
+    """
+    # Punjabi chat
+    r_pa = client.post("/api/ai/chat", json={
+        "message": "ਕਣਕ ਦਾ ਭਾਅ ਕੀ ਹੈ?",
+        "language": "pa"
+    })
+    assert r_pa.status_code == 200
+    data_pa = r_pa.get_json()
+    assert data_pa["voice_attributes"]["language_code"] == "pa-IN"
+    assert data_pa["voice_attributes"]["language_name"] == "Punjabi"
+
+    # Tamil chat
+    r_ta = client.post("/api/ai/chat", json={
+        "message": "பருத்தி விலை என்ன?",
+        "language": "ta"
+    })
+    assert r_ta.status_code == 200
+    data_ta = r_ta.get_json()
+    assert data_ta["voice_attributes"]["language_code"] == "ta-IN"
+    assert data_ta["voice_attributes"]["language_name"] == "Tamil"
+
+    # Hindi chat
+    r_hi = client.post("/api/ai/chat", json={
+        "message": "खन्ना में गेहूं का क्या भाव है?",
+        "language": "hi"
+    })
+    assert r_hi.status_code == 200
+    data_hi = r_hi.get_json()
+    assert data_hi["voice_attributes"]["language_code"] == "hi-IN"
+
