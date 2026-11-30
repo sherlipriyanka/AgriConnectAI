@@ -9,10 +9,22 @@ import os
 import sys
 from datetime import datetime
 
+# Configure Windows-safe UTF-8 console output
+if hasattr(sys.stdout, "reconfigure"):
+    try:
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+if hasattr(sys.stderr, "reconfigure"):
+    try:
+        sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 # Ensure project root is in sys.path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 from flask_cors import CORS
 
 from ai.chatbot.assistant import get_agricultural_assistant
@@ -21,8 +33,25 @@ from ai.prediction.demand_forecasting import get_demand_forecaster
 from ai.recommendation.market_recommendation import get_market_recommender
 from ai.utils.data_processor import load_market_data
 
-app = Flask(__name__)
+templates_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "templates")
+app = Flask(__name__, template_folder=templates_dir)
 CORS(app, resources={r"/api/*": {"origins": "*"}})
+
+@app.route("/", methods=["GET"])
+@app.route("/api/ai", methods=["GET"])
+@app.route("/dashboard", methods=["GET"])
+def index():
+    """
+    Root entrypoint: returns interactive HTML dashboard for browser visits
+    or API discovery JSON for API clients.
+    """
+    accept = request.headers.get("Accept", "")
+    if "application/json" in accept and "text/html" not in accept:
+        return health_check()
+    try:
+        return render_template("index.html")
+    except Exception:
+        return health_check()
 
 @app.route("/api/ai/health", methods=["GET"])
 def health_check():
@@ -195,5 +224,5 @@ def predict_price():
 
 if __name__ == "__main__":
     port = int(os.environ.get("AI_PORT", 5001))
-    print(f"🚀 AgriConnect AI Microservice starting on port {port}...")
+    print(f"[AgriConnect AI] Microservice active on http://127.0.0.1:{port} (http://localhost:{port})")
     app.run(host="0.0.0.0", port=port, debug=False)

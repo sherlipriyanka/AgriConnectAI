@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AgriConnect AI – AI/ML Intelligence Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #15803d;
+      --primary-hover: #166534;
+      --primary-light: #dcfce7;
+      --accent: #ca8a04;
+      --bg: #f8fafc;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
+      padding-bottom: 50px;
+    }
+    header {
+      background: linear-gradient(135deg, #14532d 0%, #15803d 50%, #166534 100%);
+      color: white;
+      padding: 32px 24px;
+      box-shadow: 0 4px 20px rgba(20, 83, 45, 0.2);
+    }
+    .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .logo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 6px 14px;
+      border-radius: 9999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    h1 { font-size: 2rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
+    .subtitle { color: #bbf7d0; font-size: 0.95rem; margin-top: 4px; }
+    .status-badge {
+      background: #22c55e;
+      color: #052e16;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);
+    }
+    .status-dot { width: 10px; height: 10px; background: #15803d; border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1); } }
+
+    .main-container {
+      max-width: 1200px;
+      margin: 28px auto;
+      padding: 0 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    @media (max-width: 900px) {
+      .main-container { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: #14532d;
+    }
+    .card-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--primary-light);
+      color: var(--primary-hover);
+      padding: 4px 10px;
+      border-radius: 9999px;
+      text-transform: uppercase;
+    }
+
+    /* Chatbot Styles */
+    .chat-box {
+      height: 380px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      background: #fafaf9;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .chat-msg {
+      padding: 12px 16px;
+      border-radius: 14px;
+      max-width: 85%;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+    .chat-msg.bot {
+      background: white;
+      border: 1px solid #e5e7eb;
+      align-self: flex-start;
+      border-bottom-left-radius: 4px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .chat-msg.user {
+      background: #15803d;
+      color: white;
+      align-self: flex-end;
+      border-bottom-right-radius: 4px;
+    }
+    .quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .chip {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 9999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .chip:hover {
+      background: var(--primary-light);
+      border-color: #86efac;
+      color: var(--primary-hover);
+    }
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    input, select, textarea {
+      font-family: inherit;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      width: 100%;
+      outline: none;
+      transition: border 0.2s;
+    }
+    input:focus, select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15);
+    }
+    button {
+      font-family: inherit;
+      font-weight: 600;
+      background: var(--primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 18px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background 0.2s;
+    }
+    button:hover { background: var(--primary-hover); }
+
+    /* Forms */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .form-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      display: block;
+    }
+    .result-box {
+      margin-top: 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 0.88rem;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+    .badge-pill {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+    }
+    .badge-green { background: #dcfce7; color: #15803d; }
+    .badge-amber { background: #fef3c7; color: #b45309; }
+    .badge-red { background: #fee2e2; color: #b91c1c; }
+
+    /* Endpoints section */
+    .full-width { grid-column: 1 / -1; }
+    .endpoint-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .endpoint-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 16px;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .endpoint-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+    .method-get { color: #0284c7; font-weight: 800; }
+    .method-post { color: #16a34a; font-weight: 800; }
+    .endpoint-path { font-family: monospace; font-size: 0.85rem; font-weight: 600; }
+    .endpoint-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-container">
+      <div>
+        <div class="logo-badge">🌾 AgriConnect AI • Microservice</div>
+        <h1>AI Agricultural Intelligence & Bidding Hub</h1>
+        <div class="subtitle">Official AI Engine for Module 4 (Agent) & Module 8 (Market Intelligence Dashboard)</div>
+      </div>
+      <div>
+        <div class="status-badge">
+          <span class="status-dot"></span>
+          AI Microservice Active (Port 5001)
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-container">
+
+    <!-- MODULE 4: AI Conversational Agent -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🤖 Kisan Saathi (AI Agent)</div>
+        <div class="card-tag">Module 4</div>
+      </div>
+      <div class="quick-chips">
+        <div class="chip" onclick="askPreset('What is the price of Wheat in Khanna?')">Wheat in Khanna</div>
+        <div class="chip" onclick="askPreset('Recommend markets for 50 quintals of Mustard')">Mustard Mandis</div>
+        <div class="chip" onclick="askPreset('How does the bidding process work?')">Bidding Rules</div>
+        <div class="chip" onclick="askPreset('How can I get equipment discounts?')">Rewards & Tools</div>
+      </div>
+      <div class="chat-box" id="chatBox">
+        <div class="chat-msg bot">🌾 <b>Namaste Kisan Bhai!</b> I am your AgriConnect AI digital assistant.
+
+Ask me about live mandi rates, where to sell for highest net profit, how real-time bidding works, or equipment discounts!</div>
+      </div>
+      <div class="chat-input-row">
+        <input type="text" id="chatInput" placeholder="Ask about crop prices, mandis, bidding..." onkeydown="if(event.key==='Enter') sendChat()">
+        <button onclick="sendChat()">Send</button>
+      </div>
+    </div>
+
+    <!-- MODULE 8: ML Crop Price Prediction -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📈 ML Price Prediction</div>
+        <div class="card-tag">Random Forest</div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label class="form-label">Crop Name</label>
+          <select id="predCrop">
+            <option value="Wheat">Wheat</option>
+            <option value="Basmati Rice">Basmati Rice</option>
+            <option value="Mustard">Mustard</option>
+            <option value="Soybean">Soybean</option>
+            <option value="Onion">Onion</option>
+            <option value="Tomato">Tomato</option>
+            <option value="Cotton">Cotton</option>
+            <option value="Potato">Potato</option>
+            <option value="Maize">Maize</option>
+            <option value="Gram">Gram</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Target Mandi</label>
+          <select id="predMandi">
+            <option value="Khanna">Khanna (Punjab)</option>
+            <option value="Karnal">Karnal (Haryana)</option>
+            <option value="Lasalgaon">Lasalgaon (Maharashtra)</option>
+            <option value="Sehore">Sehore (Madhya Pradesh)</option>
+            <option value="Indore">Indore (Madhya Pradesh)</option>
+            <option value="Rajkot">Rajkot (Gujarat)</option>
+            <option value="Agra">Agra (Uttar Pradesh)</option>
+            <option value="Kolar">Kolar (Karnataka)</option>
+            <option value="Guntur">Guntur (Andhra Pradesh)</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Forecast Horizon</label>
+          <select id="predDays">
+            <option value="7">7 Days Ahead</option>
+            <option value="14">14 Days Ahead</option>
+            <option value="30">30 Days Ahead</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button style="width:100%;" onclick="runPrediction()">Run Forecast</button>
+        </div>
+      </div>
+      <div class="result-box" id="predResult">
+        Select a crop and click <b>Run Forecast</b> to generate statistical Scikit-learn price predictions with confidence intervals.
+      </div>
+    </div>
+
+    <!-- MODULE 8: Market Recommendation Engine -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📍 Market Recommendation Engine</div>
+        <div class="card-tag">Net Return Ranking</div>
+      </div>
+      <div class="form-grid">
+        <div>
+          <label class="form-label">Crop</label>
+          <select id="recCrop">
+            <option value="Wheat">Wheat</option>
+            <option value="Mustard">Mustard</option>
+            <option value="Soybean">Soybean</option>
+            <option value="Basmati Rice">Basmati Rice</option>
+            <option value="Cotton">Cotton</option>
+            <option value="Onion">Onion</option>
+          </select>
+        </div>
+        <div>
+          <label class="form-label">Quantity (Quintals)</label>
+          <input type="number" id="recQty" value="60" min="1">
+        </div>
+        <div>
+          <label class="form-label">Farmer State</label>
+          <select id="recState">
+            <option value="Punjab">Punjab</option>
+            <option value="Haryana">Haryana</option>
+            <option value="Madhya Pradesh">Madhya Pradesh</option>
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="Gujarat">Gujarat</option>
+            <option value="Uttar Pradesh">Uttar Pradesh</option>
+            <option value="Karnataka">Karnataka</option>
+          </select>
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button style="width:100%;" onclick="runRecommendation()">Find Top Mandis</button>
+        </div>
+      </div>
+      <div class="result-box" id="recResult">
+        Find the most profitable wholesale mandi after automated road transport and handling deductions.
+      </div>
+    </div>
+
+    <!-- MODULE 8: Market Intelligence Overview -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📊 Live Market Rates & Demand</div>
+        <div class="card-tag">Agmarknet Benchmark</div>
+      </div>
+      <div style="display:flex; gap:10px; margin-bottom:12px;">
+        <select id="insightCrop" onchange="loadInsights()">
+          <option value="Wheat">Wheat</option>
+          <option value="Mustard">Mustard</option>
+          <option value="Soybean">Soybean</option>
+          <option value="Tomato">Tomato</option>
+          <option value="Onion">Onion</option>
+        </select>
+        <button onclick="loadInsights()">Refresh</button>
+      </div>
+      <div class="result-box" id="insightResult">
+        Loading live Agmarknet benchmark data...
+      </div>
+    </div>
+
+    <!-- REST API Endpoints Overview -->
+    <div class="card full-width">
+      <div class="card-header">
+        <div class="card-title">🔌 Active REST API Endpoints</div>
+        <div class="card-tag">CORS Enabled</div>
+      </div>
+      <div class="endpoint-list">
+        <a href="/api/ai/health" target="_blank" style="text-decoration:none; color:inherit;">
+          <div class="endpoint-card">
+            <span class="method-get">GET</span> <span class="endpoint-path">/api/ai/health</span>
+            <div class="endpoint-desc">Health diagnostic, dataset count & supported crops/mandis.</div>
+          </div>
+        </a>
+        <div class="endpoint-card">
+          <span class="method-post">POST</span> <span class="endpoint-path">/api/ai/chat</span>
+          <div class="endpoint-desc">Conversational agent with multi-turn context and voice metadata.</div>
+        </div>
+        <a href="/api/ai/market-insights" target="_blank" style="text-decoration:none; color:inherit;">
+          <div class="endpoint-card">
+            <span class="method-get">GET</span> <span class="endpoint-path">/api/ai/market-insights</span>
+            <div class="endpoint-desc">Arrival trajectories, demand pressure & cross-mandi spreads.</div>
+          </div>
+        </a>
+        <div class="endpoint-card">
+          <span class="method-post">POST</span> <span class="endpoint-path">/api/ai/recommendations</span>
+          <div class="endpoint-desc">Ranked mandis by net in-hand realization after freight.</div>
+        </div>
+        <div class="endpoint-card">
+          <span class="method-post">POST</span> <span class="endpoint-path">/api/ai/predict-price</span>
+          <div class="endpoint-desc">Scikit-learn RandomForest 7/14/30 day price forecasts.</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    async function sendChat() {
+      const input = document.getElementById('chatInput');
+      const text = input.value.trim();
+      if (!text) return;
+
+      appendChat(text, 'user');
+      input.value = '';
+
+      try {
+        const res = await fetch('/api/ai/chat', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ message: text })
+        });
+        const data = await res.json();
+        if (data.success) {
+          appendChat(data.response, 'bot');
+        } else {
+          appendChat('⚠️ Error: ' + (data.error || 'Unable to process'), 'bot');
+        }
+      } catch (err) {
+        appendChat('⚠️ Connection error to AI Microservice: ' + err.message, 'bot');
+      }
+    }
+
+    function appendChat(msg, sender) {
+      const box = document.getElementById('chatBox');
+      const div = document.createElement('div');
+      div.className = 'chat-msg ' + sender;
+      div.innerText = msg;
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function askPreset(q) {
+      document.getElementById('chatInput').value = q;
+      sendChat();
+    }
+
+    async function runPrediction() {
+      const crop = document.getElementById('predCrop').value;
+      const mandi = document.getElementById('predMandi').value;
+      const days = parseInt(document.getElementById('predDays').value);
+      const resBox = document.getElementById('predResult');
+      resBox.innerHTML = '<i>Training RandomForest & simulating ' + days + '-day horizon...</i>';
+
+      try {
+        const res = await fetch('/api/ai/predict-price', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ crop_name: crop, market_name: mandi, days_ahead: days })
+        });
+        const json = await res.json();
+        if (!json.success) {
+          resBox.innerHTML = '<b style="color:red;">Error:</b> ' + json.error;
+          return;
+        }
+        const d = json.data;
+        const trendBadge = d.expected_change_percent >= 0 ? 'badge-green' : 'badge-red';
+        let html = `
+          <div style="margin-bottom:8px;">
+            <b>${d.crop_name} (${d.market_name})</b><br>
+            Current Modal Price: <b>₹${d.current_price}/qtl</b> → ${days}-Day Forecast: <b>₹${d.projected_price_at_end}/qtl</b><br>
+            Expected Shift: <span class="badge-pill ${trendBadge}">${d.expected_change_percent}% (${d.trend_direction})</span>
+          </div>
+          <div style="font-size:0.8rem; color:#64748b; margin-bottom:8px;">
+            Model MAE: ₹${d.metrics.mae} | RMSE: ₹${d.metrics.rmse} | Accuracy: ${d.metrics.accuracy_percentage}%
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-size:0.82rem;">
+            <tr style="border-bottom:1px solid #cbd5e1; text-align:left;">
+              <th style="padding:4px;">Date</th>
+              <th style="padding:4px;">Predicted</th>
+              <th style="padding:4px;">Expected Range</th>
+            </tr>`;
+        d.predictions.forEach(p => {
+          html += `
+            <tr style="border-bottom:1px solid #f1f5f9;">
+              <td style="padding:4px;">${p.date}</td>
+              <td style="padding:4px; font-weight:600;">₹${p.predicted_price}</td>
+              <td style="padding:4px; color:#64748b;">₹${p.min_expected_price} – ₹${p.max_expected_price}</td>
+            </tr>`;
+        });
+        html += `</table>
+          <div style="margin-top:8px; font-size:0.75rem; color:#94a3b8; font-style:italic;">
+            ${d.disclaimer}
+          </div>`;
+        resBox.innerHTML = html;
+      } catch (e) {
+        resBox.innerHTML = '<b style="color:red;">Network Error:</b> ' + e.message;
+      }
+    }
+
+    async function runRecommendation() {
+      const crop = document.getElementById('recCrop').value;
+      const qty = parseFloat(document.getElementById('recQty').value) || 50;
+      const state = document.getElementById('recState').value;
+      const resBox = document.getElementById('recResult');
+      resBox.innerHTML = '<i>Evaluating road freight deductions & net profit rankings...</i>';
+
+      try {
+        const res = await fetch('/api/ai/recommendations', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ crop_name: crop, quantity_qtl: qty, farmer_state: state, top_k: 4 })
+        });
+        const json = await res.json();
+        if (!json.success) {
+          resBox.innerHTML = '<b style="color:red;">Error:</b> ' + json.error;
+          return;
+        }
+        const data = json.data;
+        let html = `
+          <div style="margin-bottom:8px;">
+            <b>Ranked Mandis for ${data.crop_name} (${data.quantity_qtl} Quintals)</b><br>
+            Farmer Location: ${data.farmer_location.state}
+          </div>
+          <table style="width:100%; border-collapse:collapse; font-size:0.82rem;">
+            <tr style="border-bottom:1px solid #cbd5e1; text-align:left;">
+              <th style="padding:4px;">Mandi</th>
+              <th style="padding:4px;">Spot Price</th>
+              <th style="padding:4px;">Freight/qtl</th>
+              <th style="padding:4px;">Net In-Hand</th>
+              <th style="padding:4px;">Total Profit</th>
+            </tr>`;
+        data.recommendations.forEach(r => {
+          html += `
+            <tr style="border-bottom:1px solid #f1f5f9;">
+              <td style="padding:4px;"><b>#${r.rank} ${r.market_name}</b> <br><small style="color:#64748b;">${r.distance_km} km</small></td>
+              <td style="padding:4px;">₹${r.modal_price}</td>
+              <td style="padding:4px; color:#b45309;">-₹${r.transport_cost_per_qtl}</td>
+              <td style="padding:4px; font-weight:700; color:#15803d;">₹${r.net_price_per_qtl}</td>
+              <td style="padding:4px; font-weight:700;">₹${r.total_net_realization.toLocaleString()}</td>
+            </tr>`;
+        });
+        html += `</table>`;
+        resBox.innerHTML = html;
+      } catch (e) {
+        resBox.innerHTML = '<b style="color:red;">Network Error:</b> ' + e.message;
+      }
+    }
+
+    async function loadInsights() {
+      const crop = document.getElementById('insightCrop').value;
+      const resBox = document.getElementById('insightResult');
+      resBox.innerHTML = '<i>Fetching arrivals & demand diagnostics...</i>';
+
+      try {
+        const res = await fetch('/api/ai/market-insights?crop=' + encodeURIComponent(crop));
+        const json = await res.json();
+        if (!json.success) {
+          resBox.innerHTML = 'Error loading insights';
+          return;
+        }
+        const ins = json.insights;
+        const badge = ins.demand_pressure === 'High' ? 'badge-green' : (ins.demand_pressure === 'Moderate' ? 'badge-amber' : 'badge-red');
+        resBox.innerHTML = `
+          <div style="margin-bottom:8px;">
+            <b>${ins.crop_name} (${ins.market_name})</b><br>
+            Latest Modal Rate: <b>₹${ins.latest_modal_price}/qtl</b> (7d change: ${ins.price_change_pct_7d > 0 ? '+' : ''}${ins.price_change_pct_7d}%)<br>
+            Current Inflows: <b>${ins.current_arrivals_qtl} qtl</b> (7d avg: ${ins.avg_arrivals_7d_qtl} qtl)<br>
+            Demand Pressure: <span class="badge-pill ${badge}">${ins.demand_pressure}</span>
+          </div>
+          <div style="font-size:0.83rem; background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:10px;">
+            💡 <b>Market Diagnostic:</b> ${ins.demand_insight}
+          </div>`;
+      } catch (e) {
+        resBox.innerHTML = 'Network error: ' + e.message;
+      }
+    }
+
+    // Initial load
+    loadInsights();
+  </script>
+</body>
+</html>
