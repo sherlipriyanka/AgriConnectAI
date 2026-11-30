@@ -1,102 +1,82 @@
-const KEY = 'agri_listings'
-const POINTS = 'agri_points'
-const WALLETS = 'agri_wallets'
+/**
+ * src/data/store.js
+ *
+ * Thin client-side store: persists the logged-in user in localStorage,
+ * and delegates everything else to the Express REST API + Socket.io server.
+ */
+import { api } from '../api'
+import { io } from 'socket.io-client'
 
-const notify = () => window.dispatchEvent(new Event('agri-update'))
+// ─── Socket connection (singleton) ───────────────────────────────────────────
+export const socket = io('http://localhost:4000', { autoConnect: true })
 
+// ─── Auth (localStorage only) ────────────────────────────────────────────────
 export const getUser = () => {
   try { return JSON.parse(localStorage.getItem('user')) } catch { return null }
 }
 
-export const getListings = () => {
-  try { return JSON.parse(localStorage.getItem(KEY)) || [] } catch { return [] }
+export const loginUser = async (name, mobile, role, language, otp) => {
+  const { data } = await api.post('/auth/login', { name, mobile, role, language, otp })
+  localStorage.setItem('user', JSON.stringify(data.user))
+  window.dispatchEvent(new Event('agri-update'))
+  return data.user
 }
 
-const save = (list) => {
-  localStorage.setItem(KEY, JSON.stringify(list))
-  notify()
+export const logoutUser = () => {
+  localStorage.removeItem('user')
+  window.dispatchEvent(new Event('agri-update'))
 }
 
-export const getPoints = () => Number(localStorage.getItem(POINTS) || 0)
+export const subscribe = (callback) => {
+  const handleUpdate = () => callback()
+  const handleSocketUpdate = () => callback()
 
-export const addPoints = (n) => {
-  localStorage.setItem(POINTS, getPoints() + n)
-  notify()
-}
+  window.addEventListener('agri-update', handleUpdate)
+  window.addEventListener('storage', handleUpdate)
+  socket.on('data-update', handleSocketUpdate)
 
-/* ---------- Wallet ---------- */
-const allWallets = () => {
-  try { return JSON.parse(localStorage.getItem(WALLETS)) || {} } catch { return {} }
-}
-
-export const getWallet = (mobile) => allWallets()[mobile] || { balance: 0, txns: [] }
-
-const saveWallet = (mobile, wallet) => {
-  localStorage.setItem(WALLETS, JSON.stringify({ ...allWallets(), [mobile]: wallet }))
-}
-
-const newTxn = (type, amount, note, balance) => ({
-  id: Date.now() + Math.random(),
-  type,
-  amount,
-  note,
-  balance,
-  time: new Date().toLocaleString(),
-})
-
-export const addFunds = (mobile, amount, method) => {
-  const w = getWallet(mobile)
-  const balance = w.balance + amount
-  saveWallet(mobile, {
-    balance,
-    txns: [newTxn('credit', amount, `Added via ${method} (sandbox)`, balance), ...w.txns],
-  })
-  notify()
-}
-
-const debit = (mobile, amount, note) => {
-  const w = getWallet(mobile)
-  if (w.balance < amount) return false
-  const balance = w.balance - amount
-  saveWallet(mobile, { balance, txns: [newTxn('debit', amount, note, balance), ...w.txns] })
-  return true
-}
-
-/* ---------- Listings and bids ---------- */
-export const addListing = (listing) => {
-  save([{ ...listing, id: Date.now(), status: 'open', bids: [] }, ...getListings()])
-  addPoints(10)
-}
-
-export const placeBid = (listingId, bid) => {
-  save(
-    getListings().map((l) =>
-      l.id === listingId && l.status === 'open'
-        ? { ...l, bids: [...l.bids, { ...bid, id: Date.now(), time: new Date().toLocaleTimeString() }] }
-        : l
-    )
-  )
-}
-
-export const acceptBid = (listingId, bidId) => {
-  const list = getListings()
-  const l = list.find((x) => x.id === listingId)
-  const b = l.bids.find((x) => x.id === bidId)
-  const total = b.price * l.quantity
-  const paid = debit(b.buyerMobile, total, `Purchase: ${l.crop} ${l.quantity} qtl from ${l.farmerName}`)
-  save(
-    list.map((x) =>
-      x.id === listingId ? { ...x, status: 'sold', acceptedBid: { ...b, total, paid } } : x
-    )
-  )
-  addPoints(50)
-}
-
-export const subscribe = (fn) => {
-  window.addEventListener('agri-update', fn)
-  window.addEventListener('storage', fn)
   return () => {
-    window.removeEventListener('agri-update', fn)
-    window.removeEventListener('storage', fn)
+    window.removeEventListener('agri-update', handleUpdate)
+    window.removeEventListener('storage', handleUpdate)
+    socket.off('data-update', handleSocketUpdate)
   }
 }
+
+// ─── Listings ─────────────────────────────────────────────────────────────────
+export const getListings = () => api.get('/listings').then((r) => r.data)
+
+export const addListing = (listing) => api.post('/listings', listing).then((r) => r.data)
+
+export const removeListing = (id) => api.delete(`/listings/${id}`)
+
+// ─── Bids ──────────────────────────────────────────────────────────────────────
+export const placeBid = (listingId, bid) =>
+  api.post(`/listings/${listingId}/bids`, bid).then((r) => r.data)
+
+export const acceptBid = (listingId, bidId) =>
+  api
+    .post(`/listings/${listingId}/bids/${bidId}/accept`)
+    .then((r) => ({ ok: true, ...r.data }))
+    .catch((e) => ({ ok: false, error: e.response?.data?.error ?? e.message }))
+
+// ─── Wallet ───────────────────────────────────────────────────────────────────
+export const getWallet = (mobile) => api.get(`/wallet/${mobile}`).then((r) => r.data)
+
+export const getAllWallets = () => api.get('/wallets').then((r) => r.data)
+
+export const addFunds = (mobile, amount, method) =>
+  api.post(`/wallet/${mobile}/add-funds`, { amount, method }).then((r) => r.data)
+
+// ─── Points ───────────────────────────────────────────────────────────────────
+export const getPoints = (mobile) =>
+  api.get(`/points/${mobile}`).then((r) => r.data.points)
+
+// ─── Orders ───────────────────────────────────────────────────────────────────
+export const getOrders = (mobile) => api.get(`/orders/${mobile}`).then((r) => r.data)
+
+export const placeOrder = (order) => api.post('/orders', order).then((r) => r.data)
+
+// ─── Users (admin) ───────────────────────────────────────────────────────────
+export const getUsers = () => api.get('/users').then((r) => r.data)
+
+export const removeUser = (mobile, role) => api.delete(`/users/${mobile}/${role}`)

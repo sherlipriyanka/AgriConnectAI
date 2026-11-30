@@ -1,96 +1,123 @@
-import { useEffect, useState } from 'react'
-import { Navigate } from 'react-router-dom'
-import { getUser, getWallet, addFunds, subscribe } from '../data/store'
+import { useCallback, useEffect, useState } from 'react';
 
-export default function Wallet() {
-  const user = getUser()
-  const [wallet, setWallet] = useState(user ? getWallet(user.mobile) : { balance: 0, txns: [] })
-  const [amount, setAmount] = useState('')
-  const [method, setMethod] = useState('UPI')
-  const [processing, setProcessing] = useState(false)
-  const [message, setMessage] = useState('')
+const API = 'http://localhost:4000/api';
+
+function getUser(propUser) {
+  if (propUser) return propUser;
+  for (const key of ['user', 'agriconnect_user', 'currentUser', 'agriUser']) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) return JSON.parse(raw);
+    } catch {
+      /* ignore */
+    }
+  }
+  return null;
+}
+
+export default function Wallet(props) {
+  const user = getUser(props.user);
+
+  const [wallet, setWallet] = useState({ balance: 0, txns: [] });
+  const [amount, setAmount] = useState('');
+  const [method, setMethod] = useState('UPI');
+  const [message, setMessage] = useState('');
+
+  const load = useCallback(async () => {
+    if (!user?.mobile) return;
+    try {
+      const res = await fetch(`${API}/wallet/${user.mobile}`);
+      const w = await res.json();
+      setWallet({ balance: w?.balance || 0, txns: Array.isArray(w?.txns) ? w.txns : [] });
+    } catch (err) {
+      console.error(err);
+      setMessage('Could not reach the server. Is node server/index.js running?');
+    }
+  }, [user?.mobile]);
 
   useEffect(() => {
-    if (!user) return
-    return subscribe(() => setWallet(getWallet(user.mobile)))
-  }, [])
+    load();
+    const timer = setInterval(load, 4000);
+    return () => clearInterval(timer);
+  }, [load]);
 
-  if (!user) return <Navigate to="/login" />
-  if (user.role !== 'buyer') return <p className="p-6">The wallet is only for buyers.</p>
-
-  const pay = () => {
-    const n = Number(amount)
-    if (!n || n < 100) return setMessage('Minimum amount is ₹100')
-    setMessage('')
-    setProcessing(true)
-    setTimeout(() => {
-      addFunds(user.mobile, n, method)
-      setProcessing(false)
-      setAmount('')
-      setMessage(`✅ Payment of ₹${n} successful. Receipt generated.`)
-    }, 1500)
+  if (!user?.mobile) {
+    return <p style={{ padding: 24 }}>Please log in to see your wallet.</p>;
   }
 
+  const addFunds = async (e) => {
+    e.preventDefault();
+    const value = Number(amount);
+    if (!value || value < 100) {
+      setMessage('Minimum amount is ₹100.');
+      return;
+    }
+    const res = await fetch(`${API}/wallet/${user.mobile}/add-funds`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount: value, method }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setAmount('');
+      setMessage(`₹${value} added through ${method}. This is a sandbox, so no real money moves.`);
+      load();
+    } else {
+      setMessage(data.error || 'Could not add funds.');
+    }
+  };
+
+  const box = { border: '1px solid #ddd', borderRadius: 8, padding: 16, background: '#fff' };
+  const input = { padding: '8px 10px', border: '1px solid #ccc', borderRadius: 6, fontSize: 16 };
+  const btn = { padding: '8px 14px', border: 'none', borderRadius: 6, background: '#2e7d32', color: '#fff', cursor: 'pointer', fontSize: 15 };
+
   return (
-    <div className="mx-auto max-w-3xl p-4">
-      <div className="mb-4 rounded-2xl bg-green-700 p-5 text-white">
-        <p className="text-sm text-green-100">Prepaid wallet · {user.name}</p>
-        <p className="text-4xl font-bold">₹{wallet.balance.toLocaleString('en-IN')}</p>
-        {wallet.balance < 1000 && (
-          <p className="mt-2 rounded bg-yellow-400 p-2 text-sm font-semibold text-yellow-900">
-            ⚠ Low balance. Add funds to complete purchases.
-          </p>
-        )}
+    <div style={{ padding: 24, maxWidth: 800, margin: '0 auto' }}>
+      <h1 style={{ marginBottom: 4 }}>Wallet</h1>
+      <p style={{ marginTop: 0, color: '#555' }}>{user.name} ({user.role})</p>
+
+      <div style={{ ...box, marginBottom: 20 }}>
+        <div style={{ color: '#555' }}>Available balance</div>
+        <h2 style={{ margin: 0, fontSize: 36 }}>₹{wallet.balance.toLocaleString('en-IN')}</h2>
       </div>
 
-      <div className="mb-6 rounded-2xl bg-white p-5 shadow">
-        <h2 className="mb-3 text-lg font-semibold">Add funds (sandbox payment)</h2>
-        <div className="mb-3 flex flex-wrap gap-2">
-          {[5000, 10000, 25000, 50000].map((n) => (
-            <button key={n} onClick={() => setAmount(String(n))} className="rounded-full border px-4 py-1 hover:bg-green-50">
-              ₹{n.toLocaleString('en-IN')}
-            </button>
-          ))}
-        </div>
-        <div className="grid gap-3 md:grid-cols-3">
-          <input
-            type="number"
-            className="rounded-lg border p-3"
-            placeholder="Amount (₹)"
-            value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-          />
-          <select className="rounded-lg border p-3" value={method} onChange={(e) => setMethod(e.target.value)}>
-            <option>UPI</option>
-            <option>Debit Card</option>
-            <option>Net Banking</option>
-          </select>
-          <button onClick={pay} disabled={processing} className="rounded-lg bg-green-700 py-3 font-semibold text-white disabled:opacity-50">
-            {processing ? 'Processing...' : 'Pay & add funds'}
-          </button>
-        </div>
-        {message && <p className="mt-3 text-sm font-medium">{message}</p>}
-        <p className="mt-2 text-xs text-gray-400">Demo mode: no real money is charged.</p>
-      </div>
+      {message && <p style={{ background: '#fff8e1', padding: 10, borderRadius: 6 }}>{message}</p>}
 
-      <h2 className="mb-3 text-lg font-semibold">Transaction history</h2>
-      {wallet.txns.length === 0 && <p className="text-gray-500">No transactions yet.</p>}
-      <div className="space-y-2">
-        {wallet.txns.map((t) => (
-          <div key={t.id} className="flex items-center justify-between rounded-lg bg-white p-3 shadow">
-            <div>
-              <p className="font-medium">{t.note}</p>
-              <p className="text-xs text-gray-500">{t.time}</p>
-            </div>
-            <div className="text-right">
-              <p className={`font-bold ${t.type === 'credit' ? 'text-green-700' : 'text-red-600'}`}>
-                {t.type === 'credit' ? '+' : '-'}₹{t.amount.toLocaleString('en-IN')}
-              </p>
-              <p className="text-xs text-gray-500">Balance ₹{t.balance.toLocaleString('en-IN')}</p>
-            </div>
+      <form onSubmit={addFunds} style={{ ...box, display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 24 }}>
+        <input
+          style={input}
+          type="number"
+          placeholder="Amount (min ₹100)"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+        />
+        <select style={input} value={method} onChange={(e) => setMethod(e.target.value)}>
+          <option>UPI</option>
+          <option>Card</option>
+          <option>Net banking</option>
+        </select>
+        <button type="submit" style={btn}>Add funds</button>
+      </form>
+
+      <h2>Transactions</h2>
+      {wallet.txns.length === 0 && <p>No transactions yet.</p>}
+      {wallet.txns.map((t) => (
+        <div
+          key={t.id}
+          style={{ display: 'flex', justifyContent: 'space-between', gap: 12, padding: '10px 0', borderBottom: '1px solid #eee' }}
+        >
+          <div>
+            <div>{t.note}</div>
+            <div style={{ fontSize: 13, color: '#777' }}>{t.time}</div>
           </div>
-        ))}
-      </div>
+          <div style={{ textAlign: 'right' }}>
+            <strong style={{ color: t.type === 'credit' ? '#2e7d32' : '#b00020' }}>
+              {t.type === 'credit' ? '+' : '-'}₹{Number(t.amount).toLocaleString('en-IN')}
+            </strong>
+            <div style={{ fontSize: 13, color: '#777' }}>Balance: ₹{Number(t.balance).toLocaleString('en-IN')}</div>
+          </div>
+        </div>
+      ))}
     </div>
-  )
+  );
 }

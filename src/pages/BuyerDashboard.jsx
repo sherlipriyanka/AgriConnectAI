@@ -1,86 +1,202 @@
-import { useEffect, useState } from 'react'
-import { Navigate } from 'react-router-dom'
-import { getUser, getListings, placeBid, subscribe } from '../data/store'
+import { useCallback, useEffect, useState } from 'react';
 
-export default function BuyerDashboard() {
-  const user = getUser()
-  const [listings, setListings] = useState(getListings())
-  const [amounts, setAmounts] = useState({})
-  const [error, setError] = useState({})
+const API = 'http://localhost:4000/api';
 
-  useEffect(() => subscribe(() => setListings(getListings())), [])
-
-  if (!user) return <Navigate to="/login" />
-
-  const open = listings.filter((l) => l.status === 'open')
-  const won = listings.filter((l) => l.status === 'sold' && l.acceptedBid?.buyerMobile === user.mobile)
-
-  const bid = (l) => {
-    const price = Number(amounts[l.id])
-    const highest = Math.max(l.minPrice - 1, ...l.bids.map((b) => b.price))
-    if (!price || price <= highest) {
-      return setError({ ...error, [l.id]: `Bid must be higher than ₹${highest}` })
+// Uses the `user` prop if App.jsx passes one, otherwise looks in localStorage
+function getUser(propUser) {
+  if (propUser) return propUser;
+  for (const key of ['user', 'agriconnect_user', 'currentUser', 'agriUser']) {
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw) return JSON.parse(raw);
+    } catch {
+      /* ignore */
     }
-    setError({ ...error, [l.id]: '' })
-    placeBid(l.id, { buyerName: user.name, buyerMobile: user.mobile, price })
-    setAmounts({ ...amounts, [l.id]: '' })
+  }
+  return null;
+}
+
+export default function BuyerDashboard(props) {
+  const user = getUser(props.user);
+
+  const [listings, setListings] = useState([]);
+  const [wallet, setWallet] = useState({ balance: 0, txns: [] });
+  const [bidInputs, setBidInputs] = useState({});
+  const [fundAmount, setFundAmount] = useState('');
+  const [message, setMessage] = useState('');
+  const [search, setSearch] = useState('');
+
+  const load = useCallback(async () => {
+    if (!user?.mobile) return;
+    try {
+      const [lRes, wRes] = await Promise.all([
+        fetch(`${API}/listings`),
+        fetch(`${API}/wallet/${user.mobile}`),
+      ]);
+      const l = await lRes.json();
+      const w = await wRes.json();
+      setListings(Array.isArray(l) ? l : []);
+      setWallet({ balance: w?.balance || 0, txns: Array.isArray(w?.txns) ? w.txns : [] });
+    } catch (err) {
+      console.error(err);
+      setMessage('Could not reach the server. Is node server/index.js running?');
+    }
+  }, [user?.mobile]);
+
+  useEffect(() => {
+    load();
+    const timer = setInterval(load, 4000);
+    return () => clearInterval(timer);
+  }, [load]);
+
+  if (!user?.mobile) {
+    return <p style={{ padding: 24 }}>Please log in as a buyer to see this page.</p>;
   }
 
+  const safeListings = Array.isArray(listings) ? listings : [];
+
+  const openListings = safeListings.filter(
+    (l) => l.status === 'open' && (l.crop || '').toLowerCase().includes(search.toLowerCase())
+  );
+
+  const myBidListings = safeListings.filter((l) =>
+    (Array.isArray(l.bids) ? l.bids : []).some((b) => b.buyerMobile === user.mobile)
+  );
+
+  const placeBid = async (listing) => {
+    const price = Number(bidInputs[listing.id]);
+    if (!price || price <= 0) {
+      setMessage('Enter a valid bid price.');
+      return;
+    }
+    const res = await fetch(`${API}/listings/${listing.id}/bids`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ buyerName: user.name, buyerMobile: user.mobile, price }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setBidInputs({ ...bidInputs, [listing.id]: '' });
+      setMessage(`Bid of ₹${price} per qtl placed on ${listing.crop}.`);
+      load();
+    } else {
+      setMessage(data.error || 'Could not place the bid.');
+    }
+  };
+
+  const addFunds = async (e) => {
+    e.preventDefault();
+    const amount = Number(fundAmount);
+    if (!amount || amount < 100) {
+      setMessage('Minimum amount is ₹100.');
+      return;
+    }
+    const res = await fetch(`${API}/wallet/${user.mobile}/add-funds`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ amount, method: 'UPI' }),
+    });
+    const data = await res.json();
+    if (res.ok) {
+      setFundAmount('');
+      setMessage(`₹${amount} added to your wallet.`);
+      load();
+    } else {
+      setMessage(data.error || 'Could not add funds.');
+    }
+  };
+
+  const bidStatus = (listing) => {
+    const mine = (listing.bids || []).filter((b) => b.buyerMobile === user.mobile);
+    const best = mine.length ? Math.max(...mine.map((b) => Number(b.price) || 0)) : 0;
+    if (listing.status === 'sold') {
+      return listing.acceptedBid?.buyerMobile === user.mobile
+        ? `You won this at ₹${listing.acceptedBid.price} per qtl (total ₹${listing.acceptedBid.total?.toLocaleString('en-IN')})`
+        : 'Sold to another buyer';
+    }
+    return `Your highest bid: ₹${best} per qtl. Waiting for the farmer.`;
+  };
+
+  const box = { border: '1px solid #ddd', borderRadius: 8, padding: 16, background: '#fff' };
+  const input = { padding: '8px 10px', border: '1px solid #ccc', borderRadius: 6, fontSize: 16 };
+  const btn = { padding: '8px 14px', border: 'none', borderRadius: 6, background: '#2e7d32', color: '#fff', cursor: 'pointer', fontSize: 15 };
+
   return (
-    <div className="mx-auto max-w-5xl p-4">
-      <div className="mb-4 rounded-2xl bg-green-700 p-5 text-white">
-        <h1 className="text-2xl font-bold">Welcome, {user.name} 🛒</h1>
-        <p className="text-sm text-green-100">{open.length} live listings · {won.length} won</p>
-      </div>
+    <div style={{ padding: 24, maxWidth: 1100, margin: '0 auto' }}>
+      <h1 style={{ marginBottom: 4 }}>Welcome, {user.name}</h1>
+      <p style={{ marginTop: 0, color: '#555' }}>
+        Wallet balance: <strong>₹{wallet.balance.toLocaleString('en-IN')}</strong>
+      </p>
 
-      <h2 className="mb-3 text-lg font-semibold">Live auctions</h2>
-      {open.length === 0 && <p className="text-gray-500">No live listings. Ask a farmer account to list a crop.</p>}
+      {message && (
+        <p style={{ background: '#fff8e1', padding: 10, borderRadius: 6 }}>{message}</p>
+      )}
 
-      <div className="grid gap-4 md:grid-cols-2">
-        {open.map((l) => {
-          const top = l.bids.length ? Math.max(...l.bids.map((b) => b.price)) : null
-          const mine = top !== null && l.bids.find((b) => b.price === top)?.buyerMobile === user.mobile
+      <form onSubmit={addFunds} style={{ ...box, display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 24 }}>
+        <input
+          style={input}
+          type="number"
+          placeholder="Amount to add (min ₹100)"
+          value={fundAmount}
+          onChange={(e) => setFundAmount(e.target.value)}
+        />
+        <button type="submit" style={btn}>Add funds</button>
+      </form>
+
+      <h2>Crops open for bidding</h2>
+      <input
+        style={{ ...input, width: '100%', maxWidth: 400, marginBottom: 16 }}
+        placeholder="Search by crop"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+      />
+      {openListings.length === 0 && <p>No open listings right now.</p>}
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: 16 }}>
+        {openListings.map((l) => {
+          const bids = Array.isArray(l.bids) ? l.bids : [];
+          const top = bids.length ? Math.max(...bids.map((b) => Number(b.price) || 0)) : null;
           return (
-            <div key={l.id} className="rounded-2xl bg-white p-4 shadow">
-              <div className="flex items-center justify-between">
-                <h3 className="text-lg font-bold">{l.crop} · {l.quantity} qtl</h3>
-                <span className="rounded-full bg-green-100 px-3 py-1 text-xs font-semibold text-green-700">LIVE</span>
-              </div>
-              <p className="text-sm text-gray-500">Farmer {l.farmerName} · Quality {l.quality} · Harvest {l.harvestDate}</p>
-              <div className="mt-2 flex justify-between text-sm">
-                <span>Min price: <b>₹{l.minPrice}</b></span>
-                <span>Highest bid: <b className="text-green-700">{top ? `₹${top}` : 'No bids'}</b></span>
-              </div>
-              {mine && <p className="mt-2 rounded bg-yellow-50 p-2 text-sm text-yellow-800">🏆 You are the highest bidder</p>}
-
-              <div className="mt-3 flex gap-2">
+            <div key={l.id} style={box}>
+              <h3 style={{ margin: '0 0 6px' }}>{l.crop}</h3>
+              <p style={{ margin: '4px 0' }}>
+                {l.quantity} qtl from {l.farmerName}
+              </p>
+              <p style={{ margin: '4px 0' }}>Base price: ₹{l.basePrice} per qtl</p>
+              <p style={{ margin: '4px 0' }}>
+                {top !== null ? `Highest bid: ₹${top} per qtl` : 'No bids yet'}
+              </p>
+              <div style={{ display: 'flex', gap: 8, marginTop: 10 }}>
                 <input
+                  style={{ ...input, width: '100%' }}
                   type="number"
-                  className="w-full rounded-lg border p-2"
-                  placeholder="Your bid (₹ per qtl)"
-                  value={amounts[l.id] || ''}
-                  onChange={(e) => setAmounts({ ...amounts, [l.id]: e.target.value })}
+                  placeholder="Your price per qtl"
+                  value={bidInputs[l.id] || ''}
+                  onChange={(e) => setBidInputs({ ...bidInputs, [l.id]: e.target.value })}
                 />
-                <button onClick={() => bid(l)} className="rounded-lg bg-green-700 px-4 font-semibold text-white">Bid</button>
+                <button style={btn} onClick={() => placeBid(l)}>Bid</button>
               </div>
-              {error[l.id] && <p className="mt-1 text-sm text-red-600">{error[l.id]}</p>}
             </div>
-          )
+          );
         })}
       </div>
 
-      {won.length > 0 && (
-        <>
-          <h2 className="mb-3 mt-6 text-lg font-semibold">Won purchases</h2>
-          <div className="space-y-2">
-            {won.map((l) => (
-              <div key={l.id} className="rounded-lg bg-white p-3 shadow">
-                ✅ {l.crop} · {l.quantity} qtl from {l.farmerName} at ₹{l.acceptedBid.price}/qtl
-              </div>
-            ))}
-          </div>
-        </>
-      )}
+      <h2 style={{ marginTop: 32 }}>Your bids</h2>
+      {myBidListings.length === 0 && <p>You haven't placed any bids yet.</p>}
+      {myBidListings.map((l) => (
+        <div key={l.id} style={{ ...box, marginBottom: 10 }}>
+          <strong>{l.crop}</strong> ({l.quantity} qtl from {l.farmerName})
+          <div>{bidStatus(l)}</div>
+        </div>
+      ))}
+
+      <h2 style={{ marginTop: 32 }}>Recent wallet activity</h2>
+      {wallet.txns.length === 0 && <p>No transactions yet.</p>}
+      {wallet.txns.slice(0, 5).map((t) => (
+        <p key={t.id} style={{ margin: '4px 0' }}>
+          {t.time}: {t.type === 'credit' ? '+' : '-'}₹{t.amount} ({t.note})
+        </p>
+      ))}
     </div>
-  )
+  );
 }
