@@ -1,6 +1,27 @@
 import { useCallback, useEffect, useState } from 'react';
 
 const API = 'http://localhost:4000/api';
+const toUserList = (u) => {
+  if (Array.isArray(u)) return u;
+  if (u && Array.isArray(u.users)) return u.users;
+  const out = [];
+  if (u && typeof u === 'object') {
+    for (const [key, val] of Object.entries(u)) {
+      if (Array.isArray(val)) {
+        val.forEach((x) => out.push({ role: key.replace(/s$/, ''), ...x }));
+      } else if (val && typeof val === 'object') {
+        if ('name' in val || 'mobile' in val) {
+          out.push({ mobile: key, ...val });
+        } else {
+          Object.entries(val).forEach(([m, x]) =>
+            out.push({ mobile: m, role: key.replace(/s$/, ''), ...x })
+          );
+        }
+      }
+    }
+  }
+  return out;
+};
 
 export default function Admin() {
   const [users, setUsers] = useState([]);
@@ -18,7 +39,7 @@ export default function Admin() {
       const u = await uRes.json();
       const l = await lRes.json();
       const w = await wRes.json();
-      setUsers(Array.isArray(u) ? u : []);
+      setUsers(toUserList(u));
       setListings(Array.isArray(l) ? l : []);
       setWallets(w && typeof w === 'object' && !Array.isArray(w) ? w : {});
       setMessage('');
