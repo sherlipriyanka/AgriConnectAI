@@ -48,6 +48,44 @@
   ],
   "listings": [
     {
+      "crop": "Organic Basmati Paddy",
+      "name": "Organic Basmati Paddy",
+      "title": "Organic Basmati Paddy",
+      "category": "Cereals",
+      "variety": "Basmati Grade 1",
+      "quantity": 1,
+      "unit": "quintal",
+      "price": 2500,
+      "basePrice": 2500,
+      "farmerName": "Shifa",
+      "farmerMobile": "9110279313",
+      "location": "Mandya, Karnataka",
+      "state": "Karnataka",
+      "district": "Mandya",
+      "id": "4cb10ee8-35f4-4c05-9f23-17b451067444",
+      "status": "sold",
+      "image": "/crops/rice.jpg",
+      "bids": [
+        {
+          "buyerName": "Sherli",
+          "buyerMobile": "8296921258",
+          "price": 2600,
+          "id": "1a0a7e28-68f9-4728-8498-0a394d991d90",
+          "time": "1:42:51 am"
+        }
+      ],
+      "createdAt": 1796069477054,
+      "acceptedBid": {
+        "buyerName": "Sherli",
+        "buyerMobile": "8296921258",
+        "price": 2600,
+        "id": "1a0a7e28-68f9-4728-8498-0a394d991d90",
+        "time": "1:42:51 am",
+        "total": 2600,
+        "paid": true
+      }
+    },
+    {
       "id": "crop-101",
       "crop": "Pusa 1121 Organic Basmati Rice",
       "name": "Pusa 1121 Organic Basmati Rice",
@@ -57,6 +95,7 @@
       "quantity": 100,
       "unit": "quintal",
       "price": 3650,
+      "basePrice": 3650,
       "farmerName": "Sardar Balwinder Singh",
       "farmerMobile": "9876543210",
       "location": "Ludhiana, Punjab",
@@ -66,6 +105,7 @@
       "quality": "Certified Organic",
       "description": "Premium export-quality aromatic Basmati rice, harvested at optimal moisture (<12%). Certified organic, pesticide-free.",
       "status": "open",
+      "image": "/crops/rice.jpg",
       "bids": [
         {
           "id": "bid-201",
@@ -96,6 +136,7 @@
       "quantity": 250,
       "unit": "quintal",
       "price": 2850,
+      "basePrice": 2850,
       "farmerName": "Sardar Balwinder Singh",
       "farmerMobile": "9876543210",
       "location": "Ludhiana, Punjab",
@@ -105,6 +146,7 @@
       "quality": "Grade A Premium",
       "description": "Heavy grain golden wheat with high gluten content, perfect for premium flour milling and baking.",
       "status": "open",
+      "image": "/crops/wheat.jpg",
       "bids": [
         {
           "id": "bid-203",
@@ -127,6 +169,7 @@
       "quantity": 150,
       "unit": "quintal",
       "price": 2100,
+      "basePrice": 2100,
       "farmerName": "Ramesh Tukaram Patil",
       "farmerMobile": "9876543211",
       "location": "Lasalgaon, Nashik",
@@ -136,6 +179,7 @@
       "quality": "Export Grade",
       "description": "Firm, pungent medium-large red onions dried under sun shade. High shelf life (>4 months in ventilated storage).",
       "status": "open",
+      "image": "/crops/onion.jpg",
       "bids": [],
       "createdAt": 1733002000000
     },
@@ -149,6 +193,7 @@
       "quantity": 80,
       "unit": "quintal",
       "price": 5800,
+      "basePrice": 5800,
       "farmerName": "Ramesh Tukaram Patil",
       "farmerMobile": "9876543211",
       "location": "Nashik, Maharashtra",
@@ -158,6 +203,7 @@
       "quality": "Certified Organic",
       "description": "Crisp sweet green grapes with TSS >18 Brix, packed in 5kg export crates with food-grade liners.",
       "status": "open",
+      "image": "/crops/grapes.jpg",
       "bids": [],
       "createdAt": 1733003000000
     },
@@ -171,6 +217,7 @@
       "quantity": 60,
       "unit": "quintal",
       "price": 2400,
+      "basePrice": 2400,
       "farmerName": "Suresh H. Gowda",
       "farmerMobile": "9876543212",
       "location": "Kolar, Karnataka",
@@ -180,6 +227,7 @@
       "quality": "Grade A",
       "description": "Vine-ripened deep red salad tomatoes grown under protected polyhouse conditions. Uniform shape and high firmness.",
       "status": "open",
+      "image": "/crops/tomato.jpg",
       "bids": [],
       "createdAt": 1733004000000
     },
@@ -193,6 +241,7 @@
       "quantity": 90,
       "unit": "quintal",
       "price": 3200,
+      "basePrice": 3200,
       "farmerName": "Suresh H. Gowda",
       "farmerMobile": "9876543212",
       "location": "Kolar, Karnataka",
@@ -202,6 +251,7 @@
       "quality": "Certified Organic",
       "description": "Nutrient-dense native superfood high in calcium and dietary fiber. Sun-dried and machine cleaned.",
       "status": "open",
+      "image": "/crops/ragi.jpg",
       "bids": [],
       "createdAt": 1733005000000
     }
@@ -257,11 +307,54 @@
           "time": "30/11/2026, 04:00 PM"
         }
       ]
+    },
+    "9110279313": {
+      "balance": 12600,
+      "txns": [
+        {
+          "id": "e2b8f39a-837d-40fb-abbc-177b7f28ab92",
+          "type": "credit",
+          "amount": 2600,
+          "note": "Sale payout: rice 1 qtl to Sherli",
+          "balance": 12600,
+          "time": "1/12/2026, 1:43:51 am"
+        },
+        {
+          "id": "b1ea864e-b7a7-41ac-97f2-90f5c151757f",
+          "type": "credit",
+          "amount": 10000,
+          "note": "Added via UPI (sandbox)",
+          "balance": 10000,
+          "time": "1/12/2026, 1:41:27 am"
+        }
+      ]
+    },
+    "8296921258": {
+      "balance": 9400,
+      "txns": [
+        {
+          "id": "cd64813f-9d64-435d-b2f3-e79fe5e02e46",
+          "type": "debit",
+          "amount": 2600,
+          "note": "Purchase: rice 1 qtl from Shifa",
+          "balance": 9400,
+          "time": "1/12/2026, 1:43:51 am"
+        },
+        {
+          "id": "52a404c7-b548-4432-b6c0-ed02dd3f39d0",
+          "type": "credit",
+          "amount": 12000,
+          "note": "Added via UPI (sandbox)",
+          "balance": 12000,
+          "time": "1/12/2026, 1:43:00 am"
+        }
+      ]
     }
   },
   "points": {
     "9876543210": 350,
     "9876543211": 280,
-    "9876543212": 170
+    "9876543212": 170,
+    "9110279313": 60
   }
 }

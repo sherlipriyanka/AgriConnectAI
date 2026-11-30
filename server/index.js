@@ -3,7 +3,12 @@ import { createServer } from 'http'
 import { Server } from 'socket.io'
 import cors from 'cors'
 import fs from 'fs'
+import path from 'path'
+import { fileURLToPath } from 'url'
 import { randomUUID } from 'crypto'
+
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
 
 const app = express()
 const httpServer = createServer(app)
@@ -14,6 +19,8 @@ const io = new Server(httpServer, {
 
 app.use(cors({ origin: allowedOrigins }))
 app.use(express.json())
+app.use(express.static(path.join(__dirname, '../public')))
+app.use('/crops', express.static(path.join(__dirname, '../public/crops')))
 
 // ─── Data stores (saved to server/data.json) ─────────────────────────────────
 const DATA_FILE = new URL('./data.json', import.meta.url)
@@ -111,12 +118,35 @@ app.delete('/api/users/:mobile/:role', (req, res) => {
   res.json({ ok: true })
 })
 
+// Helper to assign high-res crop photography
+const resolveCropImage = (text = '') => {
+  const s = String(text).toLowerCase()
+  if (s.includes('rice') || s.includes('basmati') || s.includes('paddy')) return '/crops/rice.jpg'
+  if (s.includes('wheat') || s.includes('sharbati') || s.includes('gehun')) return '/crops/wheat.jpg'
+  if (s.includes('onion') || s.includes('pyaz')) return '/crops/onion.jpg'
+  if (s.includes('grape') || s.includes('grapes')) return '/crops/grapes.jpg'
+  if (s.includes('tomato') || s.includes('tamatar')) return '/crops/tomato.jpg'
+  if (s.includes('millet') || s.includes('ragi')) return '/crops/ragi.jpg'
+  if (s.includes('cotton')) return '/crops/cotton.jpg'
+  if (s.includes('sugarcane')) return '/crops/sugarcane.jpg'
+  if (s.includes('maize') || s.includes('corn')) return '/crops/maize.jpg'
+  if (s.includes('potato')) return '/crops/potato.jpg'
+  return '/crops/default.jpg'
+}
+
 // ─── Listing routes ───────────────────────────────────────────────────────────
-app.get('/api/listings', (_req, res) => res.json(listings))
+app.get('/api/listings', (_req, res) => {
+  const withImages = listings.map((l) => ({
+    ...l,
+    image: l.image || resolveCropImage(l.name || l.crop || l.title),
+  }))
+  res.json(withImages)
+})
 
 app.post('/api/listings', (req, res) => {
   const listing = {
     ...req.body,
+    image: req.body.image || resolveCropImage(req.body.name || req.body.crop || req.body.title),
     id: randomUUID(),
     status: 'open',
     bids: [],

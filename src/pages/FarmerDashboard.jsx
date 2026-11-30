@@ -1,200 +1,1072 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import {
+  Sprout,
+  LayoutDashboard,
+  PlusCircle,
+  Gavel,
+  History,
+  Award,
+  Sparkles,
+  TrendingUp,
+  User,
+  LogOut,
+  CheckCircle2,
+  ShieldCheck,
+  FileText,
+  Printer,
+} from 'lucide-react';
+import {
+  cropsApi,
+  bidsApi,
+  rewardsApi,
+  transactionsApi,
+  getStoredUser,
+  clearSession,
+} from '../api/client';
+import { getCropImage, getCropTitle, handleCropImageError } from '../utils/cropImages';
+import InvoiceModal from '../components/InvoiceModal';
+import TransactionReportModal from '../components/TransactionReportModal';
 
-const API = 'http://localhost:4000/api';
+export default function FarmerDashboard() {
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const user = getStoredUser();
 
-// Uses the `user` prop if App.jsx passes one, otherwise looks in localStorage
-function getUser(propUser) {
-  if (propUser) return propUser;
-  for (const key of ['user', 'agriconnect_user', 'currentUser', 'agriUser']) {
+  const [activeTab, setActiveTab] = useState(() => searchParams.get('tab') || 'overview');
+
+  // Data states
+  const [myCrops, setMyCrops] = useState([]);
+  const [incomingBids, setIncomingBids] = useState([]);
+  const [rewards, setRewards] = useState({ total_points: 240, tier: 'Silver', next_tier: 'Gold', points_needed: 260 });
+  const [transactions, setTransactions] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [actionMsg, setActionMsg] = useState('');
+
+  // Mystery Challenge: Automated Invoice and Transaction Report
+  const [selectedInvoiceTx, setSelectedInvoiceTx] = useState(null);
+  const [showReportModal, setShowReportModal] = useState(false);
+
+  // Add Crop Form state
+  const [form, setForm] = useState({
+    crop_name: 'Pusa 1121 Organic Basmati Rice',
+    variety: 'Export Grade 1',
+    category: 'Cereals',
+    quantity: '',
+    unit: 'quintal',
+    quality_grade: 'Certified Organic',
+    expected_price_per_unit: '',
+    harvest_date: '',
+    description: '',
+    district: user?.district || 'Ludhiana',
+    state: user?.state || 'Punjab',
+    image: '/crops/rice.jpg',
+  });
+  const [formSubmitting, setFormSubmitting] = useState(false);
+  const [formSuccess, setFormSuccess] = useState(false);
+
+  // Sync tab with URL
+  const switchTab = (tabId) => {
+    setActiveTab(tabId);
+    setSearchParams({ tab: tabId });
+  };
+
+  const loadDashboardData = async () => {
+    setLoading(true);
     try {
-      const raw = localStorage.getItem(key);
-      if (raw) return JSON.parse(raw);
-    } catch {
-      /* ignore */
-    }
-  }
-  return null;
-}
-
-export default function FarmerDashboard(props) {
-  const user = getUser(props.user);
-
-  const [listings, setListings] = useState([]);
-  const [wallet, setWallet] = useState({ balance: 0, txns: [] });
-  const [points, setPoints] = useState(0);
-  const [message, setMessage] = useState('');
-  const [form, setForm] = useState({ crop: '', quantity: '', basePrice: '' });
-
-  const load = useCallback(async () => {
-    if (!user?.mobile) return;
-    try {
-      const [lRes, wRes, pRes] = await Promise.all([
-        fetch(`${API}/listings`),
-        fetch(`${API}/wallet/${user.mobile}`),
-        fetch(`${API}/points/${user.mobile}`),
+      const [cropsRes, bidsRes, rewardsRes, txnsRes] = await Promise.allSettled([
+        cropsApi.getMyListings(),
+        bidsApi.getIncoming(),
+        rewardsApi.get(),
+        transactionsApi.getAll(),
       ]);
-      const l = await lRes.json();
-      const w = await wRes.json();
-      const p = await pRes.json();
-      setListings(Array.isArray(l) ? l : []);
-      setWallet({ balance: w?.balance || 0, txns: Array.isArray(w?.txns) ? w.txns : [] });
-      setPoints(p?.points || 0);
-    } catch (err) {
-      console.error(err);
-      setMessage('Could not reach the server. Is node server/index.js running?');
+
+      if (cropsRes.status === 'fulfilled') {
+        const cropsList = Array.isArray(cropsRes.value) ? cropsRes.value : cropsRes.value?.crops || [];
+        setMyCrops(cropsList);
+      }
+      if (bidsRes.status === 'fulfilled') {
+        const bidsList = Array.isArray(bidsRes.value) ? bidsRes.value : bidsRes.value?.bids || [];
+        setIncomingBids(bidsList);
+      }
+      if (rewardsRes.status === 'fulfilled' && rewardsRes.value) {
+        setRewards(rewardsRes.value);
+      }
+      if (txnsRes.status === 'fulfilled') {
+        const txList = Array.isArray(txnsRes.value) ? txnsRes.value : txnsRes.value?.transactions || [];
+        setTransactions(txList);
+      }
+    } catch {
+      // Ignore background errors
+    } finally {
+      setLoading(false);
     }
-  }, [user?.mobile]);
+  };
 
   useEffect(() => {
-    load();
-    const timer = setInterval(load, 4000);
-    return () => clearInterval(timer);
-  }, [load]);
-
-  if (!user?.mobile) {
-    return <p style={{ padding: 24 }}>Please log in as a farmer to see this page.</p>;
-  }
-
-  const myListings = (Array.isArray(listings) ? listings : []).filter(
-    (l) => l.farmerMobile === user.mobile
-  );
-
-  const addListing = async (e) => {
-    e.preventDefault();
-    if (!form.crop || !form.quantity || !form.basePrice) {
-      setMessage('Fill in crop, quantity and base price.');
+    if (!user) {
+      navigate('/login?role=farmer');
       return;
     }
-    const res = await fetch(`${API}/listings`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        crop: form.crop,
-        quantity: Number(form.quantity),
-        basePrice: Number(form.basePrice),
-        farmerName: user.name,
-        farmerMobile: user.mobile,
-      }),
-    });
-    if (res.ok) {
-      setForm({ crop: '', quantity: '', basePrice: '' });
-      setMessage('Listing added. You earned 10 points.');
-      load();
-    } else {
-      setMessage('Could not add the listing.');
+    loadDashboardData();
+  }, []);
+
+  const handleLogout = () => {
+    clearSession();
+    window.dispatchEvent(new Event('agri-auth-change'));
+    navigate('/login');
+  };
+
+  const handleAcceptBid = async (bidId) => {
+    setActionMsg('');
+    try {
+      await bidsApi.accept(bidId);
+      setActionMsg('✅ Bid accepted! Consignment locked and trade settlement generated.');
+      loadDashboardData();
+    } catch (err) {
+      setActionMsg(`❌ ${err.message || 'Could not accept bid'}`);
     }
   };
 
-  const acceptBid = async (listingId, bidId) => {
-    const res = await fetch(`${API}/listings/${listingId}/bids/${bidId}/accept`, { method: 'POST' });
-    const data = await res.json();
-    setMessage(res.ok ? 'Bid accepted. Payment added to your wallet.' : data.error || 'Could not accept the bid.');
-    load();
+  const handleRejectBid = async (bidId) => {
+    setActionMsg('');
+    try {
+      await bidsApi.reject(bidId, 'Offer price below farmer reserve benchmark.');
+      setActionMsg('Bid offer rejected.');
+      loadDashboardData();
+    } catch (err) {
+      setActionMsg(`❌ ${err.message || 'Could not reject bid'}`);
+    }
   };
 
-  const removeListing = async (id) => {
-    await fetch(`${API}/listings/${id}`, { method: 'DELETE' });
-    load();
+  const handleAddCropSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.crop_name || !form.quantity || !form.expected_price_per_unit) {
+      alert('Please fill in crop name, quantity, and expected price');
+      return;
+    }
+
+    setFormSubmitting(true);
+    setFormSuccess(false);
+    try {
+      await cropsApi.create({
+        ...form,
+        quantity: Number(form.quantity),
+        expected_price_per_unit: Number(form.expected_price_per_unit),
+      });
+      setFormSuccess(true);
+      setForm({
+        ...form,
+        quantity: '',
+        expected_price_per_unit: '',
+        harvest_date: '',
+        description: '',
+      });
+      loadDashboardData();
+      setTimeout(() => switchTab('my-crops'), 1200);
+    } catch (err) {
+      alert(`Could not create crop listing: ${err.message}`);
+    } finally {
+      setFormSubmitting(false);
+    }
   };
 
-  const box = { border: '1px solid #ddd', borderRadius: 8, padding: 16, background: '#fff' };
-  const input = { padding: '8px 10px', border: '1px solid #ccc', borderRadius: 6, fontSize: 16 };
-  const btn = { padding: '8px 14px', border: 'none', borderRadius: 6, background: '#2e7d32', color: '#fff', cursor: 'pointer', fontSize: 15 };
+  const sidebarItems = [
+    { id: 'overview', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
+    { id: 'my-crops', label: 'My Crops', icon: <Sprout className="w-4 h-4" />, count: myCrops.length },
+    { id: 'add-crop', label: 'Add New Crop', icon: <PlusCircle className="w-4 h-4" /> },
+    { id: 'bids-received', label: 'Bids Received', icon: <Gavel className="w-4 h-4" />, count: incomingBids.length },
+    { id: 'transactions', label: 'Transactions', icon: <History className="w-4 h-4" /> },
+    { id: 'rewards', label: 'Farmer Rewards', icon: <Award className="w-4 h-4 text-amber-500" /> },
+    { id: 'ai-assistant', label: 'AI Advisory', icon: <Sparkles className="w-4 h-4 text-[#22C55E]" /> },
+    { id: 'market-prices', label: 'Mandi Rates', icon: <TrendingUp className="w-4 h-4" /> },
+    { id: 'profile', label: 'Profile & KYC', icon: <User className="w-4 h-4" /> },
+  ];
 
   return (
-    <div style={{ padding: 24, maxWidth: 1100, margin: '0 auto' }}>
-      <h1 style={{ marginBottom: 4 }}>Welcome, {user.name}</h1>
-      <p style={{ marginTop: 0, color: '#555' }}>
-        Wallet: <strong>₹{wallet.balance.toLocaleString('en-IN')}</strong> &nbsp;|&nbsp; Reward points:{' '}
-        <strong>{points}</strong>
-      </p>
-
-      {message && (
-        <p style={{ background: '#fff8e1', padding: 10, borderRadius: 6 }}>{message}</p>
-      )}
-
-      <form onSubmit={addListing} style={{ ...box, display: 'flex', gap: 10, flexWrap: 'wrap', marginBottom: 24 }}>
-        <input
-          style={input}
-          placeholder="Crop (e.g. Tomato)"
-          value={form.crop}
-          onChange={(e) => setForm({ ...form, crop: e.target.value })}
-        />
-        <input
-          style={input}
-          type="number"
-          placeholder="Quantity (qtl)"
-          value={form.quantity}
-          onChange={(e) => setForm({ ...form, quantity: e.target.value })}
-        />
-        <input
-          style={input}
-          type="number"
-          placeholder="Base price (₹ per qtl)"
-          value={form.basePrice}
-          onChange={(e) => setForm({ ...form, basePrice: e.target.value })}
-        />
-        <button type="submit" style={btn}>Add listing</button>
-      </form>
-
-      <h2>Your listings</h2>
-      {myListings.length === 0 && <p>You have no listings yet. Add your first crop above.</p>}
-
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: 16 }}>
-        {myListings.map((l) => {
-          const bids = Array.isArray(l.bids) ? l.bids : [];
-          const open = l.status === 'open';
-          return (
-            <div key={l.id} style={box}>
-              <h3 style={{ margin: '0 0 6px' }}>{l.crop}</h3>
-              <p style={{ margin: '4px 0' }}>
-                {l.quantity} qtl, base ₹{l.basePrice} per qtl
+    <div className="min-h-screen bg-[#F8FAF5] flex">
+      {/* ─── Sidebar ─────────────────────────────────────────────────────────── */}
+      <aside className="w-64 bg-white border-r border-gray-100 flex flex-col shrink-0 hidden md:flex">
+        {/* Farmer Profile Badge */}
+        <div className="p-5 border-b border-gray-100">
+          <div className="flex items-center gap-3">
+            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#166534] to-[#22C55E] text-white flex items-center justify-center font-bold text-lg shadow-sm">
+              🌾
+            </div>
+            <div className="overflow-hidden">
+              <h3 className="font-extrabold text-sm text-gray-900 truncate">
+                {user?.full_name || user?.name || 'Balwinder Singh'}
+              </h3>
+              <p className="text-[11px] text-[#166534] font-semibold flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#22C55E]" />
+                KYC Verified Farmer
               </p>
-              <p style={{ margin: '4px 0', fontWeight: 600, color: open ? '#2e7d32' : '#b00020' }}>
-                {open ? 'Open for bidding' : 'Sold'}
-              </p>
+            </div>
+          </div>
 
-              {l.acceptedBid && (
-                <p style={{ margin: '4px 0' }}>
-                  Sold to {l.acceptedBid.buyerName} for ₹{l.acceptedBid.total?.toLocaleString('en-IN')}
-                </p>
+          <div className="mt-3 p-2.5 rounded-xl bg-green-50/80 border border-green-100 flex items-center justify-between text-xs">
+            <span className="text-gray-600 font-medium">Reward Tier:</span>
+            <span className="font-extrabold text-[#166534] flex items-center gap-1">
+              🏆 {rewards.tier || 'Silver'}
+            </span>
+          </div>
+        </div>
+
+        {/* Navigation Menu */}
+        <nav className="p-3 space-y-1 flex-1 overflow-y-auto">
+          {sidebarItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                if (item.id === 'ai-assistant') navigate('/ai-assistant');
+                else if (item.id === 'market-prices') navigate('/insights');
+                else switchTab(item.id);
+              }}
+              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
+                activeTab === item.id
+                  ? 'bg-[#166534] text-white shadow-sm'
+                  : 'text-gray-600 hover:bg-green-50 hover:text-[#166534]'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                {item.icon}
+                <span>{item.label}</span>
+              </div>
+              {item.count !== undefined && item.count > 0 && (
+                <span
+                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
+                    activeTab === item.id ? 'bg-white/20 text-white' : 'bg-green-100 text-[#166534]'
+                  }`}
+                >
+                  {item.count}
+                </span>
               )}
+            </button>
+          ))}
+        </nav>
 
-              {open && (
-                <>
-                  <h4 style={{ margin: '12px 0 6px' }}>Bids ({bids.length})</h4>
-                  {bids.length === 0 && <p style={{ margin: 0 }}>No bids yet.</p>}
-                  {bids.map((b) => (
-                    <div
-                      key={b.id}
-                      style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderTop: '1px solid #eee' }}
-                    >
-                      <span>
-                        {b.buyerName}: ₹{b.price} per qtl
-                      </span>
-                      <button style={btn} onClick={() => acceptBid(l.id, b.id)}>Accept</button>
-                    </div>
-                  ))}
+        {/* Logout Section */}
+        <div className="p-4 border-t border-gray-100">
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Sign Out</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* ─── Main Content Area ────────────────────────────────────────────────── */}
+      <main className={`flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto ${loading ? 'opacity-90' : ''}`}>
+        {/* Top Notification / Action Bar */}
+        {actionMsg && (
+          <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#166534] flex items-center justify-between animate-in fade-in">
+            <span>{actionMsg}</span>
+            <button type="button" onClick={() => setActionMsg('')} className="text-gray-400 hover:text-gray-600">
+              ✕
+            </button>
+          </div>
+        )}
+
+        {/* ─── TAB 1: OVERVIEW DASHBOARD ────────────────────────────────────── */}
+        {activeTab === 'overview' && (
+          <div className="space-y-8">
+            {/* Greeting Header */}
+            <div className="bg-gradient-to-r from-[#14532d] via-[#166534] to-[#15803d] rounded-3xl p-6 sm:p-8 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-md">
+              <div className="space-y-1">
+                <span className="text-xs font-bold text-emerald-200 uppercase tracking-widest">
+                  Farmer Dashboard · {user?.district || 'Ludhiana'}, {user?.state || 'Punjab'}
+                </span>
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+                  Welcome back, {user?.full_name || user?.name || 'Farmer'} 🌾
+                </h1>
+                <p className="text-xs sm:text-sm text-emerald-100/90 max-w-xl">
+                  Buyers are actively bidding on Basmati, Wheat, and Onion crops today. Review incoming offers
+                  to lock the best price.
+                </p>
+              </div>
+
+              <div className="flex gap-3 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => switchTab('add-crop')}
+                  className="px-4 py-2.5 rounded-xl bg-white text-[#166534] hover:bg-emerald-50 font-bold text-xs shadow-sm flex items-center gap-1.5 transition-transform hover:scale-103"
+                >
+                  <PlusCircle className="w-4 h-4" />
+                  <span>List New Crop</span>
+                </button>
+                <Link
+                  to="/insights"
+                  className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs border border-white/20 transition-colors"
+                >
+                  Mandi Benchmarks
+                </Link>
+              </div>
+            </div>
+
+            {/* Metrics Grid */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+              <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs">
+                <div className="flex items-center justify-between text-gray-500 mb-2">
+                  <span className="text-xs font-bold uppercase tracking-wider">My Crops</span>
+                  <Sprout className="w-4 h-4 text-[#166534]" />
+                </div>
+                <p className="text-3xl font-extrabold text-gray-900">{myCrops.length}</p>
+                <p className="text-[11px] text-gray-500 mt-1">
+                  {myCrops.filter((c) => c.status === 'open').length} active in marketplace
+                </p>
+              </div>
+
+              <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs">
+                <div className="flex items-center justify-between text-gray-500 mb-2">
+                  <span className="text-xs font-bold uppercase tracking-wider">Bids Received</span>
+                  <Gavel className="w-4 h-4 text-amber-500" />
+                </div>
+                <p className="text-3xl font-extrabold text-[#166534]">{incomingBids.length}</p>
+                <p className="text-[11px] text-amber-600 font-semibold mt-1">
+                  {incomingBids.filter((b) => b.status === 'pending').length} pending approval
+                </p>
+              </div>
+
+              <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs">
+                <div className="flex items-center justify-between text-gray-500 mb-2">
+                  <span className="text-xs font-bold uppercase tracking-wider">Completed Trades</span>
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                </div>
+                <p className="text-3xl font-extrabold text-gray-900">{transactions.length}</p>
+                <p className="text-[11px] text-gray-500 mt-1">100% escrow settled</p>
+              </div>
+
+              <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs">
+                <div className="flex items-center justify-between text-gray-500 mb-2">
+                  <span className="text-xs font-bold uppercase tracking-wider">Reward Points</span>
+                  <Award className="w-4 h-4 text-[#EAB308]" />
+                </div>
+                <p className="text-3xl font-extrabold text-amber-600">⭐ {rewards.total_points || 240}</p>
+                <p className="text-[11px] text-gray-500 mt-1">
+                  Tier: <strong className="text-gray-900">{rewards.tier || 'Silver'}</strong>
+                </p>
+              </div>
+            </div>
+
+            {/* Quick Sections: Incoming Bids & Active Listings */}
+            <div className="grid lg:grid-cols-2 gap-8">
+              {/* Incoming Bids Snapshot */}
+              <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-xs space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-extrabold text-base text-gray-900 flex items-center gap-2">
+                    <Gavel className="w-5 h-5 text-amber-500" />
+                    Incoming Bids to Review
+                  </h3>
                   <button
-                    style={{ ...btn, background: '#b00020', marginTop: 12 }}
-                    onClick={() => removeListing(l.id)}
+                    type="button"
+                    onClick={() => switchTab('bids-received')}
+                    className="text-xs font-bold text-[#166534] hover:underline"
                   >
-                    Remove listing
+                    View All ({incomingBids.length})
                   </button>
-                </>
+                </div>
+
+                {incomingBids.length === 0 ? (
+                  <div className="text-center py-8 text-gray-400 text-xs">
+                    <Gavel className="w-8 h-8 mx-auto mb-2 opacity-40" />
+                    No bids yet. Ensure your crop prices match local APMC benchmarks!
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {incomingBids.slice(0, 3).map((bid) => (
+                      <div
+                        key={bid.id}
+                        className="p-3.5 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-between gap-3 text-xs"
+                      >
+                        <div>
+                          <p className="font-bold text-gray-900">
+                            {bid.buyer?.business_name || bid.buyer?.full_name || bid.buyerName || 'Corporate Buyer'}
+                          </p>
+                          <p className="text-gray-500 text-[11px]">
+                            Offered: <strong className="text-[#166534] font-extrabold">₹{bid.price_per_unit || bid.price}/qtl</strong> for {bid.quantity_requested || bid.quantity || 50} qtl
+                          </p>
+                        </div>
+                        <div className="flex gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleAcceptBid(bid.id)}
+                            className="px-3 py-1.5 rounded-lg bg-[#166534] hover:bg-[#14532d] text-white font-bold"
+                          >
+                            Accept
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRejectBid(bid.id)}
+                            className="px-2 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100"
+                          >
+                            Reject
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* My Active Harvests */}
+              <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-xs space-y-4">
+                <div className="flex items-center justify-between">
+                  <h3 className="font-extrabold text-base text-gray-900 flex items-center gap-2">
+                    <Sprout className="w-5 h-5 text-[#166534]" />
+                    My Active Harvests
+                  </h3>
+                  <button
+                    type="button"
+                    onClick={() => switchTab('my-crops')}
+                    className="text-xs font-bold text-[#166534] hover:underline"
+                  >
+                    View All ({myCrops.length})
+                  </button>
+                </div>
+
+                {myCrops.length === 0 ? (
+                  <div className="text-center py-8 text-gray-400 text-xs">
+                    <Sprout className="w-8 h-8 mx-auto mb-2 opacity-40" />
+                    You haven't listed any crops yet. Click "List New Crop" above!
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {myCrops.slice(0, 3).map((crop) => (
+                      <div
+                        key={crop.id}
+                        className="p-3.5 rounded-2xl bg-gray-50 border border-gray-100 flex items-center gap-3.5 text-xs"
+                      >
+                        <img
+                          src={getCropImage(crop)}
+                          alt={getCropTitle(crop)}
+                          onError={(e) => handleCropImageError(e, crop)}
+                          className="w-12 h-12 rounded-xl object-cover shrink-0"
+                        />
+                        <div className="flex-1 min-w-0">
+                          <h4 className="font-bold text-gray-900 truncate">{getCropTitle(crop)}</h4>
+                          <p className="text-gray-500 text-[11px]">
+                            {crop.quantity} quintals available · Expected: ₹{crop.expected_price_per_unit || crop.price || crop.basePrice}/qtl
+                          </p>
+                        </div>
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-green-100 text-[#166534]">
+                          {crop.status || 'Live'}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* ─── TAB 2: MY CROPS ──────────────────────────────────────────────── */}
+        {activeTab === 'my-crops' && (
+          <div className="space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h2 className="text-xl font-extrabold text-gray-900">My Crop Listings</h2>
+                <p className="text-xs text-gray-500">Manage your active harvest inventory and lot status</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => switchTab('add-crop')}
+                className="px-4 py-2 rounded-xl bg-[#166534] text-white text-xs font-bold flex items-center gap-1.5"
+              >
+                <PlusCircle className="w-4 h-4" />
+                <span>Add Crop</span>
+              </button>
+            </div>
+
+            {myCrops.length === 0 ? (
+              <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 space-y-4">
+                <Sprout className="w-12 h-12 text-[#166534] mx-auto opacity-40" />
+                <h3 className="font-bold text-gray-900">No crop listings found</h3>
+                <p className="text-xs text-gray-500 max-w-sm mx-auto">
+                  Create your first crop listing to start receiving live bids from commercial buyers.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => switchTab('add-crop')}
+                  className="px-5 py-2.5 rounded-xl bg-[#166534] text-white text-xs font-bold"
+                >
+                  List Crop Now (+20 Reward Points)
+                </button>
+              </div>
+            ) : (
+              <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                {myCrops.map((crop) => {
+                  const title = getCropTitle(crop);
+                  const imgUrl = getCropImage(crop);
+                  const price = crop.expected_price_per_unit || crop.price || crop.basePrice || 0;
+                  const bids = Array.isArray(crop.bids) ? crop.bids : [];
+
+                  return (
+                    <div
+                      key={crop.id}
+                      className="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-xs flex flex-col justify-between"
+                    >
+                      <div className="relative h-44 bg-gray-100">
+                        <img
+                          src={imgUrl}
+                          alt={title}
+                          onError={(e) => handleCropImageError(e, crop)}
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute top-3 left-3 px-2 py-0.5 rounded-md bg-white/90 text-[10px] font-bold text-[#166534]">
+                          {crop.quality_grade || crop.quality || 'Grade A'}
+                        </span>
+                        <span className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-[#166534] text-white text-[10px] font-bold">
+                          {crop.status?.toUpperCase() || 'LIVE'}
+                        </span>
+                      </div>
+
+                      <div className="p-5 flex-1 flex flex-col justify-between space-y-3">
+                        <div>
+                          <h4 className="font-bold text-sm text-gray-900">{title}</h4>
+                          <p className="text-xs text-gray-500 mt-1">
+                            📍 {crop.district || user?.district || 'Ludhiana'}, {crop.state || user?.state || 'Punjab'}
+                          </p>
+                          <p className="text-xs text-gray-500 mt-0.5">
+                            Available: <strong>{crop.quantity} quintals</strong>
+                          </p>
+                        </div>
+
+                        <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
+                          <div>
+                            <span className="text-[10px] text-gray-400 uppercase font-semibold">Reserve Price</span>
+                            <p className="text-base font-extrabold text-[#166534]">₹{Number(price).toLocaleString('en-IN')}/qtl</p>
+                          </div>
+                          <span className="text-xs font-semibold px-2 py-1 rounded-md bg-amber-50 text-amber-700">
+                            {bids.length} Bids
+                          </span>
+                        </div>
+
+                        <button
+                          type="button"
+                          onClick={() => switchTab('bids-received')}
+                          className="w-full py-2 rounded-xl bg-green-50 hover:bg-green-100 text-[#166534] text-xs font-bold text-center transition-colors"
+                        >
+                          View Bids ({bids.length})
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ─── TAB 3: ADD CROP FORM (SECTION 6) ──────────────────────────────── */}
+        {activeTab === 'add-crop' && (
+          <div className="max-w-3xl mx-auto space-y-6">
+            <div>
+              <h2 className="text-xl font-extrabold text-gray-900">List New Harvest for Trading</h2>
+              <p className="text-xs text-gray-500">
+                Provide accurate details and crop photography to attract commercial procurement buyers.
+              </p>
+            </div>
+
+            {formSuccess && (
+              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#166534] flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-[#22C55E]" />
+                <span>Crop listed successfully! +20 Reward Points added to your account. Redirecting...</span>
+              </div>
+            )}
+
+            <form
+              onSubmit={handleAddCropSubmit}
+              className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6"
+            >
+              <div className="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Crop / Commodity Name</label>
+                  <select
+                    value={form.crop_name}
+                    onChange={(e) => {
+                      const name = e.target.value;
+                      let img = '/crops/rice.jpg';
+                      if (name.includes('Wheat')) img = '/crops/wheat.jpg';
+                      if (name.includes('Onion')) img = '/crops/onion.jpg';
+                      if (name.includes('Tomato')) img = '/crops/tomato.jpg';
+                      if (name.includes('Grapes')) img = '/crops/grapes.jpg';
+                      if (name.includes('Ragi')) img = '/crops/ragi.jpg';
+                      if (name.includes('Cotton')) img = '/crops/cotton.jpg';
+                      if (name.includes('Sugarcane')) img = '/crops/sugarcane.jpg';
+                      if (name.includes('Maize')) img = '/crops/maize.jpg';
+                      if (name.includes('Potato')) img = '/crops/potato.jpg';
+
+                      setForm({ ...form, crop_name: name, image: img });
+                    }}
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                  >
+                    <option value="Pusa 1121 Organic Basmati Rice">Pusa 1121 Organic Basmati Rice</option>
+                    <option value="Sharbati Golden Wheat">Sharbati Golden Wheat</option>
+                    <option value="Nashik Red Onion">Nashik Red Onion</option>
+                    <option value="Kolar Polyhouse Cherry Tomatoes">Kolar Polyhouse Cherry Tomatoes</option>
+                    <option value="Thompson Seedless Green Grapes">Thompson Seedless Green Grapes</option>
+                    <option value="Organic Finger Millet (Ragi)">Organic Finger Millet (Ragi)</option>
+                    <option value="Bt Cotton Medium Staple">Bt Cotton Medium Staple</option>
+                    <option value="Co-0238 High Recovery Sugarcane">Co-0238 High Recovery Sugarcane</option>
+                    <option value="Yellow Dent Feed Maize">Yellow Dent Feed Maize</option>
+                    <option value="Kufri Pukhraj Seed Potatoes">Kufri Pukhraj Seed Potatoes</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Variety / Subtype</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Export Grade 1, Garwa, Sharbati"
+                    value={form.variety}
+                    onChange={(e) => setForm({ ...form, variety: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                  />
+                </div>
+              </div>
+
+              {/* Crop Image Selection & Live Preview */}
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-2">Crop Photography Preview</label>
+                <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-gray-50 border border-gray-100">
+                  <img
+                    src={form.image}
+                    alt="Preview"
+                    className="w-28 h-24 rounded-xl object-cover border border-gray-200 shadow-xs"
+                  />
+                  <div className="text-xs space-y-1">
+                    <p className="font-bold text-gray-900">Standardized Agricultural Visual Attached</p>
+                    <p className="text-gray-500 text-[11px]">
+                      Our catalog automatically assigns verified high-resolution crop photography matching your variety.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Quantity (Quintals)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    required
+                    placeholder="e.g. 100"
+                    value={form.quantity}
+                    onChange={(e) => setForm({ ...form, quantity: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Expected Price (₹/Quintal)</label>
+                  <input
+                    type="number"
+                    min="100"
+                    required
+                    placeholder="e.g. 3650"
+                    value={form.expected_price_per_unit}
+                    onChange={(e) => setForm({ ...form, expected_price_per_unit: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Quality Grade</label>
+                  <select
+                    value={form.quality_grade}
+                    onChange={(e) => setForm({ ...form, quality_grade: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                  >
+                    <option value="Certified Organic">Certified Organic</option>
+                    <option value="Grade A Premium">Grade A Premium</option>
+                    <option value="Export Grade">Export Grade</option>
+                    <option value="Standard Grade B">Standard Grade B</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid sm:grid-cols-3 gap-4">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Harvest Date</label>
+                  <input
+                    type="date"
+                    required
+                    value={form.harvest_date}
+                    onChange={(e) => setForm({ ...form, harvest_date: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">State Location</label>
+                  <input
+                    type="text"
+                    required
+                    value={form.state}
+                    onChange={(e) => setForm({ ...form, state: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">District / Mandi</label>
+                  <input
+                    type="text"
+                    required
+                    value={form.district}
+                    onChange={(e) => setForm({ ...form, district: e.target.value })}
+                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Harvest Notes & Moisture Details</label>
+                <textarea
+                  rows={3}
+                  placeholder="e.g. Optimal moisture (<12%), machine cleaned, packed in 50kg standard jute bags."
+                  value={form.description}
+                  onChange={(e) => setForm({ ...form, description: e.target.value })}
+                  className="w-full p-3 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
+                <button
+                  type="button"
+                  onClick={() => switchTab('my-crops')}
+                  className="px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-xs font-bold hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={formSubmitting}
+                  className="px-6 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold shadow-sm transition-all disabled:opacity-60"
+                >
+                  {formSubmitting ? 'Publishing...' : 'Publish Crop Listing (+20 Points)'}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* ─── TAB 4: BIDS RECEIVED (COMPETITIVE BIDDING) ────────────────────── */}
+        {activeTab === 'bids-received' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-xl font-extrabold text-gray-900">Competitive Bids Received</h2>
+              <p className="text-xs text-gray-500">
+                Compare buyer proposals side-by-side. Accepting an offer immediately reserves buyer wallet escrow.
+              </p>
+            </div>
+
+            {incomingBids.length === 0 ? (
+              <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 space-y-3">
+                <Gavel className="w-10 h-10 text-amber-500 mx-auto opacity-50" />
+                <h3 className="font-bold text-gray-900">No active incoming bids right now</h3>
+                <p className="text-xs text-gray-500 max-w-sm mx-auto">
+                  When verified commercial buyers bid on your crops, they will appear here with full price details.
+                </p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {incomingBids.map((bid) => {
+                  const buyerName = bid.buyer?.business_name || bid.buyer?.full_name || bid.buyerName || 'Buyer';
+                  const isAccepted = bid.status === 'accepted';
+                  const isRejected = bid.status === 'rejected';
+
+                  return (
+                    <div
+                      key={bid.id}
+                      className="bg-white rounded-3xl p-6 border border-gray-100 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-6"
+                    >
+                      <div className="space-y-1.5 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase ${
+                              isAccepted
+                                ? 'bg-green-100 text-[#166534]'
+                                : isRejected
+                                ? 'bg-red-100 text-red-700'
+                                : 'bg-amber-100 text-amber-800'
+                            }`}
+                          >
+                            {bid.status || 'Pending'}
+                          </span>
+                          <span className="text-xs text-gray-400">· {bid.created_at || 'Just now'}</span>
+                        </div>
+
+                        <h4 className="text-base font-extrabold text-gray-900">{buyerName}</h4>
+                        <p className="text-xs text-gray-600">
+                          Bid on:{' '}
+                          <strong className="text-gray-900">
+                            {bid.crop?.crop_name || bid.cropName || 'Pusa 1121 Basmati Rice'}
+                          </strong>
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          Requested Quantity: <strong>{bid.quantity_requested || 50} quintals</strong>
+                        </p>
+                        {bid.delivery_notes && (
+                          <p className="text-xs text-gray-500 italic">"Note: {bid.delivery_notes}"</p>
+                        )}
+                      </div>
+
+                      <div className="flex md:flex-col items-baseline md:items-end justify-between md:justify-center border-t md:border-t-0 pt-4 md:pt-0 border-gray-100">
+                        <span className="text-xs text-gray-500">Offered Price</span>
+                        <p className="text-2xl font-extrabold text-[#166534]">
+                          ₹{(bid.price_per_unit || bid.price || 0).toLocaleString('en-IN')}{' '}
+                          <span className="text-xs font-normal text-gray-500">/ qtl</span>
+                        </p>
+                        <p className="text-xs font-semibold text-gray-700 mt-0.5">
+                          Total: ₹{((bid.price_per_unit || bid.price || 0) * (bid.quantity_requested || 50)).toLocaleString('en-IN')}
+                        </p>
+                      </div>
+
+                      {!isAccepted && !isRejected && (
+                        <div className="flex md:flex-col gap-2 shrink-0">
+                          <button
+                            type="button"
+                            onClick={() => handleAcceptBid(bid.id)}
+                            className="flex-1 px-5 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold transition-colors"
+                          >
+                            Accept Offer
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRejectBid(bid.id)}
+                            className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 text-xs font-semibold transition-colors"
+                          >
+                            Decline
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ─── TAB 5: TRANSACTIONS & SETTLEMENTS ─────────────────────────────── */}
+        {activeTab === 'transactions' && (
+          <div className="space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h2 className="text-xl font-extrabold text-gray-900">Trade Settlements & Payouts</h2>
+                <p className="text-xs text-gray-500">
+                  Track all closed deals, escrow disbursements, and automated APMC tax invoicing.
+                </p>
+              </div>
+
+              {transactions.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => setShowReportModal(true)}
+                  className="px-3.5 py-2 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
+                >
+                  <FileText className="w-4 h-4" />
+                  <span>Export Sales Audit Report</span>
+                </button>
               )}
             </div>
-          );
-        })}
-      </div>
 
-      <h2 style={{ marginTop: 32 }}>Recent wallet activity</h2>
-      {wallet.txns.length === 0 && <p>No transactions yet.</p>}
-      {wallet.txns.slice(0, 5).map((t) => (
-        <p key={t.id} style={{ margin: '4px 0' }}>
-          {t.time}: {t.type === 'credit' ? '+' : '-'}₹{t.amount} ({t.note})
-        </p>
-      ))}
+            {transactions.length === 0 ? (
+              <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 space-y-3">
+                <History className="w-10 h-10 text-gray-400 mx-auto" />
+                <h3 className="font-bold text-gray-900">No completed transactions yet</h3>
+                <p className="text-xs text-gray-500">Accepted bids will generate digital trade receipts here.</p>
+              </div>
+            ) : (
+              <div className="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-xs">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider text-[11px] border-b border-gray-100">
+                      <tr>
+                        <th className="p-4">Reference</th>
+                        <th className="p-4">Crop & Quantity</th>
+                        <th className="p-4">Buyer Desk</th>
+                        <th className="p-4">Total Payout</th>
+                        <th className="p-4">Delivery Milestone</th>
+                        <th className="p-4">Settlement</th>
+                        <th className="p-4 text-right">Invoice</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-100">
+                      {transactions.map((tx) => (
+                        <tr key={tx.id} className="hover:bg-gray-50/60">
+                          <td className="p-4 font-mono font-bold text-gray-700">{tx.reference_code || `TXN-${tx.id.slice(0, 8)}`}</td>
+                          <td className="p-4 font-semibold text-gray-900">{tx.crop?.crop_name || 'Basmati Paddy'} ({tx.quantity} qtl)</td>
+                          <td className="p-4 text-gray-600">{tx.buyer?.business_name || tx.buyer?.full_name || 'BigBasket'}</td>
+                          <td className="p-4 font-extrabold text-[#166534]">₹{Number(tx.total_amount || 0).toLocaleString('en-IN')}</td>
+                          <td className="p-4">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 uppercase">
+                              {tx.delivery_status || 'In Transit'}
+                            </span>
+                          </td>
+                          <td className="p-4">
+                            <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-green-50 text-[#166534]">
+                              ✓ Paid via Escrow
+                            </span>
+                          </td>
+                          <td className="p-4 text-right">
+                            <button
+                              type="button"
+                              onClick={() => setSelectedInvoiceTx(tx)}
+                              className="px-2.5 py-1 rounded-lg border border-gray-200 hover:border-emerald-600 hover:text-[#166534] text-gray-700 text-xs font-bold inline-flex items-center gap-1 transition-colors"
+                            >
+                              <Printer className="w-3 h-3" />
+                              <span>Invoice</span>
+                            </button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* ─── TAB 6: REWARDS & GAMIFICATION (SECTION 10) ───────────────────── */}
+        {activeTab === 'rewards' && (
+          <div className="space-y-6">
+            <div>
+              <h2 className="text-xl font-extrabold text-gray-900">Farmer Loyalty & Input Rewards</h2>
+              <p className="text-xs text-gray-500">
+                Earn reward points for listing crops and completing trades. Redeem for seed and fertilizer vouchers.
+              </p>
+            </div>
+
+            {/* Loyalty Tier Progress Card */}
+            <div className="bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 rounded-3xl p-6 sm:p-8 text-white shadow-md space-y-4">
+              <div className="flex justify-between items-center">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-200">Current Loyalty Tier</span>
+                  <h3 className="text-2xl font-extrabold">{rewards.tier || 'Silver'} Farmer</h3>
+                </div>
+                <div className="text-right">
+                  <span className="text-xs text-amber-200 uppercase font-bold">Total Points</span>
+                  <p className="text-3xl font-extrabold">⭐ {rewards.total_points || 240}</p>
+                </div>
+              </div>
+
+              {/* Progress bar */}
+              <div className="space-y-1">
+                <div className="flex justify-between text-xs text-amber-100 font-semibold">
+                  <span>Silver (200 pts)</span>
+                  <span>Gold Tier (500 pts)</span>
+                </div>
+                <div className="w-full bg-white/20 rounded-full h-3 overflow-hidden">
+                  <div className="bg-white h-full rounded-full transition-all" style={{ width: '48%' }} />
+                </div>
+                <p className="text-[11px] text-amber-100 mt-1">260 more points to reach Gold Tier & unlock 15% equipment vouchers</p>
+              </div>
+            </div>
+
+            {/* Input Subsidy Vouchers */}
+            <h3 className="text-base font-bold text-gray-900 pt-2">Available Input Subsidy Vouchers</h3>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[
+                { title: 'Certified Paddy Seeds (5kg)', cost: 100, off: '15% Off', brand: 'KrishiSeeds Co.', icon: '🌾' },
+                { title: 'Organic Bio-NPK (50kg)', cost: 150, off: '20% Off', brand: 'GreenGrow Agri', icon: '🧪' },
+                { title: 'Battery Sprayer (16L)', cost: 250, off: '₹500 Off', brand: 'FarmTech India', icon: '💧' },
+              ].map((v) => (
+                <div key={v.title} className="bg-white rounded-3xl p-5 border border-gray-100 shadow-xs space-y-3">
+                  <div className="text-3xl">{v.icon}</div>
+                  <div>
+                    <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[10px] font-bold">
+                      {v.off}
+                    </span>
+                    <h4 className="font-bold text-sm text-gray-900 mt-1">{v.title}</h4>
+                    <p className="text-xs text-gray-400">by {v.brand}</p>
+                  </div>
+                  <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
+                    <span className="text-xs font-bold text-gray-700">Cost: ⭐ {v.cost} pts</span>
+                    <button
+                      type="button"
+                      onClick={() => alert(`Voucher redeemed! Code: VOUCH-${Math.floor(1000 + Math.random()*9000)}`)}
+                      className="px-3 py-1.5 rounded-xl bg-[#166534] text-white text-xs font-bold"
+                    >
+                      Redeem
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* ─── TAB 7: PROFILE & KYC ─────────────────────────────────────────── */}
+        {activeTab === 'profile' && (
+          <div className="max-w-2xl mx-auto space-y-6">
+            <div>
+              <h2 className="text-xl font-extrabold text-gray-900">Farmer Profile & KYC Verification</h2>
+              <p className="text-xs text-gray-500">Your agricultural credentials visible to commercial buyers.</p>
+            </div>
+
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-xs space-y-5 text-xs">
+              <div className="flex items-center gap-4 pb-5 border-b border-gray-100">
+                <div className="w-16 h-16 rounded-2xl bg-green-100 text-[#166534] flex items-center justify-center text-3xl font-bold">
+                  🌾
+                </div>
+                <div>
+                  <h3 className="text-base font-bold text-gray-900">{user?.full_name || user?.name || 'Balwinder Singh'}</h3>
+                  <p className="text-gray-500">{user?.email || 'balwinder.singh@agriconnect.in'} · +91 {user?.phone || user?.mobile || '9876543210'}</p>
+                  <span className="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full bg-green-100 text-[#166534] text-[10px] font-bold">
+                    <ShieldCheck className="w-3 h-3" />
+                    Government Aadhaar / KCC Verified
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <span className="text-gray-400 font-semibold uppercase text-[10px]">State</span>
+                  <p className="font-bold text-gray-900 text-sm mt-0.5">{user?.state || 'Punjab'}</p>
+                </div>
+                <div>
+                  <span className="text-gray-400 font-semibold uppercase text-[10px]">District</span>
+                  <p className="font-bold text-gray-900 text-sm mt-0.5">{user?.district || 'Ludhiana'}</p>
+                </div>
+                <div>
+                  <span className="text-gray-400 font-semibold uppercase text-[10px]">Farm Size</span>
+                  <p className="font-bold text-gray-900 text-sm mt-0.5">14.5 Acres (Canal Irrigated)</p>
+                </div>
+                <div>
+                  <span className="text-gray-400 font-semibold uppercase text-[10px]">Primary Crops</span>
+                  <p className="font-bold text-gray-900 text-sm mt-0.5">Basmati Rice, Sharbati Wheat</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+      </main>
+
+      {/* ─── Tax Invoice Modal (Mystery Challenge) ─────────────────────────── */}
+      {selectedInvoiceTx && (
+        <InvoiceModal
+          transaction={selectedInvoiceTx}
+          onClose={() => setSelectedInvoiceTx(null)}
+        />
+      )}
+
+      {/* ─── Transaction Report Modal (Mystery Challenge) ───────────────────── */}
+      {showReportModal && (
+        <TransactionReportModal
+          transactions={transactions}
+          userRole="farmer"
+          onClose={() => setShowReportModal(false)}
+        />
+      )}
     </div>
   );
 }
