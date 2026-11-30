@@ -64,3 +64,40 @@ def get_current_user_profile():
 
     response, status = auth_service.get_user_profile(user_id)
     return jsonify(response), status
+
+
+@auth_bp.post("/send-otp")
+def send_otp():
+    """Generate and dispatch a real 4-digit OTP for phone number authentication.
+
+    Request Body:
+        mobile / phone (str): 10-digit mobile number (required)
+        name (str): Full name (optional)
+        role (str): 'farmer' or 'buyer' (optional)
+        language (str): Preferred language (optional)
+
+    Returns:
+        JSON with dispatch message and otp_preview (200 OK).
+    """
+    payload = request.get_json(silent=True) or {}
+    response, status = auth_service.send_otp(payload)
+    return jsonify(response), status
+
+
+@auth_bp.post("/verify-otp")
+def verify_otp():
+    """Verify OTP and authenticate or auto-register the user with real JWT token.
+
+    Request Body:
+        mobile / phone (str): 10-digit mobile number (required)
+        otp (str): 4-digit verification code (required)
+        name (str): Full name (optional)
+        role (str): 'farmer' or 'buyer' (optional)
+
+    Returns:
+        JSON with JWT access token and user record (200 OK).
+    """
+    payload = request.get_json(silent=True) or {}
+    response, status = auth_service.verify_otp(payload)
+    return jsonify(response), status
+
