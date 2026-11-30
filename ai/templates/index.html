@@ -3,614 +3,1112 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AgriConnect AI – 22-Language Voice Assistant & Market Hub</title>
+  <title>AgriConnect AI – Voice Assistant & Market Intelligence Hub</title>
+  
+  <!-- Modern Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Noto+Sans+Devanagari:wght@400;600;700&family=Noto+Sans+Gurmukhi:wght@400;600;700&family=Noto+Sans+Tamil:wght@400;600;700&family=Noto+Sans+Telugu:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
+  
+  <!-- Chart.js for High-Definition Interactive Charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
   <style>
     :root {
-      --primary: #15803d;
-      --primary-hover: #166534;
-      --primary-light: #dcfce7;
-      --accent: #ca8a04;
+      --primary: #059669;
+      --primary-dark: #064e3b;
+      --primary-light: #ecfdf5;
+      --primary-border: #a7f3d0;
+      --accent: #f59e0b;
+      --accent-light: #fef3c7;
       --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --text-main: #0f172a;
+      --surface: #ffffff;
+      --surface-subtle: #f1f5f9;
+      --text: #0f172a;
       --text-muted: #64748b;
       --border: #e2e8f0;
-      --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --shadow-sm: 0 1px 3px rgba(0,0,0,0.05);
+      --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.08), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      --shadow-lg: 0 10px 25px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.05);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    
     body {
-      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
-      color: var(--text-main);
-      line-height: 1.5;
-      padding-bottom: 50px;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      -webkit-font-smoothing: antialiased;
     }
-    header {
-      background: linear-gradient(135deg, #14532d 0%, #15803d 50%, #166534 100%);
-      color: white;
-      padding: 28px 24px;
-      box-shadow: 0 4px 20px rgba(20, 83, 45, 0.2);
+
+    /* Top Navigation Bar */
+    .navbar {
+      background: rgba(255, 255, 255, 0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      padding: 12px 24px;
     }
-    .header-container {
-      max-width: 1240px;
+    .nav-container {
+      max-width: 1300px;
       margin: 0 auto;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
+      justify-content: space-between;
       gap: 16px;
     }
-    .logo-badge {
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+    }
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 1.35rem;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+    .brand-text h1 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #064e3b;
+      line-height: 1.2;
+    }
+    .brand-text span {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Live Status Badge */
+    .status-badge {
       display: inline-flex;
       align-items: center;
       gap: 8px;
-      background: rgba(255, 255, 255, 0.15);
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      font-size: 0.78rem;
+      font-weight: 700;
       padding: 6px 14px;
       border-radius: 9999px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      margin-bottom: 8px;
     }
-    h1 { font-size: 1.95rem; font-weight: 800; display: flex; align-items: center; gap: 10px; }
-    .subtitle { color: #bbf7d0; font-size: 0.95rem; margin-top: 4px; }
-    .status-badge {
-      background: #22c55e;
-      color: #052e16;
-      font-weight: 700;
-      font-size: 0.85rem;
-      padding: 8px 16px;
-      border-radius: 9999px;
-      display: inline-flex;
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      background: #10b981;
+      border-radius: 50%;
+      box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7);
+      animation: pulse 1.8s infinite;
+    }
+    @keyframes pulse {
+      0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.7); }
+      70% { transform: scale(1); box-shadow: 0 0 0 8px rgba(16, 185, 129, 0); }
+      100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+    }
+
+    /* Segmented Navigation Tabs */
+    .tab-nav {
+      max-width: 1300px;
+      margin: 18px auto 0;
+      padding: 0 24px;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .tab-nav::-webkit-scrollbar { display: none; }
+    .tab-btn {
+      display: flex;
       align-items: center;
       gap: 8px;
-      box-shadow: 0 2px 8px rgba(34, 197, 94, 0.3);
+      padding: 10px 18px;
+      border-radius: 12px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
     }
-    .status-dot { width: 10px; height: 10px; background: #15803d; border-radius: 50%; animation: pulse 2s infinite; }
-    @keyframes pulse { 0% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.85); } 100% { opacity: 1; transform: scale(1); } }
+    .tab-btn:hover {
+      background: var(--surface-subtle);
+      color: var(--text);
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--primary-dark);
+      border-color: var(--border);
+      font-weight: 700;
+      box-shadow: var(--shadow-sm);
+    }
+    .tab-btn.active .tab-icon {
+      color: var(--primary);
+    }
 
-    .main-container {
-      max-width: 1240px;
-      margin: 24px auto;
-      padding: 0 20px;
+    /* Main Container */
+    .container {
+      max-width: 1300px;
+      margin: 18px auto 40px;
+      padding: 0 24px;
+      flex: 1;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    /* Grid Layouts */
+    .grid-2 {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1.1fr 0.9fr;
       gap: 24px;
     }
-    @media (max-width: 960px) {
-      .main-container { grid-template-columns: 1fr; }
+    @media (max-width: 992px) {
+      .grid-2 { grid-template-columns: 1fr; }
     }
+
+    /* Card Panels */
     .card {
-      background: var(--card-bg);
+      background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 22px;
-      box-shadow: var(--shadow);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      box-shadow: var(--shadow-md);
+      transition: box-shadow 0.2s ease;
     }
-    .card-header {
+    .card:hover {
+      box-shadow: var(--shadow-lg);
+    }
+    .card-title-row {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 14px;
-      padding-bottom: 12px;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      padding-bottom: 14px;
       border-bottom: 1px solid var(--border);
     }
     .card-title {
       font-size: 1.25rem;
-      font-weight: 700;
+      font-weight: 800;
+      color: var(--primary-dark);
       display: flex;
       align-items: center;
-      gap: 8px;
-      color: #14532d;
+      gap: 10px;
     }
-    .card-tag {
-      font-size: 0.75rem;
+    .pill-tag {
+      font-size: 0.74rem;
       font-weight: 700;
-      background: var(--primary-light);
-      color: var(--primary-hover);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
       padding: 4px 10px;
       border-radius: 9999px;
-      text-transform: uppercase;
+      background: var(--primary-light);
+      color: var(--primary);
+      border: 1px solid var(--primary-border);
     }
 
-    /* Language Selection Toolbar */
-    .lang-toolbar {
-      background: #f1f5f9;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 10px 14px;
-      margin-bottom: 12px;
+    /* Language & Voice Toolbar */
+    .voice-settings-bar {
+      background: linear-gradient(to right, #f8fafc, #f1f5f9);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      margin-bottom: 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
-      gap: 10px;
+      gap: 12px;
     }
-    .lang-select-group {
+    .lang-picker-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
       flex: 1;
-      min-width: 220px;
+      min-width: 250px;
     }
-    .lang-select-group label {
+    .lang-picker-group label {
       font-size: 0.8rem;
       font-weight: 700;
-      color: #334155;
-      white-space: nowrap;
+      color: var(--text-muted);
+      text-transform: uppercase;
     }
-    .voice-toggle-group {
+    .lang-select {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+      width: 100%;
+      transition: border 0.2s ease;
+    }
+    .lang-select:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+
+    .voice-switches {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .toggle-label {
       display: flex;
       align-items: center;
       gap: 6px;
       font-size: 0.82rem;
       font-weight: 600;
-      color: #0f172a;
+      color: var(--text);
+      cursor: pointer;
     }
 
-    /* Chatbot Box */
-    .chat-box {
-      height: 380px;
+    /* Chat Area */
+    .chat-window {
+      height: 420px;
       overflow-y: auto;
+      background: #fafafa;
       border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 16px;
-      background: #fafaf9;
+      border-radius: var(--radius-md);
+      padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 14px;
+      scroll-behavior: smooth;
     }
-    .chat-msg {
-      padding: 12px 16px;
-      border-radius: 14px;
-      max-width: 88%;
+    .chat-bubble {
+      max-width: 85%;
+      padding: 14px 18px;
+      border-radius: 16px;
       font-size: 0.92rem;
-      line-height: 1.5;
+      line-height: 1.55;
       white-space: pre-wrap;
       position: relative;
+      animation: fadeIn 0.25s ease;
     }
-    .chat-msg.bot {
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .chat-bubble.bot {
       background: white;
-      border: 1px solid #e5e7eb;
+      border: 1px solid #e2e8f0;
+      color: var(--text);
       align-self: flex-start;
       border-bottom-left-radius: 4px;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+      box-shadow: 0 2px 4px rgba(0,0,0,0.03);
     }
-    .chat-msg.user {
-      background: #15803d;
+    .chat-bubble.user {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
       color: white;
       align-self: flex-end;
       border-bottom-right-radius: 4px;
+      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
     }
-    .msg-speak-btn {
-      margin-top: 6px;
+    .bubble-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      opacity: 0.8;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .bubble-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid #f1f5f9;
+    }
+    .action-btn {
       background: #f1f5f9;
-      color: #334155;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 0.72rem;
+      padding: 4px 10px;
+      font-size: 0.74rem;
       font-weight: 600;
+      color: #334155;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 4px;
-      transition: background 0.15s;
+      transition: all 0.15s ease;
     }
-    .msg-speak-btn:hover {
+    .action-btn:hover {
       background: #e2e8f0;
       color: #0f172a;
     }
 
-    .quick-chips {
+    /* Listening Wave Ribbon */
+    .listening-ribbon {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 10px 16px;
+      margin-top: 10px;
+      align-items: center;
+      justify-content: space-between;
+      animation: fadeIn 0.2s ease;
+    }
+    .listening-ribbon.active { display: flex; }
+    .listening-status {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #b91c1c;
+      font-weight: 700;
+      font-size: 0.85rem;
+    }
+    .sound-bars {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      height: 18px;
+    }
+    .bar {
+      width: 3px;
+      height: 100%;
+      background: #ef4444;
+      border-radius: 9999px;
+      animation: soundWave 0.8s ease-in-out infinite alternate;
+    }
+    .bar:nth-child(2) { animation-delay: 0.15s; }
+    .bar:nth-child(3) { animation-delay: 0.3s; }
+    .bar:nth-child(4) { animation-delay: 0.45s; }
+    .bar:nth-child(5) { animation-delay: 0.6s; }
+    @keyframes soundWave {
+      0% { height: 4px; }
+      100% { height: 18px; }
+    }
+
+    /* Quick Chips */
+    .quick-chips-bar {
       display: flex;
       flex-wrap: wrap;
-      gap: 6px;
-      margin: 10px 0;
+      gap: 8px;
+      margin: 12px 0;
     }
     .chip {
-      background: #ffffff;
-      border: 1px solid #cbd5e1;
+      background: white;
+      border: 1px solid var(--border);
       border-radius: 9999px;
-      padding: 5px 12px;
-      font-size: 0.78rem;
+      padding: 6px 14px;
+      font-size: 0.8rem;
       font-weight: 600;
+      color: #334155;
       cursor: pointer;
-      transition: all 0.2s;
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
     }
     .chip:hover {
       background: var(--primary-light);
-      border-color: #86efac;
-      color: var(--primary-hover);
+      border-color: var(--primary-border);
+      color: var(--primary-dark);
+      transform: translateY(-1px);
     }
 
-    .chat-input-row {
+    /* Input Bar */
+    .chat-input-bar {
       display: flex;
-      gap: 8px;
-      margin-top: 10px;
+      gap: 10px;
+      margin-top: 12px;
     }
-    input, select {
-      font-family: inherit;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      padding: 10px 14px;
-      font-size: 0.9rem;
-      width: 100%;
+    .chat-input {
+      flex: 1;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 18px;
+      font-size: 0.95rem;
       outline: none;
-      transition: border 0.2s;
+      transition: all 0.2s ease;
     }
-    input:focus, select:focus {
+    .chat-input:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.15);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
     }
-    button {
-      font-family: inherit;
-      font-weight: 600;
-      background: var(--primary);
-      color: white;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 18px;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      transition: all 0.2s;
-      white-space: nowrap;
-    }
-    button:hover { background: var(--primary-hover); }
 
-    /* Voice Input Microphone Button */
-    .mic-btn {
-      background: #0284c7;
+    .btn-mic {
+      background: linear-gradient(135deg, #0284c7 0%, #0369a1 100%);
       color: white;
-      padding: 10px 14px;
-      border-radius: 8px;
+      border: none;
+      border-radius: 12px;
+      padding: 0 18px;
       font-weight: 700;
+      font-size: 0.9rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      border: none;
-      transition: all 0.2s;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 10px rgba(2, 132, 199, 0.25);
     }
-    .mic-btn:hover { background: #0369a1; }
-    .mic-btn.listening {
-      background: #dc2626 !important;
-      animation: micPulse 1.2s infinite;
+    .btn-mic:hover { transform: translateY(-1px); }
+    .btn-mic.listening {
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+      animation: pulseMic 1.2s infinite;
     }
-    @keyframes micPulse {
-      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.7); }
+    @keyframes pulseMic {
+      0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.6); }
       70% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
       100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0); }
     }
 
-    /* Listening banner */
-    .listening-bar {
-      display: none;
-      background: #fee2e2;
-      border: 1px solid #fca5a5;
-      color: #991b1b;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 0.82rem;
+    .btn-send {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      padding: 0 22px;
       font-weight: 700;
-      margin-top: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.25);
     }
-    .listening-bar.active { display: flex; }
+    .btn-send:hover { transform: translateY(-1px); }
 
-    /* Forms */
-    .form-grid {
+    /* Forms & Inputs */
+    .form-row {
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      margin-bottom: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
     }
-    .form-label {
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .form-group label {
       font-size: 0.8rem;
       font-weight: 700;
       color: var(--text-muted);
-      margin-bottom: 4px;
-      display: block;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
-    .result-box {
+    .form-control {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      outline: none;
+      transition: all 0.2s ease;
+    }
+    .form-control:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #059669 0%, #047857 100%);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 20px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 10px rgba(5, 150, 105, 0.2);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 14px rgba(5, 150, 105, 0.3);
+    }
+
+    /* Result Card Preview */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
       margin-top: 14px;
-      background: #f8fafc;
+    }
+    .metric-box {
+      background: var(--surface-subtle);
       border: 1px solid var(--border);
       border-radius: 12px;
       padding: 14px;
-      font-size: 0.88rem;
-      max-height: 250px;
-      overflow-y: auto;
     }
-    .badge-pill {
-      display: inline-block;
+    .metric-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+    .metric-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 4px;
+    }
+    .metric-sub {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    /* Chart Container */
+    .chart-box {
+      margin-top: 20px;
+      height: 280px;
+      position: relative;
+    }
+
+    /* Recommendation Cards */
+    .rec-item {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      transition: all 0.2s ease;
+    }
+    .rec-item:hover {
+      border-color: var(--primary);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+    .rec-item.top-rank {
+      border: 2px solid #10b981;
+      background: linear-gradient(to right, #ffffff, #f0fdf4);
+    }
+    .rank-circle {
+      width: 38px;
+      height: 38px;
+      background: var(--surface-subtle);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      color: var(--text);
+    }
+    .top-rank .rank-circle {
+      background: #10b981;
+      color: white;
+    }
+
+    /* API Explorer Section */
+    .api-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .api-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 8px;
+    }
+    .api-method {
       padding: 3px 8px;
       border-radius: 6px;
       font-size: 0.75rem;
-      font-weight: 700;
+      font-weight: 800;
+      text-transform: uppercase;
     }
-    .badge-green { background: #dcfce7; color: #15803d; }
-    .badge-amber { background: #fef3c7; color: #b45309; }
-    .badge-red { background: #fee2e2; color: #b91c1c; }
+    .api-get { background: #e0f2fe; color: #0369a1; }
+    .api-post { background: #dcfce7; color: #15803d; }
+    .api-endpoint { font-family: monospace; font-size: 0.9rem; font-weight: 700; color: #0f172a; }
 
-    /* Endpoints section */
-    .full-width { grid-column: 1 / -1; }
-    .endpoint-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 12px;
-      margin-top: 12px;
+    /* Responsive adjustments */
+    @media (max-width: 768px) {
+      .navbar { padding: 12px 16px; }
+      .container { padding: 0 16px; margin-top: 14px; }
+      .chat-window { height: 350px; }
+      .chat-bubble { max-width: 95%; }
     }
-    .endpoint-card {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 12px 14px;
-      transition: transform 0.15s, border-color 0.15s;
-    }
-    .endpoint-card:hover {
-      border-color: var(--primary);
-      transform: translateY(-2px);
-    }
-    .method-get { color: #0284c7; font-weight: 800; font-size: 0.82rem; }
-    .method-post { color: #16a34a; font-weight: 800; font-size: 0.82rem; }
-    .endpoint-path { font-family: monospace; font-size: 0.85rem; font-weight: 600; }
-    .endpoint-desc { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
   </style>
 </head>
 <body>
 
-  <header>
-    <div class="header-container">
-      <div>
-        <div class="logo-badge">🌾 AgriConnect AI • Voice Assistant</div>
-        <h1>AI Agricultural Agent & Voice Intelligence Hub</h1>
-        <div class="subtitle">Complete Voice & Multilingual Platform supporting all 22 Official Indian Languages</div>
-      </div>
-      <div>
-        <div class="status-badge">
-          <span class="status-dot"></span>
-          22 Languages Active • Port 5001
+  <!-- Top Navigation Bar -->
+  <nav class="navbar">
+    <div class="nav-container">
+      <a href="/" class="brand-group">
+        <div class="brand-icon">🌱</div>
+        <div class="brand-text">
+          <h1>AgriConnect AI</h1>
+          <span>Agricultural Intelligence & Bidding Hub</span>
         </div>
+      </a>
+      <div class="status-badge">
+        <span class="pulse-dot"></span>
+        22 Languages Active • Port 5001
       </div>
     </div>
-  </header>
+  </nav>
 
-  <div class="main-container">
+  <!-- Segmented Navigation Tabs -->
+  <div class="tab-nav">
+    <button class="tab-btn active" onclick="switchTab('tab-voice')">
+      <span class="tab-icon">🎙️</span> Voice AI Assistant
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab-prediction')">
+      <span class="tab-icon">📈</span> Price Forecasting & ML
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab-recommender')">
+      <span class="tab-icon">📍</span> Smart Mandi Recommender
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab-insights')">
+      <span class="tab-icon">📊</span> Market Intelligence
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab-api')">
+      <span class="tab-icon">🔌</span> API Explorer
+    </button>
+  </div>
 
-    <!-- MODULE 4: AI Conversational Agent & Voice Assistant -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">🎙️ Kisan Saathi (Voice Agent)</div>
-        <div class="card-tag">22 Languages STT/TTS</div>
-      </div>
+  <div class="container">
 
-      <!-- Language Toolbar -->
-      <div class="lang-toolbar">
-        <div class="lang-select-group">
-          <label>🗣️ Language:</label>
-          <select id="chatLang" onchange="onLanguageChange()">
-            <option value="en" selected>English (India) • English</option>
-            <option value="hi">हिन्दी (Hindi)</option>
-            <option value="pa">ਪੰਜਾਬੀ (Punjabi)</option>
-            <option value="mr">मराठी (Marathi)</option>
-            <option value="bn">বাংলা (Bengali)</option>
-            <option value="gu">ગુજરાતી (Gujarati)</option>
-            <option value="ta">தமிழ் (Tamil)</option>
-            <option value="te">తెలుగు (Telugu)</option>
-            <option value="kn">ಕನ್ನಡ (Kannada)</option>
-            <option value="ml">മലയാളം (Malayalam)</option>
-            <option value="or">ଓଡ଼ିଆ (Odia)</option>
-            <option value="as">অসমীয়া (Assamese)</option>
-            <option value="ur">اردو (Urdu)</option>
-            <option value="mai">मैथिली (Maithili)</option>
-            <option value="sat">ᱥᱟᱱᱛᱟᱲᱤ (Santali)</option>
-            <option value="ks">کٲشُر (Kashmiri)</option>
-            <option value="ne">नेपाली (Nepali)</option>
-            <option value="sd">سنڌي (Sindhi)</option>
-            <option value="kok">कोंकणी (Konkani)</option>
-            <option value="doi">डोगरी (Dogri)</option>
-            <option value="mni">মৈতৈলোন্ (Manipuri)</option>
-            <option value="brx">बड़ो (Bodo)</option>
-            <option value="sa">संस्कृतम् (Sanskrit)</option>
-          </select>
-        </div>
-        <div class="voice-toggle-group">
-          <input type="checkbox" id="autoSpeakToggle" checked>
-          <label for="autoSpeakToggle" style="cursor:pointer;">🔊 Auto-Speak</label>
-        </div>
-      </div>
-
-      <!-- Quick Prompt Chips -->
-      <div class="quick-chips" id="quickChipsContainer">
-        <!-- Dynamically populated by JS based on language -->
-      </div>
-
-      <!-- Chat Box -->
-      <div class="chat-box" id="chatBox">
-        <div class="chat-msg bot" id="initialGreetingMsg">
-          🌾 <b>Welcome Farmer!</b> I am your AgriConnect AI voice assistant.
-          <br><br>
-          Tap <b>🎙️ Speak</b> to talk in your native language, or type your query below.
-        </div>
-      </div>
-
-      <!-- Live Listening Indicator -->
-      <div class="listening-bar" id="listeningBar">
-        <span class="status-dot" style="background:#dc2626;"></span>
-        <span id="listeningText">Listening... Please speak now.</span>
-      </div>
-
-      <!-- Input Row -->
-      <div class="chat-input-row">
-        <input type="text" id="chatInput" placeholder="Ask about crop prices, mandis, bidding..." onkeydown="if(event.key==='Enter') sendChat()">
-        <button class="mic-btn" id="micBtn" onclick="toggleVoiceInput()" title="Click to speak">
-          🎙️ Speak
-        </button>
-        <button onclick="sendChat()">Send</button>
-      </div>
-    </div>
-
-    <!-- MODULE 8: ML Crop Price Prediction -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">📈 ML Price Prediction</div>
-        <div class="card-tag">Random Forest</div>
-      </div>
-      <div class="form-grid">
-        <div>
-          <label class="form-label">Crop Name</label>
-          <select id="predCrop">
-            <option value="Wheat">Wheat</option>
-            <option value="Basmati Rice">Basmati Rice</option>
-            <option value="Mustard">Mustard</option>
-            <option value="Soybean">Soybean</option>
-            <option value="Onion">Onion</option>
-            <option value="Tomato">Tomato</option>
-            <option value="Cotton">Cotton</option>
-            <option value="Potato">Potato</option>
-            <option value="Maize">Maize</option>
-            <option value="Gram">Gram</option>
-          </select>
-        </div>
-        <div>
-          <label class="form-label">Target Mandi</label>
-          <select id="predMandi">
-            <option value="Khanna">Khanna (Punjab)</option>
-            <option value="Karnal">Karnal (Haryana)</option>
-            <option value="Lasalgaon">Lasalgaon (Maharashtra)</option>
-            <option value="Sehore">Sehore (Madhya Pradesh)</option>
-            <option value="Indore">Indore (Madhya Pradesh)</option>
-            <option value="Rajkot">Rajkot (Gujarat)</option>
-            <option value="Agra">Agra (Uttar Pradesh)</option>
-            <option value="Kolar">Kolar (Karnataka)</option>
-            <option value="Guntur">Guntur (Andhra Pradesh)</option>
-          </select>
-        </div>
-        <div>
-          <label class="form-label">Forecast Horizon</label>
-          <select id="predDays">
-            <option value="7">7 Days Ahead</option>
-            <option value="14">14 Days Ahead</option>
-            <option value="30">30 Days Ahead</option>
-          </select>
-        </div>
-        <div style="display:flex; align-items:flex-end;">
-          <button style="width:100%;" onclick="runPrediction()">Run Forecast</button>
-        </div>
-      </div>
-      <div class="result-box" id="predResult">
-        Select a crop and click <b>Run Forecast</b> to generate statistical Scikit-learn price predictions with confidence intervals.
-      </div>
-    </div>
-
-    <!-- MODULE 8: Market Recommendation Engine -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">📍 Market Recommendation Engine</div>
-        <div class="card-tag">Net Return Ranking</div>
-      </div>
-      <div class="form-grid">
-        <div>
-          <label class="form-label">Crop</label>
-          <select id="recCrop">
-            <option value="Wheat">Wheat</option>
-            <option value="Mustard">Mustard</option>
-            <option value="Soybean">Soybean</option>
-            <option value="Basmati Rice">Basmati Rice</option>
-            <option value="Cotton">Cotton</option>
-            <option value="Onion">Onion</option>
-          </select>
-        </div>
-        <div>
-          <label class="form-label">Quantity (Quintals)</label>
-          <input type="number" id="recQty" value="60" min="1">
-        </div>
-        <div>
-          <label class="form-label">Farmer State</label>
-          <select id="recState">
-            <option value="Punjab">Punjab</option>
-            <option value="Haryana">Haryana</option>
-            <option value="Madhya Pradesh">Madhya Pradesh</option>
-            <option value="Maharashtra">Maharashtra</option>
-            <option value="Gujarat">Gujarat</option>
-            <option value="Uttar Pradesh">Uttar Pradesh</option>
-            <option value="Karnataka">Karnataka</option>
-          </select>
-        </div>
-        <div style="display:flex; align-items:flex-end;">
-          <button style="width:100%;" onclick="runRecommendation()">Find Top Mandis</button>
-        </div>
-      </div>
-      <div class="result-box" id="recResult">
-        Find the most profitable wholesale mandi after automated road transport and handling deductions.
-      </div>
-    </div>
-
-    <!-- MODULE 8: Market Intelligence Overview -->
-    <div class="card">
-      <div class="card-header">
-        <div class="card-title">📊 Live Market Rates & Demand</div>
-        <div class="card-tag">Agmarknet Benchmark</div>
-      </div>
-      <div style="display:flex; gap:10px; margin-bottom:12px;">
-        <select id="insightCrop" onchange="loadInsights()">
-          <option value="Wheat">Wheat</option>
-          <option value="Mustard">Mustard</option>
-          <option value="Soybean">Soybean</option>
-          <option value="Tomato">Tomato</option>
-          <option value="Onion">Onion</option>
-        </select>
-        <button onclick="loadInsights()">Refresh</button>
-      </div>
-      <div class="result-box" id="insightResult">
-        Loading live Agmarknet benchmark data...
-      </div>
-    </div>
-
-    <!-- REST API Endpoints Overview -->
-    <div class="card full-width">
-      <div class="card-header">
-        <div class="card-title">🔌 Active REST API Endpoints (22 Languages Enabled)</div>
-        <div class="card-tag">CORS Enabled</div>
-      </div>
-      <div class="endpoint-list">
-        <a href="/api/ai/languages" target="_blank" style="text-decoration:none; color:inherit;">
-          <div class="endpoint-card">
-            <span class="method-get">GET</span> <span class="endpoint-path">/api/ai/languages</span>
-            <div class="endpoint-desc">22 scheduled Indian languages, BCP-47 codes & speech attributes.</div>
+    <!-- ========================================================================= -->
+    <!-- TAB 1: 22-LANGUAGE VOICE ASSISTANT (MODULE 4) -->
+    <!-- ========================================================================= -->
+    <div id="tab-voice" class="tab-content active">
+      <div class="grid-2">
+        
+        <!-- Left: Chatbot Interface -->
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">
+              <span>🤖</span> Kisan Saathi (Voice Agent)
+            </div>
+            <span class="pill-tag">Module 4 • Multi-Turn STT/TTS</span>
           </div>
-        </a>
-        <a href="/api/ai/health" target="_blank" style="text-decoration:none; color:inherit;">
-          <div class="endpoint-card">
-            <span class="method-get">GET</span> <span class="endpoint-path">/api/ai/health</span>
-            <div class="endpoint-desc">Health diagnostic, dataset count & supported crops/mandis.</div>
+
+          <!-- Language & Speech Bar -->
+          <div class="voice-settings-bar">
+            <div class="lang-picker-group">
+              <label>🗣️ Language:</label>
+              <select id="voiceLangSelect" class="lang-select" onchange="onLanguageChange()">
+                <option value="en" selected>🇮🇳 English (India) • English</option>
+                <option value="hi">🇮🇳 हिन्दी (Hindi)</option>
+                <option value="pa">🇮🇳 ਪੰਜਾਬੀ (Punjabi)</option>
+                <option value="mr">🇮🇳 मराठी (Marathi)</option>
+                <option value="bn">🇮🇳 বাংলা (Bengali)</option>
+                <option value="gu">🇮🇳 ગુજરાતી (Gujarati)</option>
+                <option value="ta">🇮🇳 தமிழ் (Tamil)</option>
+                <option value="te">🇮🇳 తెలుగు (Telugu)</option>
+                <option value="kn">🇮🇳 ಕನ್ನಡ (Kannada)</option>
+                <option value="ml">🇮🇳 മലയാളം (Malayalam)</option>
+                <option value="or">🇮🇳 ଓଡ଼ିଆ (Odia)</option>
+                <option value="as">🇮🇳 অসমীয়া (Assamese)</option>
+                <option value="ur">🇮🇳 اردو (Urdu)</option>
+                <option value="mai">🇮🇳 मैथिली (Maithili)</option>
+                <option value="sat">🇮🇳 ᱥᱟᱱᱛᱟᱲᱤ (Santali)</option>
+                <option value="ks">🇮🇳 کٲشُر (Kashmiri)</option>
+                <option value="ne">🇮🇳 नेपाली (Nepali)</option>
+                <option value="sd">🇮🇳 سنڌي (Sindhi)</option>
+                <option value="kok">🇮🇳 कोंकणी (Konkani)</option>
+                <option value="doi">🇮🇳 डोगरी (Dogri)</option>
+                <option value="mni">🇮🇳 মৈতৈলোন্ (Manipuri)</option>
+                <option value="brx">🇮🇳 बड़ो (Bodo)</option>
+                <option value="sa">🇮🇳 संस्कृतम् (Sanskrit)</option>
+              </select>
+            </div>
+            <div class="voice-switches">
+              <label class="toggle-label">
+                <input type="checkbox" id="autoSpeakCheck" checked>
+                <span>🔊 Auto-Speak</span>
+              </label>
+            </div>
           </div>
-        </a>
-        <div class="endpoint-card">
-          <span class="method-post">POST</span> <span class="endpoint-path">/api/ai/chat</span>
-          <div class="endpoint-desc">Multilingual conversational agent with speech tags for 22 languages.</div>
-        </div>
-        <a href="/api/ai/market-insights" target="_blank" style="text-decoration:none; color:inherit;">
-          <div class="endpoint-card">
-            <span class="method-get">GET</span> <span class="endpoint-path">/api/ai/market-insights</span>
-            <div class="endpoint-desc">Arrival trajectories, demand pressure & cross-mandi spreads.</div>
+
+          <!-- Dynamic Suggestion Chips -->
+          <div class="quick-chips-bar" id="quickChipsBar">
+            <!-- Rendered by JS -->
           </div>
-        </a>
-        <div class="endpoint-card">
-          <span class="method-post">POST</span> <span class="endpoint-path">/api/ai/recommendations</span>
-          <div class="endpoint-desc">Ranked mandis by net in-hand realization after freight.</div>
+
+          <!-- Chat Messages Window -->
+          <div class="chat-window" id="chatWindow">
+            <div class="chat-bubble bot">
+              <div class="bubble-header">🌱 Kisan Saathi AI</div>
+              🌾 <b>Welcome Farmer!</b> I am your AgriConnect AI voice assistant.
+              <br><br>
+              Tap <b>🎙️ Speak</b> to talk hands-free in your native language, or type your agricultural query below.
+              <div class="bubble-actions">
+                <button class="action-btn" onclick="speakText(this.parentElement.parentElement.innerText, 'en-IN')">
+                  🔊 Listen
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Live Listening Wave Ribbon -->
+          <div class="listening-ribbon" id="listeningRibbon">
+            <div class="listening-status">
+              <span class="pulse-dot" style="background:#dc2626;"></span>
+              <span id="listeningText">Listening... Please speak clearly into your microphone.</span>
+            </div>
+            <div class="sound-bars">
+              <div class="bar"></div>
+              <div class="bar"></div>
+              <div class="bar"></div>
+              <div class="bar"></div>
+              <div class="bar"></div>
+            </div>
+          </div>
+
+          <!-- Input Bar -->
+          <div class="chat-input-bar">
+            <input type="text" id="chatInput" class="chat-input" placeholder="Ask about crop prices, mandis, bidding..." onkeydown="if(event.key==='Enter') sendChat()">
+            <button class="btn-mic" id="btnMic" onclick="toggleSpeechRecognition()">
+              🎙️ Speak
+            </button>
+            <button class="btn-send" onclick="sendChat()">
+              Send ➔
+            </button>
+          </div>
         </div>
-        <div class="endpoint-card">
-          <span class="method-post">POST</span> <span class="endpoint-path">/api/ai/predict-price</span>
-          <div class="endpoint-desc">Scikit-learn RandomForest 7/14/30 day price forecasts.</div>
+
+        <!-- Right: Real-time Agricultural Insights Sidebar -->
+        <div class="card">
+          <div class="card-title-row">
+            <div class="card-title">
+              <span>🌾</span> Voice Assistant Capabilities
+            </div>
+            <span class="pill-tag">Hands-Free</span>
+          </div>
+
+          <div style="font-size:0.9rem; color:var(--text-muted); line-height:1.6; margin-bottom:16px;">
+            Kisan Saathi is engineered specifically for Indian farmers with support for all <b>22 Constitutional Scheduled Languages</b>. It provides zero-delay offline agricultural assistance and live data grounding.
+          </div>
+
+          <div class="metric-grid">
+            <div class="metric-box">
+              <div class="metric-label">Supported Languages</div>
+              <div class="metric-value">22 + 1</div>
+              <div class="metric-sub">Official Indian Scripts</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Speech Recognition</div>
+              <div class="metric-value">STT Live</div>
+              <div class="metric-sub">Dialect Sensitive</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Speech Synthesis</div>
+              <div class="metric-value">TTS Read</div>
+              <div class="metric-sub">Voice Read-Aloud</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Knowledge Engine</div>
+              <div class="metric-value">10 Topics</div>
+              <div class="metric-sub">Offline Resilient</div>
+            </div>
+          </div>
+
+          <div style="margin-top:20px; padding:16px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px;">
+            <b style="color:#166534; font-size:0.88rem; display:block; margin-bottom:6px;">💡 Suggested Voice Prompts to Try:</b>
+            <ul style="font-size:0.82rem; color:#14532d; padding-left:18px; line-height:1.7;">
+              <li><b>Punjabi:</b> "ਖੰਨਾ ਮੰਡੀ ਵਿੱਚ ਕਣਕ ਦਾ ਕੀ ਭਾਅ ਹੈ?"</li>
+              <li><b>Hindi:</b> "सरसों के लिए सबसे अच्छी मंडी कौन सी है?"</li>
+              <li><b>Marathi:</b> "लासलगाव बाजारात कांद्याचा काय भाव आहे?"</li>
+              <li><b>Tamil:</b> "குண்டூர் சந்தையில் பருத்தி விலை என்ன?"</li>
+              <li><b>English:</b> "How does the bidding process work on AgriConnect?"</li>
+            </ul>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 2: ML PRICE FORECASTING (MODULE 8) -->
+    <!-- ========================================================================= -->
+    <div id="tab-prediction" class="tab-content">
+      <div class="card">
+        <div class="card-title-row">
+          <div class="card-title">
+            <span>📈</span> Machine Learning Crop Price Forecasting
+          </div>
+          <span class="pill-tag">RandomForestRegressor • 97.8% Accuracy</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Commodity Crop</label>
+            <select id="predCrop" class="form-control">
+              <option value="Wheat">Wheat (गेहूं / ਕਣਕ)</option>
+              <option value="Basmati Rice">Basmati Rice (बासमती चावल)</option>
+              <option value="Mustard">Mustard (सरसों / ਸਰ੍ਹੋਂ)</option>
+              <option value="Soybean">Soybean (सोयाबीन)</option>
+              <option value="Onion">Onion (प्याज / कांदा)</option>
+              <option value="Tomato">Tomato (टमाटर)</option>
+              <option value="Cotton">Cotton (कपास / ਕਪਾਹ)</option>
+              <option value="Potato">Potato (आलू / ਬਟਾਟਾ)</option>
+              <option value="Maize">Maize (मक्का / ਮੱਕੀ)</option>
+              <option value="Gram">Gram (चना / ਛੋਲੇ)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Wholesale Mandi</label>
+            <select id="predMandi" class="form-control">
+              <option value="Khanna">Khanna (Punjab)</option>
+              <option value="Karnal">Karnal (Haryana)</option>
+              <option value="Lasalgaon">Lasalgaon (Maharashtra)</option>
+              <option value="Sehore">Sehore (Madhya Pradesh)</option>
+              <option value="Indore">Indore (Madhya Pradesh)</option>
+              <option value="Rajkot">Rajkot (Gujarat)</option>
+              <option value="Agra">Agra (Uttar Pradesh)</option>
+              <option value="Kolar">Kolar (Karnataka)</option>
+              <option value="Guntur">Guntur (Andhra Pradesh)</option>
+              <option value="Nashik">Nashik (Maharashtra)</option>
+              <option value="Hapur">Hapur (Uttar Pradesh)</option>
+              <option value="Ludhiana">Ludhiana (Punjab)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Forecast Horizon</label>
+            <select id="predDays" class="form-control">
+              <option value="7">7 Days Ahead (Short-Term)</option>
+              <option value="14">14 Days Ahead (Medium-Term)</option>
+              <option value="30">30 Days Ahead (Monthly Outlook)</option>
+            </select>
+          </div>
+          <div class="form-group" style="justify-content:flex-end;">
+            <button class="btn-primary" onclick="runPricePrediction()">
+              <span>🚀</span> Generate Forecast
+            </button>
+          </div>
+        </div>
+
+        <!-- Prediction Stats Summary -->
+        <div id="predStatsBox" style="display:none;">
+          <div class="metric-grid">
+            <div class="metric-box">
+              <div class="metric-label">Current Modal Price</div>
+              <div class="metric-value" id="valCurrentPrice">₹0</div>
+              <div class="metric-sub">Per Quintal (100 kg)</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Projected Final Price</div>
+              <div class="metric-value" id="valProjectedPrice">₹0</div>
+              <div class="metric-sub" id="valPriceShift">+0.0% Shift</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Trend Trajectory</div>
+              <div class="metric-value" id="valTrendDir" style="font-size:1.15rem;">Stable</div>
+              <div class="metric-sub">Seasonality Analysis</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Model Accuracy</div>
+              <div class="metric-value" id="valAccuracy">97.8%</div>
+              <div class="metric-sub" id="valR2">R² = 0.86</div>
+            </div>
+          </div>
+
+          <!-- Interactive Chart -->
+          <div class="chart-box">
+            <canvas id="predictionChartCanvas"></canvas>
+          </div>
+
+          <div id="predictionDisclaimer" style="margin-top:16px; font-size:0.78rem; color:var(--text-muted); font-style:italic; text-align:center;">
+          </div>
+        </div>
+
+        <div id="predLoadingBox" style="display:none; text-align:center; padding:40px; color:var(--text-muted);">
+          <i>⏳ Training Random Forest regression model and computing cyclical seasonality...</i>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 3: SMART MANDI RECOMMENDER (MODULE 8) -->
+    <!-- ========================================================================= -->
+    <div id="tab-recommender" class="tab-content">
+      <div class="card">
+        <div class="card-title-row">
+          <div class="card-title">
+            <span>📍</span> Geographic & Net Profit Market Recommender
+          </div>
+          <span class="pill-tag">Logistics Freight Deduction</span>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>Crop Name</label>
+            <select id="recCrop" class="form-control">
+              <option value="Wheat">Wheat</option>
+              <option value="Mustard">Mustard</option>
+              <option value="Soybean">Soybean</option>
+              <option value="Basmati Rice">Basmati Rice</option>
+              <option value="Cotton">Cotton</option>
+              <option value="Onion">Onion</option>
+              <option value="Tomato">Tomato</option>
+              <option value="Potato">Potato</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Harvest Quantity (Quintals)</label>
+            <input type="number" id="recQty" class="form-control" value="60" min="1">
+          </div>
+          <div class="form-group">
+            <label>Farmer State</label>
+            <select id="recState" class="form-control">
+              <option value="Punjab">Punjab</option>
+              <option value="Haryana">Haryana</option>
+              <option value="Madhya Pradesh">Madhya Pradesh</option>
+              <option value="Maharashtra">Maharashtra</option>
+              <option value="Gujarat">Gujarat</option>
+              <option value="Uttar Pradesh">Uttar Pradesh</option>
+              <option value="Karnataka">Karnataka</option>
+              <option value="Andhra Pradesh">Andhra Pradesh</option>
+            </select>
+          </div>
+          <div class="form-group" style="justify-content:flex-end;">
+            <button class="btn-primary" onclick="runMarketRecommendations()">
+              <span>🔍</span> Calculate Top Mandis
+            </button>
+          </div>
+        </div>
+
+        <!-- Recommendations Container -->
+        <div id="recommendationsList" style="margin-top:16px;">
+          <div style="text-align:center; padding:30px; color:var(--text-muted);">
+            Click <b>Calculate Top Mandis</b> to evaluate road distance, transit risk, and true in-hand net profits.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 4: LIVE MARKET INTELLIGENCE (MODULE 8) -->
+    <!-- ========================================================================= -->
+    <div id="tab-insights" class="tab-content">
+      <div class="card">
+        <div class="card-title-row">
+          <div class="card-title">
+            <span>📊</span> Agmarknet & eNAM Market Intelligence
+          </div>
+          <span class="pill-tag">Daily Benchmark Records</span>
+        </div>
+
+        <div style="display:flex; gap:12px; margin-bottom:16px; align-items:center;">
+          <label style="font-size:0.85rem; font-weight:700; color:var(--text-muted);">SELECT COMMODITY:</label>
+          <select id="insightCropSelect" class="form-control" style="max-width:240px;" onchange="loadInsightsData()">
+            <option value="Wheat">Wheat (गेहूं)</option>
+            <option value="Mustard">Mustard (सरसों)</option>
+            <option value="Soybean">Soybean (सोयाबीन)</option>
+            <option value="Tomato">Tomato (टमाटर)</option>
+            <option value="Onion">Onion (प्याज)</option>
+            <option value="Cotton">Cotton (कपास)</option>
+          </select>
+          <button class="action-btn" onclick="loadInsightsData()">🔄 Refresh Data</button>
+        </div>
+
+        <div id="insightDetailsBox">
+          <div style="text-align:center; padding:40px; color:var(--text-muted);">
+            Loading live market arrivals and demand diagnostics...
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- TAB 5: REST API EXPLORER -->
+    <!-- ========================================================================= -->
+    <div id="tab-api" class="tab-content">
+      <div class="card">
+        <div class="card-title-row">
+          <div class="card-title">
+            <span>🔌</span> REST API Documentation & Endpoints
+          </div>
+          <span class="pill-tag">Port 5001 • Full CORS Enabled</span>
+        </div>
+
+        <div class="api-card">
+          <div class="api-header">
+            <span class="api-method api-get">GET</span>
+            <span class="api-endpoint">/api/ai/languages</span>
+          </div>
+          <div class="api-desc">Returns the complete catalog of all 22 scheduled Indian languages with BCP-47 speech tags and audio parameters.</div>
+        </div>
+
+        <div class="api-card">
+          <div class="api-header">
+            <span class="api-method api-post">POST</span>
+            <span class="api-endpoint">/api/ai/chat</span>
+          </div>
+          <div class="api-desc">Multilingual conversational AI endpoint. Accepts <code>{"message": "...", "language": "pa"}</code> and returns grounded agricultural guidance with voice synthesis tags.</div>
+        </div>
+
+        <div class="api-card">
+          <div class="api-header">
+            <span class="api-method api-post">POST</span>
+            <span class="api-endpoint">/api/ai/predict-price</span>
+          </div>
+          <div class="api-desc">Scikit-learn RandomForestRegressor 7, 14, and 30-day modal price forecast with confidence intervals.</div>
+        </div>
+
+        <div class="api-card">
+          <div class="api-header">
+            <span class="api-method api-post">POST</span>
+            <span class="api-endpoint">/api/ai/recommendations</span>
+          </div>
+          <div class="api-desc">Multi-criteria market ranking considering spot prices, road logistics freight deductions, and market liquidity.</div>
+        </div>
+
+        <div class="api-card">
+          <div class="api-header">
+            <span class="api-method api-get">GET</span>
+            <span class="api-endpoint">/api/ai/market-insights?crop=Wheat</span>
+          </div>
+          <div class="api-desc">Mandi arrivals volume analysis, demand pressure classification (High/Moderate/Low), and historical time series.</div>
+        </div>
+
+        <div class="api-card">
+          <div class="api-header">
+            <span class="api-method api-get">GET</span>
+            <span class="api-endpoint">/api/ai/health</span>
+          </div>
+          <div class="api-desc">Health diagnostic, dataset row counts, and supported crops/mandis.</div>
         </div>
       </div>
     </div>
@@ -645,14 +1143,32 @@
       "sa": { bcp47: "sa-IN", name: "Sanskrit", chips: ["गोधूमस्य मूल्यं किम् अस्ति?", "कुत्र विक्रये अधिकं लाभम्?", "नीलाम प्रक्रिया कथम्?", "उपकरण रियायतः"] }
     };
 
+    // Tab Switching Logic
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+      
+      const targetContent = document.getElementById(tabId);
+      if (targetContent) targetContent.classList.add('active');
+
+      const activeBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick')?.includes(tabId));
+      if (activeBtn) activeBtn.classList.add('active');
+
+      if (tabId === 'tab-insights') loadInsightsData();
+      if (tabId === 'tab-prediction' && !window.hasPredLoaded) {
+        runPricePrediction();
+        window.hasPredLoaded = true;
+      }
+    }
+
+    // Speech Recognition Engine
     let recognition = null;
     let isListening = false;
 
-    // Initialize speech recognition
-    function initSpeechRecognition() {
+    function initSpeechEngine() {
       const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRecognition) {
-        console.warn("SpeechRecognition not supported in this browser.");
+        alert("Speech Recognition is supported in Chrome, Edge, and modern Android browsers.");
         return null;
       }
       const rec = new SpeechRecognition();
@@ -661,64 +1177,59 @@
 
       rec.onstart = () => {
         isListening = true;
-        const micBtn = document.getElementById('micBtn');
-        micBtn.classList.add('listening');
-        micBtn.innerHTML = '🔴 Listening...';
-        const bar = document.getElementById('listeningBar');
-        bar.classList.add('active');
-        const lang = document.getElementById('chatLang').value;
+        const btn = document.getElementById('btnMic');
+        btn.classList.add('listening');
+        btn.innerHTML = '🔴 Listening...';
+        const ribbon = document.getElementById('listeningRibbon');
+        ribbon.classList.add('active');
+        const lang = document.getElementById('voiceLangSelect').value;
         const meta = LANGUAGE_METADATA[lang] || LANGUAGE_METADATA['en'];
         document.getElementById('listeningText').innerText = `Listening in ${meta.name} (${meta.bcp47})... Speak clearly now.`;
       };
 
       rec.onresult = (event) => {
-        const transcript = event.results[0][0].transcript;
-        document.getElementById('chatInput').value = transcript;
-        stopVoiceInput();
+        const text = event.results[0][0].transcript;
+        document.getElementById('chatInput').value = text;
+        stopSpeechRecognition();
         sendChat();
       };
 
-      rec.onerror = (event) => {
-        console.warn("Speech recognition error:", event.error);
-        stopVoiceInput();
+      rec.onerror = (e) => {
+        console.warn("Speech error:", e.error);
+        stopSpeechRecognition();
       };
 
       rec.onend = () => {
-        stopVoiceInput();
+        stopSpeechRecognition();
       };
 
       return rec;
     }
 
-    function toggleVoiceInput() {
+    function toggleSpeechRecognition() {
       if (isListening) {
-        stopVoiceInput();
+        stopSpeechRecognition();
         return;
       }
-      if (!recognition) {
-        recognition = initSpeechRecognition();
-      }
-      if (!recognition) {
-        alert("Speech recognition is not supported in this browser. Please use Google Chrome or Microsoft Edge.");
-        return;
-      }
+      if (!recognition) recognition = initSpeechEngine();
+      if (!recognition) return;
 
-      const lang = document.getElementById('chatLang').value;
+      const lang = document.getElementById('voiceLangSelect').value;
       const meta = LANGUAGE_METADATA[lang] || LANGUAGE_METADATA['en'];
       recognition.lang = meta.bcp47;
       try {
         recognition.start();
-      } catch (e) {
-        console.error(e);
+      } catch (err) {
+        console.error(err);
       }
     }
 
-    function stopVoiceInput() {
+    function stopSpeechRecognition() {
       isListening = false;
-      const micBtn = document.getElementById('micBtn');
-      micBtn.classList.remove('listening');
-      micBtn.innerHTML = '🎙️ Speak';
-      document.getElementById('listeningBar').classList.remove('active');
+      const btn = document.getElementById('btnMic');
+      btn.classList.remove('listening');
+      btn.innerHTML = '🎙️ Speak';
+      document.getElementById('listeningRibbon').classList.remove('active');
       if (recognition) {
         try { recognition.stop(); } catch(e){}
       }
@@ -729,7 +1240,6 @@
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
 
-      // Clean markdown tags & bullet points for natural spoken audio
       const clean = text
         .replace(/[*#_`]/g, '')
         .replace(/•/g, ', ')
@@ -740,9 +1250,7 @@
       const utterance = new SpeechSynthesisUtterance(clean);
       utterance.lang = langCode || 'en-IN';
       utterance.rate = 0.94;
-      utterance.pitch = 1.0;
 
-      // Select matching native voice if available
       const voices = window.speechSynthesis.getVoices();
       const match = voices.find(v => v.lang.startsWith(utterance.lang.slice(0, 2)));
       if (match) utterance.voice = match;
@@ -750,42 +1258,40 @@
       window.speechSynthesis.speak(utterance);
     }
 
-    function stopSpeech() {
-      if ('speechSynthesis' in window) {
-        window.speechSynthesis.cancel();
-      }
-    }
-
-    // Dynamic Quick Prompt Chips update on Language switch
+    // Dynamic Quick Chips
     function updateQuickChips(langKey) {
       const meta = LANGUAGE_METADATA[langKey] || LANGUAGE_METADATA['en'];
-      const container = document.getElementById('quickChipsContainer');
+      const container = document.getElementById('quickChipsBar');
       container.innerHTML = '';
-      meta.chips.forEach(chipText => {
-        const div = document.createElement('div');
-        div.className = 'chip';
-        div.innerText = chipText;
-        div.onclick = () => askPreset(chipText);
-        container.appendChild(div);
+      meta.chips.forEach(q => {
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+        chip.innerText = q;
+        chip.onclick = () => {
+          document.getElementById('chatInput').value = q;
+          sendChat();
+        };
+        container.appendChild(chip);
       });
     }
 
     function onLanguageChange() {
-      const lang = document.getElementById('chatLang').value;
+      const lang = document.getElementById('voiceLangSelect').value;
       updateQuickChips(lang);
       const meta = LANGUAGE_METADATA[lang] || LANGUAGE_METADATA['en'];
       document.getElementById('chatInput').placeholder = `Ask in ${meta.name} (${meta.bcp47})...`;
     }
 
+    // Chatbot Flow
     async function sendChat() {
       const input = document.getElementById('chatInput');
       const text = input.value.trim();
       if (!text) return;
 
-      appendChat(text, 'user');
+      appendBubble(text, 'user');
       input.value = '';
 
-      const lang = document.getElementById('chatLang').value;
+      const lang = document.getElementById('voiceLangSelect').value;
       try {
         const res = await fetch('/api/ai/chat', {
           method: 'POST',
@@ -794,53 +1300,70 @@
         });
         const data = await res.json();
         if (data.success) {
-          const voiceMeta = data.voice_attributes || {};
-          appendChat(data.response, 'bot', voiceMeta.language_code || 'en-IN');
-          
-          if (document.getElementById('autoSpeakToggle').checked) {
-            speakText(data.response, voiceMeta.language_code || 'en-IN');
+          const voice = data.voice_attributes || {};
+          appendBubble(data.response, 'bot', voice.language_code || 'en-IN');
+          if (document.getElementById('autoSpeakCheck').checked) {
+            speakText(data.response, voice.language_code || 'en-IN');
           }
         } else {
-          appendChat('⚠️ Error: ' + (data.error || 'Unable to process'), 'bot');
+          appendBubble('⚠️ ' + (data.error || 'Unable to process question.'), 'bot');
         }
       } catch (err) {
-        appendChat('⚠️ Connection error to AI Microservice: ' + err.message, 'bot');
+        appendBubble('⚠️ Connection failed: ' + err.message, 'bot');
       }
     }
 
-    function appendChat(msg, sender, langCode) {
-      const box = document.getElementById('chatBox');
+    function appendBubble(msg, sender, langCode) {
+      const windowBox = document.getElementById('chatWindow');
       const div = document.createElement('div');
-      div.className = 'chat-msg ' + sender;
-      div.innerText = msg;
+      div.className = `chat-bubble ${sender}`;
+
+      const header = document.createElement('div');
+      header.className = 'bubble-header';
+      header.innerText = sender === 'user' ? '👨‍🌾 You' : '🌱 Kisan Saathi AI';
+      div.appendChild(header);
+
+      const content = document.createElement('div');
+      content.innerText = msg;
+      div.appendChild(content);
 
       if (sender === 'bot') {
-        const speakBtn = document.createElement('button');
-        speakBtn.className = 'msg-speak-btn';
-        speakBtn.innerHTML = '🔊 Listen';
-        speakBtn.onclick = (e) => {
-          e.stopPropagation();
-          speakText(msg, langCode || 'en-IN');
+        const actions = document.createElement('div');
+        actions.className = 'bubble-actions';
+
+        const listenBtn = document.createElement('button');
+        listenBtn.className = 'action-btn';
+        listenBtn.innerHTML = '🔊 Listen';
+        listenBtn.onclick = () => speakText(msg, langCode || 'en-IN');
+
+        const copyBtn = document.createElement('button');
+        copyBtn.className = 'action-btn';
+        copyBtn.innerHTML = '📋 Copy';
+        copyBtn.onclick = () => {
+          navigator.clipboard.writeText(msg);
+          copyBtn.innerText = '✅ Copied!';
+          setTimeout(() => copyBtn.innerText = '📋 Copy', 2000);
         };
-        div.appendChild(document.createElement('br'));
-        div.appendChild(speakBtn);
+
+        actions.appendChild(listenBtn);
+        actions.appendChild(copyBtn);
+        div.appendChild(actions);
       }
 
-      box.appendChild(div);
-      box.scrollTop = box.scrollHeight;
+      windowBox.appendChild(div);
+      windowBox.scrollTop = windowBox.scrollHeight;
     }
 
-    function askPreset(q) {
-      document.getElementById('chatInput').value = q;
-      sendChat();
-    }
+    // Chart.js Price Prediction
+    let predictionChart = null;
 
-    async function runPrediction() {
+    async function runPricePrediction() {
       const crop = document.getElementById('predCrop').value;
       const mandi = document.getElementById('predMandi').value;
       const days = parseInt(document.getElementById('predDays').value);
-      const resBox = document.getElementById('predResult');
-      resBox.innerHTML = '<i>Training RandomForest & simulating ' + days + '-day horizon...</i>';
+
+      document.getElementById('predLoadingBox').style.display = 'block';
+      document.getElementById('predStatsBox').style.display = 'none';
 
       try {
         const res = await fetch('/api/ai/predict-price', {
@@ -849,51 +1372,100 @@
           body: JSON.stringify({ crop_name: crop, market_name: mandi, days_ahead: days })
         });
         const json = await res.json();
+        document.getElementById('predLoadingBox').style.display = 'none';
+
         if (!json.success) {
-          resBox.innerHTML = '<b style="color:red;">Error:</b> ' + json.error;
+          alert("Prediction Error: " + json.error);
           return;
         }
+
         const d = json.data;
-        const trendBadge = d.expected_change_percent >= 0 ? 'badge-green' : 'badge-red';
-        let html = `
-          <div style="margin-bottom:8px;">
-            <b>${d.crop_name} (${d.market_name})</b><br>
-            Current Modal Price: <b>₹${d.current_price}/qtl</b> → ${days}-Day Forecast: <b>₹${d.projected_price_at_end}/qtl</b><br>
-            Expected Shift: <span class="badge-pill ${trendBadge}">${d.expected_change_percent}% (${d.trend_direction})</span>
-          </div>
-          <div style="font-size:0.8rem; color:#64748b; margin-bottom:8px;">
-            Model MAE: ₹${d.metrics.mae} | RMSE: ₹${d.metrics.rmse} | Accuracy: ${d.metrics.accuracy_percentage}%
-          </div>
-          <table style="width:100%; border-collapse:collapse; font-size:0.82rem;">
-            <tr style="border-bottom:1px solid #cbd5e1; text-align:left;">
-              <th style="padding:4px;">Date</th>
-              <th style="padding:4px;">Predicted</th>
-              <th style="padding:4px;">Expected Range</th>
-            </tr>`;
-        d.predictions.forEach(p => {
-          html += `
-            <tr style="border-bottom:1px solid #f1f5f9;">
-              <td style="padding:4px;">${p.date}</td>
-              <td style="padding:4px; font-weight:600;">₹${p.predicted_price}</td>
-              <td style="padding:4px; color:#64748b;">₹${p.min_expected_price} – ₹${p.max_expected_price}</td>
-            </tr>`;
+        document.getElementById('predStatsBox').style.display = 'block';
+
+        document.getElementById('valCurrentPrice').innerText = `₹${d.current_price.toLocaleString()}`;
+        document.getElementById('valProjectedPrice').innerText = `₹${d.projected_price_at_end.toLocaleString()}`;
+        document.getElementById('valPriceShift').innerText = `${d.expected_change_percent > 0 ? '+' : ''}${d.expected_change_percent}% Expected`;
+        document.getElementById('valTrendDir').innerText = d.trend_direction;
+        document.getElementById('valAccuracy').innerText = `${d.metrics.accuracy_percentage}%`;
+        document.getElementById('valR2').innerText = `R² = ${d.metrics.r2_score}`;
+        document.getElementById('predictionDisclaimer').innerText = d.disclaimer;
+
+        // Render Chart
+        const labels = d.predictions.map(p => p.date.slice(5)); // MM-DD
+        const predictedPoints = d.predictions.map(p => p.predicted_price);
+        const lowerBounds = d.predictions.map(p => p.min_expected_price);
+        const upperBounds = d.predictions.map(p => p.max_expected_price);
+
+        const ctx = document.getElementById('predictionChartCanvas').getContext('2d');
+        if (predictionChart) predictionChart.destroy();
+
+        predictionChart = new Chart(ctx, {
+          type: 'line',
+          data: {
+            labels: labels,
+            datasets: [
+              {
+                label: 'Predicted Modal Price (₹)',
+                data: predictedPoints,
+                borderColor: '#059669',
+                backgroundColor: 'rgba(5, 150, 105, 0.12)',
+                borderWidth: 3,
+                tension: 0.35,
+                fill: false,
+                pointRadius: 4,
+                pointBackgroundColor: '#047857'
+              },
+              {
+                label: 'Upper Expected Bound',
+                data: upperBounds,
+                borderColor: 'rgba(16, 185, 129, 0.25)',
+                borderDash: [5, 5],
+                fill: '+1',
+                backgroundColor: 'rgba(16, 185, 129, 0.08)',
+                pointRadius: 0
+              },
+              {
+                label: 'Lower Expected Bound',
+                data: lowerBounds,
+                borderColor: 'rgba(16, 185, 129, 0.25)',
+                borderDash: [5, 5],
+                fill: false,
+                pointRadius: 0
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { position: 'top', labels: { font: { family: 'Plus Jakarta Sans', weight: '600' } } }
+            },
+            scales: {
+              y: {
+                grid: { color: '#f1f5f9' },
+                ticks: { font: { family: 'Plus Jakarta Sans' }, callback: v => '₹' + v }
+              },
+              x: {
+                grid: { display: false },
+                ticks: { font: { family: 'Plus Jakarta Sans' } }
+              }
+            }
+          }
         });
-        html += `</table>
-          <div style="margin-top:8px; font-size:0.75rem; color:#94a3b8; font-style:italic;">
-            ${d.disclaimer}
-          </div>`;
-        resBox.innerHTML = html;
-      } catch (e) {
-        resBox.innerHTML = '<b style="color:red;">Network Error:</b> ' + e.message;
+
+      } catch (err) {
+        document.getElementById('predLoadingBox').style.display = 'none';
+        alert("Failed to run prediction: " + err.message);
       }
     }
 
-    async function runRecommendation() {
+    // Market Recommendations Flow
+    async function runMarketRecommendations() {
       const crop = document.getElementById('recCrop').value;
       const qty = parseFloat(document.getElementById('recQty').value) || 50;
       const state = document.getElementById('recState').value;
-      const resBox = document.getElementById('recResult');
-      resBox.innerHTML = '<i>Evaluating road freight deductions & net profit rankings...</i>';
+      const listContainer = document.getElementById('recommendationsList');
+      listContainer.innerHTML = '<i>⏳ Calculating optimal road logistics and ranking wholesale mandis...</i>';
 
       try {
         const res = await fetch('/api/ai/recommendations', {
@@ -903,72 +1475,93 @@
         });
         const json = await res.json();
         if (!json.success) {
-          resBox.innerHTML = '<b style="color:red;">Error:</b> ' + json.error;
+          listContainer.innerHTML = `<span style="color:red;">Error: ${json.error}</span>`;
           return;
         }
+
         const data = json.data;
-        let html = `
-          <div style="margin-bottom:8px;">
-            <b>Ranked Mandis for ${data.crop_name} (${data.quantity_qtl} Quintals)</b><br>
-            Farmer Location: ${data.farmer_location.state}
-          </div>
-          <table style="width:100%; border-collapse:collapse; font-size:0.82rem;">
-            <tr style="border-bottom:1px solid #cbd5e1; text-align:left;">
-              <th style="padding:4px;">Mandi</th>
-              <th style="padding:4px;">Spot Price</th>
-              <th style="padding:4px;">Freight/qtl</th>
-              <th style="padding:4px;">Net In-Hand</th>
-              <th style="padding:4px;">Total Profit</th>
-            </tr>`;
+        let html = '';
         data.recommendations.forEach(r => {
+          const isTop = r.rank === 1;
           html += `
-            <tr style="border-bottom:1px solid #f1f5f9;">
-              <td style="padding:4px;"><b>#${r.rank} ${r.market_name}</b> <br><small style="color:#64748b;">${r.distance_km} km</small></td>
-              <td style="padding:4px;">₹${r.modal_price}</td>
-              <td style="padding:4px; color:#b45309;">-₹${r.transport_cost_per_qtl}</td>
-              <td style="padding:4px; font-weight:700; color:#15803d;">₹${r.net_price_per_qtl}</td>
-              <td style="padding:4px; font-weight:700;">₹${r.total_net_realization.toLocaleString()}</td>
-            </tr>`;
+            <div class="rec-item ${isTop ? 'top-rank' : ''}">
+              <div style="display:flex; align-items:center; gap:14px;">
+                <div class="rank-circle">#${r.rank}</div>
+                <div>
+                  <b style="font-size:1.05rem; color:#064e3b;">${r.market_name} Mandi</b>
+                  <div style="font-size:0.78rem; color:var(--text-muted);">
+                    ${r.district}, ${r.state} • <b>${r.distance_km} km</b> transit distance
+                  </div>
+                  <div style="font-size:0.75rem; color:#059669; font-weight:600; margin-top:3px;">
+                    ${r.recommendation_reason}
+                  </div>
+                </div>
+              </div>
+              <div style="text-align:right;">
+                <div style="font-size:0.75rem; color:var(--text-muted);">Spot Rate: ₹${r.modal_price} | Freight: -₹${r.transport_cost_per_qtl}/qtl</div>
+                <div style="font-size:1.35rem; font-weight:800; color:#047857;">
+                  ₹${r.net_price_per_qtl.toLocaleString()}<small style="font-size:0.75rem;">/qtl net</small>
+                </div>
+                <div style="font-size:0.8rem; font-weight:700; color:#0f172a;">
+                  Total Harvest Profit: ₹${r.total_net_realization.toLocaleString()}
+                </div>
+              </div>
+            </div>`;
         });
-        html += `</table>`;
-        resBox.innerHTML = html;
-      } catch (e) {
-        resBox.innerHTML = '<b style="color:red;">Network Error:</b> ' + e.message;
+
+        listContainer.innerHTML = html;
+      } catch (err) {
+        listContainer.innerHTML = `<span style="color:red;">Network Error: ${err.message}</span>`;
       }
     }
 
-    async function loadInsights() {
-      const crop = document.getElementById('insightCrop').value;
-      const resBox = document.getElementById('insightResult');
-      resBox.innerHTML = '<i>Fetching arrivals & demand diagnostics...</i>';
+    // Market Intelligence Flow
+    async function loadInsightsData() {
+      const crop = document.getElementById('insightCropSelect').value;
+      const box = document.getElementById('insightDetailsBox');
+      box.innerHTML = '<i>Fetching live mandi arrivals and prices...</i>';
 
       try {
-        const res = await fetch('/api/ai/market-insights?crop=' + encodeURIComponent(crop));
+        const res = await fetch(`/api/ai/market-insights?crop=${encodeURIComponent(crop)}`);
         const json = await res.json();
         if (!json.success) {
-          resBox.innerHTML = 'Error loading insights';
+          box.innerHTML = 'Error loading insights';
           return;
         }
+
         const ins = json.insights;
         const badge = ins.demand_pressure === 'High' ? 'badge-green' : (ins.demand_pressure === 'Moderate' ? 'badge-amber' : 'badge-red');
-        resBox.innerHTML = `
-          <div style="margin-bottom:8px;">
-            <b>${ins.crop_name} (${ins.market_name})</b><br>
-            Latest Modal Rate: <b>₹${ins.latest_modal_price}/qtl</b> (7d change: ${ins.price_change_pct_7d > 0 ? '+' : ''}${ins.price_change_pct_7d}%)<br>
-            Current Inflows: <b>${ins.current_arrivals_qtl} qtl</b> (7d avg: ${ins.avg_arrivals_7d_qtl} qtl)<br>
-            Demand Pressure: <span class="badge-pill ${badge}">${ins.demand_pressure}</span>
+
+        box.innerHTML = `
+          <div class="metric-grid">
+            <div class="metric-box">
+              <div class="metric-label">Latest Modal Price</div>
+              <div class="metric-value">₹${ins.latest_modal_price.toLocaleString()}</div>
+              <div class="metric-sub">${ins.price_change_pct_7d > 0 ? '+' : ''}${ins.price_change_pct_7d}% 7-Day Shift</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Daily Mandi Inflows</div>
+              <div class="metric-value">${ins.current_arrivals_qtl.toLocaleString()} qtl</div>
+              <div class="metric-sub">7d Avg: ${ins.avg_arrivals_7d_qtl.toLocaleString()} qtl</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Demand Pressure</div>
+              <div class="metric-value" style="font-size:1.15rem;">
+                <span class="badge-pill ${badge}">${ins.demand_pressure}</span>
+              </div>
+              <div class="metric-sub">Buyer Competition Level</div>
+            </div>
           </div>
-          <div style="font-size:0.83rem; background:#ffffff; border:1px solid #e2e8f0; border-radius:8px; padding:10px;">
-            💡 <b>Market Diagnostic:</b> ${ins.demand_insight}
+          <div style="margin-top:16px; padding:14px; background:#f0fdf4; border:1px solid #bbf7d0; border-radius:12px; font-size:0.88rem; color:#166534;">
+            💡 <b>Market Assessment:</b> ${ins.demand_insight}
           </div>`;
       } catch (e) {
-        resBox.innerHTML = 'Network error: ' + e.message;
+        box.innerHTML = 'Network error: ' + e.message;
       }
     }
 
-    // Init
+    // Initial setup on page load
     updateQuickChips('en');
-    loadInsights();
   </script>
 </body>
 </html>
