@@ -1,0 +1,267 @@
+{
+  "users": [
+    {
+      "name": "Sardar Balwinder Singh",
+      "mobile": "9876543210",
+      "role": "farmer",
+      "language": "English",
+      "state": "Punjab",
+      "district": "Ludhiana",
+      "joined": "30/11/2026"
+    },
+    {
+      "name": "Ramesh Tukaram Patil",
+      "mobile": "9876543211",
+      "role": "farmer",
+      "language": "Marathi",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "joined": "30/11/2026"
+    },
+    {
+      "name": "Suresh H. Gowda",
+      "mobile": "9876543212",
+      "role": "farmer",
+      "language": "Kannada",
+      "state": "Karnataka",
+      "district": "Kolar",
+      "joined": "30/11/2026"
+    },
+    {
+      "name": "Vikram Mehta (BigBasket)",
+      "mobile": "9876543220",
+      "role": "buyer",
+      "language": "English",
+      "state": "Karnataka",
+      "district": "Bengaluru",
+      "joined": "30/11/2026"
+    },
+    {
+      "name": "Ananya Sharma (ITC Agri)",
+      "mobile": "9876543221",
+      "role": "buyer",
+      "language": "English",
+      "state": "Madhya Pradesh",
+      "district": "Indore",
+      "joined": "30/11/2026"
+    }
+  ],
+  "listings": [
+    {
+      "id": "crop-101",
+      "crop": "Pusa 1121 Organic Basmati Rice",
+      "name": "Pusa 1121 Organic Basmati Rice",
+      "title": "Pusa 1121 Organic Basmati Rice",
+      "category": "Cereals",
+      "variety": "Pusa 1121 Export Grade",
+      "quantity": 100,
+      "unit": "quintal",
+      "price": 3650,
+      "farmerName": "Sardar Balwinder Singh",
+      "farmerMobile": "9876543210",
+      "location": "Ludhiana, Punjab",
+      "state": "Punjab",
+      "district": "Ludhiana",
+      "harvestDate": "2026-11-20",
+      "quality": "Certified Organic",
+      "description": "Premium export-quality aromatic Basmati rice, harvested at optimal moisture (<12%). Certified organic, pesticide-free.",
+      "status": "open",
+      "bids": [
+        {
+          "id": "bid-201",
+          "buyerName": "Vikram Mehta (BigBasket)",
+          "buyerMobile": "9876543220",
+          "price": 3550,
+          "quantity": 50,
+          "time": "10:30 AM"
+        },
+        {
+          "id": "bid-202",
+          "buyerName": "Ananya Sharma (ITC Agri)",
+          "buyerMobile": "9876543221",
+          "price": 3600,
+          "quantity": 50,
+          "time": "11:15 AM"
+        }
+      ],
+      "createdAt": 1733000000000
+    },
+    {
+      "id": "crop-102",
+      "crop": "Sharbati Golden Wheat",
+      "name": "Sharbati Golden Wheat",
+      "title": "Sharbati Golden Wheat",
+      "category": "Cereals",
+      "variety": "Sharbati Grade A",
+      "quantity": 250,
+      "unit": "quintal",
+      "price": 2850,
+      "farmerName": "Sardar Balwinder Singh",
+      "farmerMobile": "9876543210",
+      "location": "Ludhiana, Punjab",
+      "state": "Punjab",
+      "district": "Ludhiana",
+      "harvestDate": "2026-11-15",
+      "quality": "Grade A Premium",
+      "description": "Heavy grain golden wheat with high gluten content, perfect for premium flour milling and baking.",
+      "status": "open",
+      "bids": [
+        {
+          "id": "bid-203",
+          "buyerName": "Ananya Sharma (ITC Agri)",
+          "buyerMobile": "9876543221",
+          "price": 2800,
+          "quantity": 100,
+          "time": "12:00 PM"
+        }
+      ],
+      "createdAt": 1733001000000
+    },
+    {
+      "id": "crop-103",
+      "crop": "Nashik Red Onion",
+      "name": "Nashik Red Onion",
+      "title": "Nashik Red Onion",
+      "category": "Vegetables",
+      "variety": "Garwa Medium-Large",
+      "quantity": 150,
+      "unit": "quintal",
+      "price": 2100,
+      "farmerName": "Ramesh Tukaram Patil",
+      "farmerMobile": "9876543211",
+      "location": "Lasalgaon, Nashik",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "harvestDate": "2026-11-25",
+      "quality": "Export Grade",
+      "description": "Firm, pungent medium-large red onions dried under sun shade. High shelf life (>4 months in ventilated storage).",
+      "status": "open",
+      "bids": [],
+      "createdAt": 1733002000000
+    },
+    {
+      "id": "crop-104",
+      "crop": "Thompson Seedless Green Grapes",
+      "name": "Thompson Seedless Green Grapes",
+      "title": "Thompson Seedless Green Grapes",
+      "category": "Fruits",
+      "variety": "Thompson Seedless",
+      "quantity": 80,
+      "unit": "quintal",
+      "price": 5800,
+      "farmerName": "Ramesh Tukaram Patil",
+      "farmerMobile": "9876543211",
+      "location": "Nashik, Maharashtra",
+      "state": "Maharashtra",
+      "district": "Nashik",
+      "harvestDate": "2026-11-27",
+      "quality": "Certified Organic",
+      "description": "Crisp sweet green grapes with TSS >18 Brix, packed in 5kg export crates with food-grade liners.",
+      "status": "open",
+      "bids": [],
+      "createdAt": 1733003000000
+    },
+    {
+      "id": "crop-105",
+      "crop": "Kolar Polyhouse Cherry Tomatoes",
+      "name": "Kolar Polyhouse Cherry Tomatoes",
+      "title": "Kolar Polyhouse Cherry Tomatoes",
+      "category": "Vegetables",
+      "variety": "Red Pearl Hybrid",
+      "quantity": 60,
+      "unit": "quintal",
+      "price": 2400,
+      "farmerName": "Suresh H. Gowda",
+      "farmerMobile": "9876543212",
+      "location": "Kolar, Karnataka",
+      "state": "Karnataka",
+      "district": "Kolar",
+      "harvestDate": "2026-11-28",
+      "quality": "Grade A",
+      "description": "Vine-ripened deep red salad tomatoes grown under protected polyhouse conditions. Uniform shape and high firmness.",
+      "status": "open",
+      "bids": [],
+      "createdAt": 1733004000000
+    },
+    {
+      "id": "crop-106",
+      "crop": "Organic Finger Millet (Ragi)",
+      "name": "Organic Finger Millet (Ragi)",
+      "title": "Organic Finger Millet (Ragi)",
+      "category": "Millets",
+      "variety": "GPU-28 Brown",
+      "quantity": 90,
+      "unit": "quintal",
+      "price": 3200,
+      "farmerName": "Suresh H. Gowda",
+      "farmerMobile": "9876543212",
+      "location": "Kolar, Karnataka",
+      "state": "Karnataka",
+      "district": "Kolar",
+      "harvestDate": "2026-10-30",
+      "quality": "Certified Organic",
+      "description": "Nutrient-dense native superfood high in calcium and dietary fiber. Sun-dried and machine cleaned.",
+      "status": "open",
+      "bids": [],
+      "createdAt": 1733005000000
+    }
+  ],
+  "orders": [
+    {
+      "id": "ord-1001",
+      "mobile": "9876543210",
+      "item": "Bio-NPK Organic Fertilizer (50kg)",
+      "category": "Fertilizers",
+      "price": 850,
+      "pointsUsed": 100,
+      "status": "Delivered",
+      "time": "28/11/2026, 02:15 PM"
+    }
+  ],
+  "wallets": {
+    "9876543220": {
+      "balance": 350000,
+      "txns": [
+        {
+          "id": "tx-1",
+          "type": "credit",
+          "amount": 350000,
+          "note": "Initial advance procurement deposit via UPI",
+          "balance": 350000,
+          "time": "29/11/2026, 11:00 AM"
+        }
+      ]
+    },
+    "9876543221": {
+      "balance": 500000,
+      "txns": [
+        {
+          "id": "tx-2",
+          "type": "credit",
+          "amount": 500000,
+          "note": "ITC Corporate Procurement Account Deposit",
+          "balance": 500000,
+          "time": "29/11/2026, 01:30 PM"
+        }
+      ]
+    },
+    "9876543210": {
+      "balance": 102500,
+      "txns": [
+        {
+          "id": "tx-3",
+          "type": "credit",
+          "amount": 102500,
+          "note": "Payout for Basmati trade consignment",
+          "balance": 102500,
+          "time": "30/11/2026, 04:00 PM"
+        }
+      ]
+    }
+  },
+  "points": {
+    "9876543210": 350,
+    "9876543211": 280,
+    "9876543212": 170
+  }
+}
