@@ -7,18 +7,45 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Node / Frontend
+node_modules/
+dist/
+dist-ssr/
 *.local
 
-# Editor directories and files
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environments & virtualenvs
+.venv/
+env/
+venv/
+ENV/
+.env
+
+# Flask & SQLite
+instance/
+*.db
+*.sqlite3
+
+# Uploads (preserve folder structure with .gitkeep)
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# IDE / Editor directories
 .vscode/*
+!.vscode/settings.json
 !.vscode/extensions.json
-.idea
+.idea/
 .DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
+tempCodeRunnerFile.py

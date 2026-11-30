@@ -1,0 +1,476 @@
+{
+  "info": {
+    "_postman_id": "agriconnect-ai-backend-v1",
+    "name": "AgriConnect AI – Backend API Collection",
+    "description": "Complete, production-ready Postman collection for AgriConnect AI platform. Includes authentication, crop trading, competitive bidding, transactions, gamification rewards, digital wallet, AI assistant, and APMC mandi market intelligence.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:5000",
+      "type": "string"
+    },
+    {
+      "key": "farmerToken",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "buyerToken",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Health & Discovery",
+      "item": [
+        {
+          "name": "Root Discovery",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/"
+          }
+        },
+        {
+          "name": "System Health",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/health"
+          }
+        },
+        {
+          "name": "API Version",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/version"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Authentication",
+      "item": [
+        {
+          "name": "Register Farmer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Farmer Ramesh\",\n  \"email\": \"farmer@example.com\",\n  \"phone\": \"9876543210\",\n  \"password\": \"Password@123\",\n  \"role\": \"farmer\",\n  \"state\": \"Punjab\",\n  \"district\": \"Ludhiana\",\n  \"farm_size_acres\": 15.0,\n  \"primary_crops\": \"Wheat, Rice\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Register Buyer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Trader Suresh\",\n  \"email\": \"buyer@example.com\",\n  \"phone\": \"9812345678\",\n  \"password\": \"Password@123\",\n  \"role\": \"buyer\",\n  \"state\": \"Delhi\",\n  \"district\": \"North Delhi\",\n  \"business_name\": \"Suresh Agro Traders\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/register"
+          }
+        },
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"farmer@example.com\",\n  \"password\": \"Password@123\"\n}"
+            },
+            "url": "{{baseUrl}}/api/auth/login"
+          }
+        },
+        {
+          "name": "Current User Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. User Profiles",
+      "item": [
+        {
+          "name": "Get Farmer Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/profile/farmer"
+          }
+        },
+        {
+          "name": "Update Farmer Profile",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"farm_size_acres\": 20.0,\n  \"farming_type\": \"organic\",\n  \"upi_id\": \"farmer@okaxis\"\n}"
+            },
+            "url": "{{baseUrl}}/api/profile/farmer"
+          }
+        },
+        {
+          "name": "Get Buyer Profile",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{buyerToken}}" }],
+            "url": "{{baseUrl}}/api/profile/buyer"
+          }
+        },
+        {
+          "name": "Get Public User Trading Card",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/profile/user/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Crop Marketplace",
+      "item": [
+        {
+          "name": "List New Crop (Farmer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"crop_name\": \"Sharbati Golden Wheat\",\n  \"category\": \"Cereals\",\n  \"quantity\": 100.0,\n  \"unit\": \"quintal\",\n  \"quality_grade\": \"Grade A\",\n  \"expected_price_per_unit\": 3200.0,\n  \"description\": \"Cleaned, sorted, moisture 10%\"\n}"
+            },
+            "url": "{{baseUrl}}/api/crops/"
+          }
+        },
+        {
+          "name": "Browse Crops (Public / Multi-Filter)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/crops/?category=Cereals&state=Punjab"
+          }
+        },
+        {
+          "name": "Farmer's Own Listings",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/crops/my-listings"
+          }
+        },
+        {
+          "name": "Get Crop Details",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/crops/1"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Competitive Bidding",
+      "item": [
+        {
+          "name": "Place Bid (Buyer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{buyerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"crop_id\": 1,\n  \"bid_price_per_unit\": 3300.0,\n  \"quantity\": 50.0,\n  \"delivery_requirements\": \"Direct truck pickup in 48h\"\n}"
+            },
+            "url": "{{baseUrl}}/api/bids/"
+          }
+        },
+        {
+          "name": "View Competing Bids (Order Book Depth)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/bids/crop/1"
+          }
+        },
+        {
+          "name": "Buyer's Submitted Bids",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{buyerToken}}" }],
+            "url": "{{baseUrl}}/api/bids/my-bids"
+          }
+        },
+        {
+          "name": "Farmer's Incoming Bids",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/bids/incoming"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Order Confirmation & Transactions",
+      "item": [
+        {
+          "name": "Accept Bid (Farmer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"payment_status\": \"pending\"\n}"
+            },
+            "url": "{{baseUrl}}/api/bids/1/accept"
+          }
+        },
+        {
+          "name": "Reject Bid (Farmer)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Offer too low\"\n}"
+            },
+            "url": "{{baseUrl}}/api/bids/1/reject"
+          }
+        },
+        {
+          "name": "List User Transactions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/transactions/"
+          }
+        },
+        {
+          "name": "Get Digital Receipt",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{buyerToken}}" }],
+            "url": "{{baseUrl}}/api/transactions/1"
+          }
+        },
+        {
+          "name": "Update Delivery Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"delivery_status\": \"in_transit\"\n}"
+            },
+            "url": "{{baseUrl}}/api/transactions/1/delivery"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Farmer Rewards & Gamification",
+      "item": [
+        {
+          "name": "My Reward Points & Tier",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/rewards/"
+          }
+        },
+        {
+          "name": "Redeem Reward Points",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"points\": 100,\n  \"category\": \"fertilizer_discount\"\n}"
+            },
+            "url": "{{baseUrl}}/api/rewards/redeem"
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. Buyer Prepaid Wallet",
+      "item": [
+        {
+          "name": "Check Wallet Balance",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{buyerToken}}" }],
+            "url": "{{baseUrl}}/api/wallet/"
+          }
+        },
+        {
+          "name": "Deposit Advance Funds",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{buyerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 50000.0,\n  \"payment_method\": \"UPI\"\n}"
+            },
+            "url": "{{baseUrl}}/api/wallet/deposit"
+          }
+        },
+        {
+          "name": "View Wallet Transactions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{buyerToken}}" }],
+            "url": "{{baseUrl}}/api/wallet/transactions"
+          }
+        },
+        {
+          "name": "Pay for Trade via Wallet",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{buyerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"transaction_id\": 1\n}"
+            },
+            "url": "{{baseUrl}}/api/wallet/pay"
+          }
+        }
+      ]
+    },
+    {
+      "name": "9. AI Agricultural Assistant",
+      "item": [
+        {
+          "name": "AI Advisory Chat",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"What is the best selling strategy for my wheat harvest?\"\n}"
+            },
+            "url": "{{baseUrl}}/api/ai/chat"
+          }
+        },
+        {
+          "name": "Smart Crop Pricing Guidance",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"crop_name\": \"Basmati Rice\",\n  \"quantity\": 100.0,\n  \"quality_grade\": \"Grade A\",\n  \"state\": \"Punjab\"\n}"
+            },
+            "url": "{{baseUrl}}/api/ai/pricing-advice"
+          }
+        },
+        {
+          "name": "Crop Pathology & Pest Diagnostics",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{farmerToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"crop_name\": \"Red Onion\",\n  \"symptoms\": \"Sunken purple spots with yellow halo and drying tips\"\n}"
+            },
+            "url": "{{baseUrl}}/api/ai/crop-health"
+          }
+        },
+        {
+          "name": "List AI Advisory Sessions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{farmerToken}}" }],
+            "url": "{{baseUrl}}/api/ai/sessions"
+          }
+        }
+      ]
+    },
+    {
+      "name": "10. Market Intelligence & Voice",
+      "item": [
+        {
+          "name": "APMC Mandi Benchmarks",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/market/mandi-prices?commodity=Wheat&state=Punjab"
+          }
+        },
+        {
+          "name": "Compare Price against Mandi Rates",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"crop_name\": \"Wheat\",\n  \"listing_price\": 2800.0,\n  \"state\": \"Punjab\"\n}"
+            },
+            "url": "{{baseUrl}}/api/market/compare"
+          }
+        },
+        {
+          "name": "Historical Price Trends (30 Days)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/market/trends/Onion?days=30"
+          }
+        },
+        {
+          "name": "Multilingual Voice Translation (Hindi)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"text\": \"Your crop trade has been confirmed successfully.\",\n  \"target_language\": \"hi\"\n}"
+            },
+            "url": "{{baseUrl}}/api/market/voice-translate"
+          }
+        }
+      ]
+    }
+  ]
+}
