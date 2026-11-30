@@ -236,6 +236,48 @@ def get_user_profile(user_id: int) -> Tuple[Dict[str, Any], int]:
 OTP_STORE: Dict[str, Dict[str, Any]] = {}
 
 
+def dispatch_sms_to_phone(phone: str, otp_code: str) -> bool:
+    """Send real SMS to physical mobile phone via Fast2SMS or Twilio if configured."""
+    import os
+    import urllib.parse
+    import urllib.request
+
+    # 1. Fast2SMS (Indian SMS Gateway - https://www.fast2sms.com)
+    fast2sms_key = os.getenv("FAST2SMS_API_KEY")
+    if fast2sms_key:
+        try:
+            url = f"https://www.fast2sms.com/dev/bulkV2?authorization={fast2sms_key}&variables_values={otp_code}&route=otp&numbers={phone}"
+            req = urllib.request.Request(url, headers={"cache-control": "no-cache"})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                if resp.status == 200:
+                    return True
+        except Exception:
+            pass
+
+    # 2. Twilio Gateway
+    twilio_sid = os.getenv("TWILIO_ACCOUNT_SID")
+    twilio_token = os.getenv("TWILIO_AUTH_TOKEN")
+    twilio_from = os.getenv("TWILIO_PHONE_NUMBER")
+    if twilio_sid and twilio_token and twilio_from:
+        try:
+            import base64
+            url = f"https://api.twilio.com/2010-04-01/Accounts/{twilio_sid}/Messages.json"
+            auth_header = "Basic " + base64.b64encode(f"{twilio_sid}:{twilio_token}".encode()).decode()
+            body_data = urllib.parse.urlencode({
+                "To": f"+91{phone}",
+                "From": twilio_from,
+                "Body": f"Your AgriConnect AI verification code is {otp_code}. Valid for 5 minutes."
+            }).encode()
+            req = urllib.request.Request(url, data=body_data, headers={"Authorization": auth_header})
+            with urllib.request.urlopen(req, timeout=8) as resp:
+                if resp.status in (200, 201):
+                    return True
+        except Exception:
+            pass
+
+    return False
+
+
 def send_otp(data: Dict[str, Any]) -> Tuple[Dict[str, Any], int]:
     """Generate and dispatch a real 4-digit OTP for phone-based authentication."""
     if not isinstance(data, dict):
@@ -261,10 +303,14 @@ def send_otp(data: Dict[str, Any]) -> Tuple[Dict[str, Any], int]:
         "language": (data.get("language") or data.get("preferred_language") or "en").strip(),
     }
 
+    # Dispatch to physical phone via real SMS gateway if key is configured
+    real_sms_sent = dispatch_sms_to_phone(phone, otp_code)
+
     return (
         {
-            "message": f"OTP sent successfully to +91-{phone}.",
+            "message": f"OTP sent to +91-{phone}.",
             "phone": phone,
+            "real_sms_delivered": real_sms_sent,
             "otp_preview": otp_code,
             "expires_in_seconds": 300,
         },

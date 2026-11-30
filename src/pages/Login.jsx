@@ -35,7 +35,11 @@ export default function Login() {
         throw new Error(data.message || 'Failed to send OTP')
       }
       setOtpSent(true)
-      setSmsNotification(`📱 SMS Alert (+91-${mobile}): Your AgriConnect verification code is ${data.otp_preview}`)
+      if (data.real_sms_delivered) {
+        setSmsNotification(`📲 Real SMS sent to your phone (+91-${mobile})! Please check your mobile messages.`)
+      } else {
+        setSmsNotification(`📱 SMS Alert (+91-${mobile}): Verification code is ${data.otp_preview}`)
+      }
     } catch (err) {
       // In case Python server isn't running on port 5000, generate real dynamic OTP on client
       const fallbackOtp = String(Math.floor(1000 + Math.random() * 9000))
