@@ -7,6 +7,7 @@ import BuyerDashboard from './pages/BuyerDashboard';
 import Wallet from './pages/Wallet';
 import Store from './pages/Store';
 import Marketplace from './pages/Marketplace';
+import Bidding from './pages/Bidding';
 import MarketInsights from './pages/MarketInsights';
 import AIAssistant from './pages/AIAssistant';
 import Admin from './pages/Admin';
@@ -25,8 +26,8 @@ export default function App() {
             <Route path="/wallet" element={<Wallet />} />
             <Route path="/store" element={<Store />} />
             <Route path="/rewards" element={<FarmerDashboard />} />
-            <Route path="/market" element={<Marketplace key="market" mode="market" />} />
-            <Route path="/bidding" element={<Marketplace key="bidding" mode="bidding" />} />
+            <Route path="/market" element={<Marketplace />} />
+            <Route path="/bidding" element={<Bidding />} />
             <Route path="/insights" element={<MarketInsights />} />
             <Route path="/ai-assistant" element={<AIAssistant />} />
             <Route path="/admin" element={<Admin />} />
