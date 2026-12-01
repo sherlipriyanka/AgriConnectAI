@@ -2,20 +2,20 @@ import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import {
   Sprout,
-  LayoutDashboard,
   PlusCircle,
   Gavel,
-  History,
   Award,
   Sparkles,
   TrendingUp,
   User,
-  LogOut,
   CheckCircle2,
   ShieldCheck,
   FileText,
   Printer,
   AlertCircle,
+  Home as HomeIcon,
+  Wrench,
+  ArrowLeft,
 } from 'lucide-react';
 import {
   cropsApi,
@@ -204,254 +204,268 @@ export default function FarmerDashboard() {
     }
   };
 
-  const sidebarItems = [
-    { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="w-4 h-4" /> },
+  const pendingCount = incomingBids.filter((b) => b.status === 'pending').length;
+
+  const quickCropPresets = [
+    { label: 'Wheat', emoji: '🌾', name: 'Sharbati Golden Wheat', category: 'Cereals', img: '/crops/wheat.jpg' },
+    { label: 'Rice', emoji: '🍚', name: 'Pusa 1121 Organic Basmati Rice', category: 'Cereals', img: '/crops/rice.jpg' },
+    { label: 'Onion', emoji: '🧅', name: 'Nashik Red Onion', category: 'Vegetables', img: '/crops/onion.jpg' },
+    { label: 'Tomato', emoji: '🍅', name: 'Kolar Polyhouse Cherry Tomatoes', category: 'Vegetables', img: '/crops/tomato.jpg' },
+    { label: 'Potato', emoji: '🥔', name: 'Kufri Pukhraj Seed Potatoes', category: 'Vegetables', img: '/crops/potato.jpg' },
+    { label: 'Maize', emoji: '🌽', name: 'Yellow Dent Feed Maize', category: 'Cereals', img: '/crops/maize.jpg' },
+    { label: 'Cotton', emoji: '🌿', name: 'Bt Cotton Medium Staple', category: 'Commercial', img: '/crops/cotton.jpg' },
+    { label: 'Grapes', emoji: '🍇', name: 'Thompson Seedless Green Grapes', category: 'Fruits', img: '/crops/grapes.jpg' },
+  ];
+
+  const topTabs = [
+    { id: 'overview', label: 'Home', icon: <HomeIcon className="w-4 h-4" /> },
+    { id: 'add-crop', label: 'Sell Crop', icon: <PlusCircle className="w-4 h-4" /> },
     { id: 'my-crops', label: 'My Crops', icon: <Sprout className="w-4 h-4" />, count: myCrops.length },
-    { id: 'add-crop', label: 'Sell a Crop', icon: <PlusCircle className="w-4 h-4" /> },
-    { id: 'bids-received', label: 'Offers Received', icon: <Gavel className="w-4 h-4" />, count: incomingBids.length },
-    { id: 'transactions', label: 'Sales & Bills', icon: <History className="w-4 h-4" /> },
-    { id: 'rewards', label: 'Rewards', icon: <Award className="w-4 h-4 text-amber-500" /> },
-    { id: 'ai-assistant', label: 'AI Help', icon: <Sparkles className="w-4 h-4 text-[#22C55E]" /> },
-    { id: 'market-prices', label: 'Mandi Prices', icon: <TrendingUp className="w-4 h-4" /> },
-    { id: 'profile', label: 'Profile', icon: <User className="w-4 h-4" /> },
+    { id: 'bids-received', label: 'Buyer Offers', icon: <Gavel className="w-4 h-4" />, count: pendingCount || incomingBids.length, highlight: pendingCount > 0 },
+    { id: 'transactions', label: 'Sales & Bills', icon: <FileText className="w-4 h-4" />, count: transactions.length },
   ];
 
   return (
-    <div className="min-h-screen bg-[#F8FAF5] flex">
-      {/* ─── Sidebar ─────────────────────────────────────────────────────────── */}
-      <aside className="w-64 bg-white border-r border-gray-100 flex flex-col shrink-0 hidden md:flex">
-        {/* Farmer Profile Badge */}
-        <div className="p-5 border-b border-gray-100">
-          <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-[#166534] to-[#22C55E] text-white flex items-center justify-center font-bold text-lg shadow-sm">
-              🌾
-            </div>
-            <div className="overflow-hidden">
-              <h3 className="font-extrabold text-sm text-gray-900 truncate">
-                {user?.full_name || user?.name || 'Balwinder Singh'}
-              </h3>
-              <p className="text-[11px] text-[#166534] font-semibold flex items-center gap-1">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#22C55E]" />
-                KYC Verified Farmer
-              </p>
-            </div>
+    <div className="min-h-screen bg-[#F8FAF5] py-6 px-4 sm:px-6 lg:px-8">
+      <div className={`max-w-5xl mx-auto space-y-6 ${loading ? 'opacity-90' : ''}`}>
+        {/* ─── Clean Farmer Navigation Bar ────────────────────────────────────── */}
+        <div className="bg-white rounded-2xl p-2.5 border border-gray-200/80 shadow-2xs flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
+            {topTabs.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => switchTab(tab.id)}
+                className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all ${
+                  activeTab === tab.id
+                    ? 'bg-[#166534] text-white shadow-sm'
+                    : tab.highlight
+                    ? 'bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100'
+                    : 'text-gray-700 hover:bg-green-50 hover:text-[#166534]'
+                }`}
+              >
+                {tab.icon}
+                <span>{tab.label}</span>
+                {tab.count !== undefined && tab.count > 0 && (
+                  <span
+                    className={`text-[11px] font-extrabold px-2 py-0.5 rounded-full ${
+                      activeTab === tab.id
+                        ? 'bg-white/20 text-white'
+                        : tab.highlight
+                        ? 'bg-amber-500 text-white'
+                        : 'bg-green-100 text-[#166534]'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                )}
+              </button>
+            ))}
           </div>
 
-          <div className="mt-3 p-2.5 rounded-xl bg-green-50/80 border border-green-100 flex items-center justify-between text-xs">
-            <span className="text-gray-600 font-medium">Reward Tier:</span>
-            <span className="font-extrabold text-[#166534] flex items-center gap-1">
-              🏆 {rewards.tier || 'Silver'}
-            </span>
+          <div className="flex items-center gap-2">
+            {activeTab !== 'overview' && (
+              <button
+                type="button"
+                onClick={() => switchTab('overview')}
+                className="px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 flex items-center gap-1.5"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Home</span>
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => switchTab('profile')}
+              className={`px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 border transition-colors ${
+                activeTab === 'profile'
+                  ? 'bg-[#166534] text-white border-[#166534]'
+                  : 'bg-gray-50 text-gray-700 border-gray-200 hover:bg-green-50'
+              }`}
+            >
+              <User className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">My Profile</span>
+            </button>
           </div>
-        </div>
-
-        {/* Navigation Menu */}
-        <nav className="p-3 space-y-1 flex-1 overflow-y-auto">
-          {sidebarItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                if (item.id === 'ai-assistant') navigate('/ai-assistant');
-                else if (item.id === 'market-prices') navigate('/insights');
-                else switchTab(item.id);
-              }}
-              className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-xs font-semibold transition-all ${
-                activeTab === item.id
-                  ? 'bg-[#166534] text-white shadow-sm'
-                  : 'text-gray-600 hover:bg-green-50 hover:text-[#166534]'
-              }`}
-            >
-              <div className="flex items-center gap-2.5">
-                {item.icon}
-                <span>{item.label}</span>
-              </div>
-              {item.count !== undefined && item.count > 0 && (
-                <span
-                  className={`text-[10px] font-bold px-1.5 py-0.5 rounded-md ${
-                    activeTab === item.id ? 'bg-white/20 text-white' : 'bg-green-100 text-[#166534]'
-                  }`}
-                >
-                  {item.count}
-                </span>
-              )}
-            </button>
-          ))}
-        </nav>
-
-        {/* Logout Section */}
-        <div className="p-4 border-t border-gray-100">
-          <button
-            type="button"
-            onClick={handleLogout}
-            className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors"
-          >
-            <LogOut className="w-4 h-4" />
-            <span>Sign Out</span>
-          </button>
-        </div>
-      </aside>
-
-      {/* ─── Main Content Area ────────────────────────────────────────────────── */}
-      <main className={`flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto ${loading ? 'opacity-90' : ''}`}>
-        {/* Mobile Tab Switcher */}
-        <div className="md:hidden flex items-center gap-2 overflow-x-auto pb-3 mb-4 border-b border-gray-200/70">
-          {sidebarItems.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => {
-                if (item.id === 'ai-assistant') navigate('/ai-assistant');
-                else if (item.id === 'market-prices') navigate('/insights');
-                else switchTab(item.id);
-              }}
-              className={`shrink-0 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors ${
-                activeTab === item.id
-                  ? 'bg-[#166534] text-white'
-                  : 'bg-white border border-gray-200 text-gray-700'
-              }`}
-            >
-              {item.icon}
-              <span>{item.label}</span>
-            </button>
-          ))}
         </div>
 
         {/* Top Notification / Action Bar */}
         {actionMsg && (
           <div
-            className={`mb-6 p-4 rounded-2xl border text-xs font-bold flex items-center justify-between animate-in fade-in ${
+            className={`p-4 rounded-2xl border text-sm font-bold flex items-center justify-between animate-in fade-in ${
               actionMsg.startsWith('❌')
                 ? 'bg-red-50 border-red-200 text-red-700'
                 : 'bg-emerald-50 border-emerald-200 text-[#166534]'
             }`}
           >
             <span>{actionMsg}</span>
-            <button type="button" onClick={() => setActionMsg('')} className="text-gray-400 hover:text-gray-600">
+            <button type="button" onClick={() => setActionMsg('')} className="text-gray-400 hover:text-gray-600 px-2">
               ✕
             </button>
           </div>
         )}
 
-        {/* ─── TAB 1: OVERVIEW DASHBOARD ────────────────────────────────────── */}
+        {/* ─── TAB 1: FARMER HOME (SIMPLE & EASY TO USE) ─────────────────────── */}
         {activeTab === 'overview' && (
-          <div className="space-y-8">
-            {/* Greeting Header */}
-            <div className="bg-gradient-to-r from-[#14532d] via-[#166534] to-[#15803d] rounded-3xl p-6 sm:p-8 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-md">
-              <div className="space-y-1">
-                <span className="text-xs font-bold text-emerald-200 uppercase tracking-widest">
-                  Farmer Dashboard · {user?.district || 'Ludhiana'}, {user?.state || 'Punjab'}
-                </span>
+          <div className="space-y-6">
+            {/* Simple Greeting Card */}
+            <div className="bg-gradient-to-r from-[#14532d] via-[#166534] to-[#15803d] rounded-3xl p-6 sm:p-8 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-md">
+              <div className="space-y-1.5">
+                <p className="text-xs font-bold text-emerald-200 uppercase tracking-wider">
+                  📍 {user?.district || 'Ludhiana'}, {user?.state || 'Punjab'}
+                </p>
                 <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                  Welcome back, {user?.full_name || user?.name || 'Farmer'} 🌾
+                  Namaste, {user?.full_name || user?.name || 'Farmer'} 🌾
                 </h1>
-                <p className="text-xs sm:text-sm text-emerald-100/90 max-w-xl">
-                  Buyers are actively bidding on Basmati, Wheat, and Onion crops today. Review incoming offers
-                  to lock the best price.
+                <p className="text-sm text-emerald-100/95 max-w-lg">
+                  Post your harvest below, check offers from buyers, and print your bill once sold.
                 </p>
               </div>
 
-              <div className="flex gap-3 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => switchTab('add-crop')}
-                  className="px-4 py-2.5 rounded-xl bg-white text-[#166534] hover:bg-emerald-50 font-bold text-xs shadow-sm flex items-center gap-1.5 transition-transform hover:scale-103"
-                >
-                  <PlusCircle className="w-4 h-4" />
-                  <span>List New Crop</span>
-                </button>
-                <Link
-                  to="/insights"
-                  className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs border border-white/20 transition-colors"
-                >
-                  Mandi Benchmarks
-                </Link>
-              </div>
+              <button
+                type="button"
+                onClick={() => switchTab('add-crop')}
+                className="px-6 py-4 rounded-2xl bg-white text-[#166534] hover:bg-emerald-50 font-extrabold text-sm shadow-md flex items-center justify-center gap-2 shrink-0 transition-transform hover:scale-102"
+              >
+                <PlusCircle className="w-5 h-5" />
+                <span>+ Sell a Crop</span>
+              </button>
             </div>
 
-            {incomingBids.some((b) => b.status === 'pending') && (
-              <div className="p-4 sm:p-5 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
-                    <Gavel className="w-5 h-5" />
+            {pendingCount > 0 && (
+              <div className="p-5 rounded-3xl bg-amber-50 border-2 border-amber-300 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-12 h-12 rounded-2xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                    <Gavel className="w-6 h-6" />
                   </div>
                   <div>
-                    <p className="text-sm font-extrabold text-amber-950">
-                      You have {incomingBids.filter((b) => b.status === 'pending').length} buyer offer(s) waiting for your approval!
+                    <p className="text-base font-extrabold text-amber-950">
+                      You have {pendingCount} new buyer {pendingCount === 1 ? 'offer' : 'offers'}!
                     </p>
-                    <p className="text-xs text-amber-800">
-                      Review the offered price and click <strong>Accept</strong> to finalize the sale directly.
+                    <p className="text-xs sm:text-sm text-amber-800">
+                      Review the price and click <strong>Accept Offer</strong> to finalize your sale.
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => switchTab('bids-received')}
-                  className="px-4 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold shrink-0 shadow-xs"
+                  className="px-5 py-3 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-sm font-bold shrink-0 shadow-sm"
                 >
-                  Review & Accept Offers
+                  See Offers & Accept
                 </button>
               </div>
             )}
 
-            {/* Metrics Grid */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {/* 4 Big Easy Action Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <button
                 type="button"
-                onClick={() => switchTab('my-crops')}
-                className="text-left bg-white rounded-2xl p-5 border border-gray-100 hover:border-emerald-200 shadow-xs transition-colors"
+                onClick={() => switchTab('add-crop')}
+                className="text-left bg-white rounded-3xl p-5 border-2 border-green-200 hover:border-[#166534] shadow-xs transition-all space-y-2"
               >
-                <div className="flex items-center justify-between text-gray-500 mb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider">My Crops</span>
-                  <Sprout className="w-4 h-4 text-[#166534]" />
+                <div className="w-11 h-11 rounded-2xl bg-green-100 text-[#166534] flex items-center justify-center">
+                  <PlusCircle className="w-6 h-6" />
                 </div>
-                <p className="text-3xl font-extrabold text-gray-900">{myCrops.length}</p>
-                <p className="text-[11px] text-gray-500 mt-1">
-                  {myCrops.filter((c) => c.status !== 'sold').length} active for sale
-                </p>
+                <h3 className="text-base font-extrabold text-gray-900">Sell a Crop</h3>
+                <p className="text-xs text-gray-500">Post your harvest for buyers in 1 minute</p>
               </button>
 
               <button
                 type="button"
                 onClick={() => switchTab('bids-received')}
-                className="text-left bg-white rounded-2xl p-5 border border-gray-100 hover:border-amber-200 shadow-xs transition-colors"
+                className="text-left bg-white rounded-3xl p-5 border border-gray-200 hover:border-amber-400 shadow-xs transition-all space-y-2"
               >
-                <div className="flex items-center justify-between text-gray-500 mb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider">Offers Received</span>
-                  <Gavel className="w-4 h-4 text-amber-500" />
+                <div className="flex items-center justify-between">
+                  <div className="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center">
+                    <Gavel className="w-6 h-6" />
+                  </div>
+                  <span className="text-2xl font-extrabold text-[#166534]">{incomingBids.length}</span>
                 </div>
-                <p className="text-3xl font-extrabold text-[#166534]">{incomingBids.length}</p>
-                <p className="text-[11px] text-amber-600 font-semibold mt-1">
-                  {incomingBids.filter((b) => b.status === 'pending').length} pending approval
+                <h3 className="text-base font-extrabold text-gray-900">Buyer Offers</h3>
+                <p className="text-xs text-amber-700 font-semibold">
+                  {pendingCount > 0 ? `${pendingCount} waiting for approval` : 'Check & accept offers'}
+                </p>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => switchTab('my-crops')}
+                className="text-left bg-white rounded-3xl p-5 border border-gray-200 hover:border-[#166534] shadow-xs transition-all space-y-2"
+              >
+                <div className="flex items-center justify-between">
+                  <div className="w-11 h-11 rounded-2xl bg-emerald-100 text-[#166534] flex items-center justify-center">
+                    <Sprout className="w-6 h-6" />
+                  </div>
+                  <span className="text-2xl font-extrabold text-gray-900">{myCrops.length}</span>
+                </div>
+                <h3 className="text-base font-extrabold text-gray-900">My Crops</h3>
+                <p className="text-xs text-gray-500">
+                  {myCrops.filter((c) => c.status !== 'sold').length} active for buyers
                 </p>
               </button>
 
               <button
                 type="button"
                 onClick={() => switchTab('transactions')}
-                className="text-left bg-white rounded-2xl p-5 border border-gray-100 hover:border-emerald-200 shadow-xs transition-colors"
+                className="text-left bg-white rounded-3xl p-5 border border-gray-200 hover:border-[#166534] shadow-xs transition-all space-y-2"
               >
-                <div className="flex items-center justify-between text-gray-500 mb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider">Sales & Invoices</span>
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                <div className="flex items-center justify-between">
+                  <div className="w-11 h-11 rounded-2xl bg-green-100 text-[#166534] flex items-center justify-center">
+                    <FileText className="w-6 h-6" />
+                  </div>
+                  <span className="text-2xl font-extrabold text-gray-900">{transactions.length}</span>
                 </div>
-                <p className="text-3xl font-extrabold text-gray-900">{transactions.length}</p>
-                <p className="text-[11px] text-[#166534] font-semibold mt-1">View sales & print bills →</p>
+                <h3 className="text-base font-extrabold text-gray-900">Sales & Bills</h3>
+                <p className="text-xs text-[#166534] font-semibold">View money earned & print bill</p>
               </button>
+            </div>
+
+            {/* Helpful Tools Strip (Mandi Prices, AI Voice Help, Farm Store, Rewards) */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <Link
+                to="/insights"
+                className="bg-white rounded-2xl p-4 border border-gray-200/80 hover:border-[#166534] flex items-center gap-3 transition-colors"
+              >
+                <TrendingUp className="w-5 h-5 text-[#166534] shrink-0" />
+                <div>
+                  <p className="text-xs sm:text-sm font-bold text-gray-900">Mandi Prices</p>
+                  <p className="text-[11px] text-gray-500">Check today's rates</p>
+                </div>
+              </Link>
+
+              <Link
+                to="/ai-assistant"
+                className="bg-white rounded-2xl p-4 border border-gray-200/80 hover:border-[#166534] flex items-center gap-3 transition-colors"
+              >
+                <Sparkles className="w-5 h-5 text-[#22C55E] shrink-0" />
+                <div>
+                  <p className="text-xs sm:text-sm font-bold text-gray-900">AI Voice Help</p>
+                  <p className="text-[11px] text-gray-500">22 Indian languages</p>
+                </div>
+              </Link>
+
+              <Link
+                to="/store"
+                className="bg-white rounded-2xl p-4 border border-gray-200/80 hover:border-[#166534] flex items-center gap-3 transition-colors"
+              >
+                <Wrench className="w-5 h-5 text-emerald-600 shrink-0" />
+                <div>
+                  <p className="text-xs sm:text-sm font-bold text-gray-900">Farm Store</p>
+                  <p className="text-[11px] text-gray-500">Seeds & equipment</p>
+                </div>
+              </Link>
 
               <button
                 type="button"
                 onClick={() => switchTab('rewards')}
-                className="text-left bg-white rounded-2xl p-5 border border-gray-100 hover:border-amber-200 shadow-xs transition-colors"
+                className="text-left bg-white rounded-2xl p-4 border border-gray-200/80 hover:border-amber-400 flex items-center gap-3 transition-colors"
               >
-                <div className="flex items-center justify-between text-gray-500 mb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider">Reward Points</span>
-                  <Award className="w-4 h-4 text-[#EAB308]" />
+                <Award className="w-5 h-5 text-amber-500 shrink-0" />
+                <div>
+                  <p className="text-xs sm:text-sm font-bold text-gray-900">Rewards</p>
+                  <p className="text-[11px] text-amber-700 font-bold">⭐ {rewards.total_points || 240} points</p>
                 </div>
-                <p className="text-3xl font-extrabold text-amber-600">⭐ {rewards.total_points || 240}</p>
-                <p className="text-[11px] text-gray-500 mt-1">
-                  Tier: <strong className="text-gray-900">{rewards.tier || 'Silver'}</strong>
-                </p>
               </button>
             </div>
 
@@ -682,148 +696,148 @@ export default function FarmerDashboard() {
           </div>
         )}
 
-        {/* ─── TAB 3: ADD CROP FORM (SECTION 6) ──────────────────────────────── */}
+        {/* ─── TAB 3: SELL A CROP FORM (EASY FARMER FLOW) ──────────────────── */}
         {activeTab === 'add-crop' && (
-          <div className="max-w-3xl mx-auto space-y-6">
+          <div className="max-w-2xl mx-auto space-y-5">
             <div>
-              <h2 className="text-xl font-extrabold text-gray-900">List New Harvest for Trading</h2>
-              <p className="text-xs text-gray-500">
-                Provide accurate details and crop photography to attract commercial procurement buyers.
+              <h2 className="text-2xl font-extrabold text-gray-900">Sell Your Crop</h2>
+              <p className="text-sm text-gray-500">
+                Choose your crop, enter how much you want to sell, and set your asking price.
               </p>
             </div>
 
             {formError && (
-              <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-xs font-bold text-red-700 flex items-center gap-2">
+              <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-sm font-bold text-red-700 flex items-center gap-2">
                 <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
                 <span>{formError}</span>
               </div>
             )}
 
             {formSuccess && (
-              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#166534] flex items-center gap-2">
+              <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm font-bold text-[#166534] flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-[#22C55E]" />
-                <span>Crop listed successfully! +20 Reward Points added to your account. Redirecting...</span>
+                <span>Crop listed successfully! Opening My Crops...</span>
               </div>
             )}
 
             <form
               onSubmit={handleAddCropSubmit}
-              className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-sm space-y-6"
+              className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/80 shadow-sm space-y-6"
             >
-              <div className="grid sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Crop / Commodity Name</label>
-                  <select
-                    value={form.crop_name}
-                    onChange={(e) => {
-                      const name = e.target.value;
-                      let img = '/crops/rice.jpg';
-                      if (name.includes('Wheat')) img = '/crops/wheat.jpg';
-                      if (name.includes('Onion')) img = '/crops/onion.jpg';
-                      if (name.includes('Tomato')) img = '/crops/tomato.jpg';
-                      if (name.includes('Grapes')) img = '/crops/grapes.jpg';
-                      if (name.includes('Ragi')) img = '/crops/ragi.jpg';
-                      if (name.includes('Cotton')) img = '/crops/cotton.jpg';
-                      if (name.includes('Sugarcane')) img = '/crops/sugarcane.jpg';
-                      if (name.includes('Maize')) img = '/crops/maize.jpg';
-                      if (name.includes('Potato')) img = '/crops/potato.jpg';
-
-                      setForm({ ...form, crop_name: name, image: img });
-                    }}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
-                  >
-                    <option value="Pusa 1121 Organic Basmati Rice">Pusa 1121 Organic Basmati Rice</option>
-                    <option value="Sharbati Golden Wheat">Sharbati Golden Wheat</option>
-                    <option value="Nashik Red Onion">Nashik Red Onion</option>
-                    <option value="Kolar Polyhouse Cherry Tomatoes">Kolar Polyhouse Cherry Tomatoes</option>
-                    <option value="Thompson Seedless Green Grapes">Thompson Seedless Green Grapes</option>
-                    <option value="Organic Finger Millet (Ragi)">Organic Finger Millet (Ragi)</option>
-                    <option value="Bt Cotton Medium Staple">Bt Cotton Medium Staple</option>
-                    <option value="Co-0238 High Recovery Sugarcane">Co-0238 High Recovery Sugarcane</option>
-                    <option value="Yellow Dent Feed Maize">Yellow Dent Feed Maize</option>
-                    <option value="Kufri Pukhraj Seed Potatoes">Kufri Pukhraj Seed Potatoes</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Variety / Subtype</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="e.g. Export Grade 1, Garwa, Sharbati"
-                    value={form.variety}
-                    onChange={(e) => setForm({ ...form, variety: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
-                  />
+              {/* Quick-tap Crop Chips */}
+              <div className="space-y-2.5">
+                <label className="block text-sm font-extrabold text-gray-800">
+                  1. Pick a Crop (or type your own below)
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {quickCropPresets.map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() =>
+                        setForm({
+                          ...form,
+                          crop_name: preset.name,
+                          category: preset.category,
+                          image: preset.img,
+                        })
+                      }
+                      className={`px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-all flex items-center gap-1.5 ${
+                        form.crop_name === preset.name
+                          ? 'bg-[#166534] text-white border-[#166534] shadow-xs'
+                          : 'bg-gray-50 text-gray-800 border-gray-200 hover:bg-green-50'
+                      }`}
+                    >
+                      <span>{preset.emoji}</span>
+                      <span>{preset.label}</span>
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              {/* Crop Image Selection & Live Preview */}
-              <div>
-                <label className="block text-xs font-bold text-gray-700 mb-2">Crop Photography Preview</label>
-                <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-gray-50 border border-gray-100">
-                  <img
-                    src={form.image}
-                    alt="Preview"
-                    className="w-28 h-24 rounded-xl object-cover border border-gray-200 shadow-xs"
+              <div className="grid sm:grid-cols-2 gap-4 items-center">
+                <div>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Crop Name</label>
+                  <input
+                    type="text"
+                    required
+                    placeholder="e.g. Wheat, Basmati Rice, Onion..."
+                    value={form.crop_name}
+                    onChange={(e) => setForm({ ...form, crop_name: e.target.value, image: getCropImage(e.target.value) })}
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#166534]"
                   />
-                  <div className="text-xs space-y-1">
-                    <p className="font-bold text-gray-900">Standardized Agricultural Visual Attached</p>
-                    <p className="text-gray-500 text-[11px]">
-                      Our catalog automatically assigns verified high-resolution crop photography matching your variety.
-                    </p>
+                </div>
+
+                <div className="flex items-center gap-3 p-3 rounded-2xl bg-gray-50 border border-gray-100">
+                  <img
+                    src={getCropImage(form)}
+                    alt={form.crop_name || 'Crop Preview'}
+                    onError={(e) => handleCropImageError(e, form)}
+                    className="w-16 h-14 rounded-xl object-cover border border-gray-200 shrink-0"
+                  />
+                  <div className="text-xs">
+                    <p className="font-bold text-gray-800">{form.category || 'Farm Produce'}</p>
+                    <p className="text-gray-500 text-[11px]">Auto-matched photo for buyers</p>
                   </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Quantity (Quintals)</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">How much? (Quintals)</label>
                   <input
                     type="number"
                     min="1"
                     required
-                    placeholder="e.g. 100"
+                    placeholder="e.g. 50"
                     value={form.quantity}
                     onChange={(e) => setForm({ ...form, quantity: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#166534]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Expected Price (₹/Quintal)</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Your Price (₹ per Quintal)</label>
                   <input
                     type="number"
-                    min="100"
+                    min="1"
                     required
-                    placeholder="e.g. 3650"
+                    placeholder="e.g. 2800"
                     value={form.expected_price_per_unit}
                     onChange={(e) => setForm({ ...form, expected_price_per_unit: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                    className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-[#166534]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Quality Grade</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Quality</label>
                   <select
                     value={form.quality_grade}
                     onChange={(e) => setForm({ ...form, quality_grade: e.target.value })}
-                    className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                    className="w-full px-3 py-3 rounded-xl border border-gray-200 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
                   >
-                    <option value="Certified Organic">Certified Organic</option>
-                    <option value="Grade A Premium">Grade A Premium</option>
-                    <option value="Export Grade">Export Grade</option>
-                    <option value="Standard Grade B">Standard Grade B</option>
+                    <option value="Grade A Premium">Grade A (Best Quality)</option>
+                    <option value="Certified Organic">Organic</option>
+                    <option value="Export Grade">Export Quality</option>
+                    <option value="Standard Grade B">Standard</option>
                   </select>
                 </div>
               </div>
 
+              {Number(form.quantity) > 0 && Number(form.expected_price_per_unit) > 0 && (
+                <div className="p-3.5 rounded-2xl bg-green-50 border border-green-200 flex items-center justify-between text-sm">
+                  <span className="font-semibold text-gray-700">Estimated Total Earnings:</span>
+                  <span className="font-extrabold text-[#166534] text-base">
+                    ₹{(Number(form.quantity) * Number(form.expected_price_per_unit)).toLocaleString('en-IN')}
+                  </span>
+                </div>
+              )}
+
               <div className="grid sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Harvest Date</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">Harvest Date (Optional)</label>
                   <input
                     type="date"
-                    required
                     value={form.harvest_date}
                     onChange={(e) => setForm({ ...form, harvest_date: e.target.value })}
                     className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
@@ -831,7 +845,7 @@ export default function FarmerDashboard() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">State Location</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">State</label>
                   <input
                     type="text"
                     required
@@ -842,7 +856,7 @@ export default function FarmerDashboard() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">District / Mandi</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">District / Village</label>
                   <input
                     type="text"
                     required
@@ -854,30 +868,30 @@ export default function FarmerDashboard() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Harvest Notes & Moisture Details</label>
-                <textarea
-                  rows={3}
-                  placeholder="e.g. Optimal moisture (<12%), machine cleaned, packed in 50kg standard jute bags."
+                <label className="block text-xs font-bold text-gray-700 mb-1">Short Note for Buyers (Optional)</label>
+                <input
+                  type="text"
+                  placeholder="e.g. Clean, sun-dried grain packed in 50kg bags"
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  className="w-full p-3 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
                 />
               </div>
 
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-gray-100">
                 <button
                   type="button"
-                  onClick={() => switchTab('my-crops')}
-                  className="px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 text-xs font-bold hover:bg-gray-50"
+                  onClick={() => switchTab('overview')}
+                  className="px-5 py-3 rounded-xl border border-gray-200 text-gray-700 text-xs sm:text-sm font-bold hover:bg-gray-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={formSubmitting}
-                  className="px-6 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold shadow-sm transition-all disabled:opacity-60"
+                  className="px-7 py-3 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all disabled:opacity-60"
                 >
-                  {formSubmitting ? 'Publishing...' : 'Publish Crop Listing (+20 Points)'}
+                  {formSubmitting ? 'Posting...' : 'Publish Crop Now'}
                 </button>
               </div>
             </form>
@@ -888,18 +902,18 @@ export default function FarmerDashboard() {
         {activeTab === 'bids-received' && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-xl font-extrabold text-gray-900">Competitive Bids Received</h2>
-              <p className="text-xs text-gray-500">
-                Compare buyer proposals side-by-side. Accepting an offer immediately reserves buyer wallet escrow.
+              <h2 className="text-2xl font-extrabold text-gray-900">Buyer Offers for Your Crops</h2>
+              <p className="text-sm text-gray-500">
+                Check each buyer's price below and click <strong>Accept Offer</strong> to confirm the sale.
               </p>
             </div>
 
             {incomingBids.length === 0 ? (
               <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 space-y-3">
                 <Gavel className="w-10 h-10 text-amber-500 mx-auto opacity-50" />
-                <h3 className="font-bold text-gray-900">No active incoming bids right now</h3>
+                <h3 className="font-bold text-gray-900">No buyer offers yet</h3>
                 <p className="text-xs text-gray-500 max-w-sm mx-auto">
-                  When verified commercial buyers bid on your crops, they will appear here with full price details.
+                  When buyers send offers for your crops, they will show up here with an Accept button.
                 </p>
               </div>
             ) : (
@@ -996,9 +1010,9 @@ export default function FarmerDashboard() {
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-xl font-extrabold text-gray-900">Trade Settlements & Payouts</h2>
+                <h2 className="text-xl font-extrabold text-gray-900">Completed Sales & Bills</h2>
                 <p className="text-xs text-gray-500">
-                  Track all closed deals, escrow disbursements, and automated APMC tax invoicing.
+                  View your sold crops, money earned, and print official bills.
                 </p>
               </div>
 
@@ -1006,19 +1020,19 @@ export default function FarmerDashboard() {
                 <button
                   type="button"
                   onClick={() => setShowReportModal(true)}
-                  className="px-3.5 py-2 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
+                  className="px-4 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
                 >
                   <FileText className="w-4 h-4" />
-                  <span>Export Sales Audit Report</span>
+                  <span>Download Sales Report</span>
                 </button>
               )}
             </div>
 
             {transactions.length === 0 ? (
               <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 space-y-3">
-                <History className="w-10 h-10 text-gray-400 mx-auto" />
-                <h3 className="font-bold text-gray-900">No completed transactions yet</h3>
-                <p className="text-xs text-gray-500">Accepted bids will generate digital trade receipts here.</p>
+                <FileText className="w-10 h-10 text-gray-400 mx-auto" />
+                <h3 className="font-bold text-gray-900">No completed sales yet</h3>
+                <p className="text-xs text-gray-500">When you accept a buyer offer, your sale and bill will appear here.</p>
               </div>
             ) : (
               <div className="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-xs">
@@ -1135,7 +1149,7 @@ export default function FarmerDashboard() {
                     <span className="text-xs font-bold text-gray-700">Cost: ⭐ {v.cost} pts</span>
                     <button
                       type="button"
-                      onClick={() => alert(`Voucher redeemed! Code: VOUCH-${Math.floor(1000 + Math.random()*9000)}`)}
+                      onClick={() => setActionMsg(`✅ Voucher redeemed for ${v.title}! Code: VOUCH-2026`)}
                       className="px-3 py-1.5 rounded-xl bg-[#166534] text-white text-xs font-bold"
                     >
                       Redeem
@@ -1188,10 +1202,20 @@ export default function FarmerDashboard() {
                   <p className="font-bold text-gray-900 text-sm mt-0.5">Basmati Rice, Sharbati Wheat</p>
                 </div>
               </div>
+
+              <div className="pt-4 border-t border-gray-100 flex justify-end">
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="px-4 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-bold"
+                >
+                  Log Out
+                </button>
+              </div>
             </div>
           </div>
         )}
-      </main>
+      </div>
 
       {/* ─── Tax Invoice Modal (Mystery Challenge) ─────────────────────────── */}
       {selectedInvoiceTx && (
