@@ -50,7 +50,7 @@ export function getCropImage(itemOrName) {
   const text = (
     typeof itemOrName === 'string'
       ? itemOrName
-      : `${itemOrName.name || ''} ${itemOrName.title || ''} ${itemOrName.crop || ''} ${itemOrName.variety || ''} ${itemOrName.category || ''}`
+      : `${itemOrName.crop_name || ''} ${itemOrName.name || ''} ${itemOrName.title || ''} ${itemOrName.crop || ''} ${itemOrName.variety || ''} ${itemOrName.category || ''}`
   ).toLowerCase();
 
   if (text.includes('rice') || text.includes('basmati') || text.includes('paddy')) return CROP_IMAGES.rice;
@@ -72,6 +72,7 @@ export function getCropImage(itemOrName) {
  */
 export function getCropTitle(item) {
   if (!item) return 'Crop';
+  if (item.crop_name && item.crop_name.trim()) return item.crop_name;
   if (item.name && item.name.trim()) return item.name;
   if (item.title && item.title.trim()) return item.title;
   if (item.crop && item.crop.trim()) {
@@ -91,7 +92,7 @@ export function handleCropImageError(e, item) {
   const text = (
     typeof item === 'string'
       ? item
-      : `${item?.name || ''} ${item?.title || ''} ${item?.crop || ''}`
+      : `${item?.crop_name || ''} ${item?.name || ''} ${item?.title || ''} ${item?.crop || ''}`
   ).toLowerCase();
 
   for (const [key, url] of Object.entries(CROP_CDN_FALLBACKS)) {

@@ -199,15 +199,15 @@ export default function FarmerDashboard() {
   };
 
   const sidebarItems = [
-    { id: 'overview', label: 'Dashboard', icon: <LayoutDashboard className="w-4 h-4" /> },
+    { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="w-4 h-4" /> },
     { id: 'my-crops', label: 'My Crops', icon: <Sprout className="w-4 h-4" />, count: myCrops.length },
-    { id: 'add-crop', label: 'Add New Crop', icon: <PlusCircle className="w-4 h-4" /> },
-    { id: 'bids-received', label: 'Bids Received', icon: <Gavel className="w-4 h-4" />, count: incomingBids.length },
-    { id: 'transactions', label: 'Transactions', icon: <History className="w-4 h-4" /> },
-    { id: 'rewards', label: 'Farmer Rewards', icon: <Award className="w-4 h-4 text-amber-500" /> },
-    { id: 'ai-assistant', label: 'AI Advisory', icon: <Sparkles className="w-4 h-4 text-[#22C55E]" /> },
-    { id: 'market-prices', label: 'Mandi Rates', icon: <TrendingUp className="w-4 h-4" /> },
-    { id: 'profile', label: 'Profile & KYC', icon: <User className="w-4 h-4" /> },
+    { id: 'add-crop', label: 'Sell a Crop', icon: <PlusCircle className="w-4 h-4" /> },
+    { id: 'bids-received', label: 'Offers Received', icon: <Gavel className="w-4 h-4" />, count: incomingBids.length },
+    { id: 'transactions', label: 'Sales & Bills', icon: <History className="w-4 h-4" /> },
+    { id: 'rewards', label: 'Rewards', icon: <Award className="w-4 h-4 text-amber-500" /> },
+    { id: 'ai-assistant', label: 'AI Help', icon: <Sparkles className="w-4 h-4 text-[#22C55E]" /> },
+    { id: 'market-prices', label: 'Mandi Prices', icon: <TrendingUp className="w-4 h-4" /> },
+    { id: 'profile', label: 'Profile', icon: <User className="w-4 h-4" /> },
   ];
 
   return (
@@ -288,9 +288,38 @@ export default function FarmerDashboard() {
 
       {/* ─── Main Content Area ────────────────────────────────────────────────── */}
       <main className={`flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto ${loading ? 'opacity-90' : ''}`}>
+        {/* Mobile Tab Switcher */}
+        <div className="md:hidden flex items-center gap-2 overflow-x-auto pb-3 mb-4 border-b border-gray-200/70">
+          {sidebarItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                if (item.id === 'ai-assistant') navigate('/ai-assistant');
+                else if (item.id === 'market-prices') navigate('/insights');
+                else switchTab(item.id);
+              }}
+              className={`shrink-0 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                activeTab === item.id
+                  ? 'bg-[#166534] text-white'
+                  : 'bg-white border border-gray-200 text-gray-700'
+              }`}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </div>
+
         {/* Top Notification / Action Bar */}
         {actionMsg && (
-          <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#166534] flex items-center justify-between animate-in fade-in">
+          <div
+            className={`mb-6 p-4 rounded-2xl border text-xs font-bold flex items-center justify-between animate-in fade-in ${
+              actionMsg.startsWith('❌')
+                ? 'bg-red-50 border-red-200 text-red-700'
+                : 'bg-emerald-50 border-emerald-200 text-[#166534]'
+            }`}
+          >
             <span>{actionMsg}</span>
             <button type="button" onClick={() => setActionMsg('')} className="text-gray-400 hover:text-gray-600">
               ✕
@@ -343,7 +372,7 @@ export default function FarmerDashboard() {
                 </div>
                 <p className="text-3xl font-extrabold text-gray-900">{myCrops.length}</p>
                 <p className="text-[11px] text-gray-500 mt-1">
-                  {myCrops.filter((c) => c.status === 'open').length} active in marketplace
+                  {myCrops.filter((c) => c.status !== 'sold').length} active for sale
                 </p>
               </div>
 
@@ -411,28 +440,38 @@ export default function FarmerDashboard() {
                       >
                         <div>
                           <p className="font-bold text-gray-900">
-                            {bid.buyer?.business_name || bid.buyer?.full_name || bid.buyerName || 'Corporate Buyer'}
+                            {bid.buyer?.business_name || bid.buyer?.full_name || bid.buyerName || 'Buyer'}
                           </p>
                           <p className="text-gray-500 text-[11px]">
-                            Offered: <strong className="text-[#166534] font-extrabold">₹{bid.price_per_unit || bid.price}/qtl</strong> for {bid.quantity_requested || bid.quantity || 50} qtl
+                            Offered: <strong className="text-[#166534] font-extrabold">₹{(bid.bid_price_per_unit || bid.price_per_unit || bid.price || 0).toLocaleString('en-IN')}/qtl</strong> for {bid.quantity || bid.quantity_requested || 50} qtl
                           </p>
                         </div>
-                        <div className="flex gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleAcceptBid(bid.id)}
-                            className="px-3 py-1.5 rounded-lg bg-[#166534] hover:bg-[#14532d] text-white font-bold"
+                        {bid.status === 'accepted' || bid.status === 'rejected' ? (
+                          <span
+                            className={`px-2.5 py-1 rounded-lg text-[10px] font-bold uppercase ${
+                              bid.status === 'accepted' ? 'bg-green-100 text-[#166534]' : 'bg-red-100 text-red-700'
+                            }`}
                           >
-                            Accept
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleRejectBid(bid.id)}
-                            className="px-2 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100"
-                          >
-                            Reject
-                          </button>
-                        </div>
+                            {bid.status}
+                          </span>
+                        ) : (
+                          <div className="flex gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleAcceptBid(bid.id)}
+                              className="px-3 py-1.5 rounded-lg bg-[#166534] hover:bg-[#14532d] text-white font-bold"
+                            >
+                              Accept
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleRejectBid(bid.id)}
+                              className="px-2 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100"
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -839,27 +878,27 @@ export default function FarmerDashboard() {
 
                         <h4 className="text-base font-extrabold text-gray-900">{buyerName}</h4>
                         <p className="text-xs text-gray-600">
-                          Bid on:{' '}
+                          Crop:{' '}
                           <strong className="text-gray-900">
-                            {bid.crop?.crop_name || bid.cropName || 'Pusa 1121 Basmati Rice'}
+                            {bid.crop?.crop_name || bid.cropName || 'Farm Crop'}
                           </strong>
                         </p>
                         <p className="text-xs text-gray-500">
-                          Requested Quantity: <strong>{bid.quantity_requested || 50} quintals</strong>
+                          Quantity Requested: <strong>{bid.quantity || bid.quantity_requested || 50} quintals</strong>
                         </p>
-                        {bid.delivery_notes && (
-                          <p className="text-xs text-gray-500 italic">"Note: {bid.delivery_notes}"</p>
+                        {(bid.delivery_requirements || bid.delivery_notes) && (
+                          <p className="text-xs text-gray-500 italic">"Note: {bid.delivery_requirements || bid.delivery_notes}"</p>
                         )}
                       </div>
 
                       <div className="flex md:flex-col items-baseline md:items-end justify-between md:justify-center border-t md:border-t-0 pt-4 md:pt-0 border-gray-100">
                         <span className="text-xs text-gray-500">Offered Price</span>
                         <p className="text-2xl font-extrabold text-[#166534]">
-                          ₹{(bid.price_per_unit || bid.price || 0).toLocaleString('en-IN')}{' '}
+                          ₹{(bid.bid_price_per_unit || bid.price_per_unit || bid.price || 0).toLocaleString('en-IN')}{' '}
                           <span className="text-xs font-normal text-gray-500">/ qtl</span>
                         </p>
                         <p className="text-xs font-semibold text-gray-700 mt-0.5">
-                          Total: ₹{((bid.price_per_unit || bid.price || 0) * (bid.quantity_requested || 50)).toLocaleString('en-IN')}
+                          Total: ₹{((bid.bid_price_per_unit || bid.price_per_unit || bid.price || 0) * (bid.quantity || bid.quantity_requested || 50)).toLocaleString('en-IN')}
                         </p>
                       </div>
 

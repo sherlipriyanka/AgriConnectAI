@@ -22,6 +22,7 @@ import {
   transactionsApi,
   cropsApi,
   getStoredUser,
+  isAuthenticated,
   clearSession,
 } from '../api/client';
 import { getCropImage, getCropTitle, handleCropImageError } from '../utils/cropImages';
@@ -61,6 +62,11 @@ export default function BuyerDashboard() {
     setSearchParams({ tab: tabId });
   };
 
+  useEffect(() => {
+    const qTab = searchParams.get('tab');
+    if (qTab) setActiveTab(qTab);
+  }, [searchParams]);
+
   const loadData = async () => {
     setLoading(true);
     try {
@@ -92,7 +98,9 @@ export default function BuyerDashboard() {
   };
 
   useEffect(() => {
-    if (!user) {
+    if (!isAuthenticated()) {
+      clearSession();
+      window.dispatchEvent(new Event('agri-auth-change'));
       navigate('/login?role=buyer');
       return;
     }
@@ -111,7 +119,7 @@ export default function BuyerDashboard() {
     setActionMsg('');
     try {
       await walletApi.deposit(depositAmount, paymentMethod);
-      setActionMsg(`✅ ₹${Number(depositAmount).toLocaleString('en-IN')} added to your wallet (sandbox simulated).`);
+      setActionMsg(`✅ ₹${Number(depositAmount).toLocaleString('en-IN')} added to your wallet.`);
       setDepositModalOpen(false);
       loadData();
     } catch (err) {
@@ -124,34 +132,33 @@ export default function BuyerDashboard() {
   const handlePlaceBid = async (crop) => {
     const price = Number(bidInputs[crop.id]);
     if (!price || price <= 0) {
-      alert('Please enter a valid bid price per quintal');
+      setActionMsg('❌ Please enter a valid offer price per quintal.');
       return;
     }
 
     try {
       await bidsApi.place({
         crop_id: crop.id,
-        price_per_unit: price,
-        quantity_requested: crop.quantity || 50,
-        delivery_location: user?.district || 'Bengaluru Distribution Center',
-        delivery_notes: 'Urgent procurement for corporate warehouse',
+        bid_price_per_unit: price,
+        quantity: crop.quantity || 50,
+        delivery_requirements: `Delivery to ${user?.district || 'buyer warehouse'}`,
       });
-      setActionMsg(`✅ Bid of ₹${price}/qtl submitted on ${getCropTitle(crop)}!`);
+      setActionMsg(`✅ Offer of ₹${price.toLocaleString('en-IN')}/qtl sent for ${getCropTitle(crop)}!`);
       setBidInputs({ ...bidInputs, [crop.id]: '' });
       loadData();
     } catch (err) {
-      alert(`Could not place bid: ${err.message}`);
+      setActionMsg(`❌ Could not place offer: ${err.message}`);
     }
   };
 
   const sidebarItems = [
-    { id: 'overview', label: 'Sourcing Desk', icon: <LayoutDashboard className="w-4 h-4" /> },
+    { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="w-4 h-4" /> },
     { id: 'marketplace', label: 'Browse Crops', icon: <ShoppingBag className="w-4 h-4" /> },
-    { id: 'my-bids', label: 'My Active Bids', icon: <Gavel className="w-4 h-4" />, count: myBids.length },
-    { id: 'purchases', label: 'Won Consignments', icon: <Package className="w-4 h-4" />, count: transactions.length },
-    { id: 'wallet', label: 'Digital Wallet', icon: <Wallet className="w-4 h-4 text-emerald-600" /> },
-    { id: 'market-prices', label: 'Mandi Rates', icon: <TrendingUp className="w-4 h-4" /> },
-    { id: 'profile', label: 'Procurement Profile', icon: <User className="w-4 h-4" /> },
+    { id: 'my-bids', label: 'My Offers', icon: <Gavel className="w-4 h-4" />, count: myBids.length },
+    { id: 'purchases', label: 'Purchases', icon: <Package className="w-4 h-4" />, count: transactions.length },
+    { id: 'wallet', label: 'Wallet', icon: <Wallet className="w-4 h-4 text-emerald-600" /> },
+    { id: 'market-prices', label: 'Mandi Prices', icon: <TrendingUp className="w-4 h-4" /> },
+    { id: 'profile', label: 'Profile', icon: <User className="w-4 h-4" /> },
   ];
 
   return (
@@ -229,8 +236,37 @@ export default function BuyerDashboard() {
 
       {/* ─── Main Content ─────────────────────────────────────────────────────── */}
       <main className={`flex-1 p-4 sm:p-6 lg:p-8 overflow-y-auto ${loading ? 'opacity-90' : ''}`}>
+        {/* Mobile Tab Switcher */}
+        <div className="md:hidden flex items-center gap-2 overflow-x-auto pb-3 mb-4 border-b border-gray-200/70">
+          {sidebarItems.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => {
+                if (item.id === 'marketplace') navigate('/market');
+                else if (item.id === 'market-prices') navigate('/insights');
+                else switchTab(item.id);
+              }}
+              className={`shrink-0 px-3 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-colors ${
+                activeTab === item.id
+                  ? 'bg-[#166534] text-white'
+                  : 'bg-white border border-gray-200 text-gray-700'
+              }`}
+            >
+              {item.icon}
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </div>
+
         {actionMsg && (
-          <div className="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#166534] flex items-center justify-between">
+          <div
+            className={`mb-6 p-4 rounded-2xl border text-xs font-bold flex items-center justify-between ${
+              actionMsg.startsWith('❌')
+                ? 'bg-red-50 border-red-200 text-red-700'
+                : 'bg-emerald-50 border-emerald-200 text-[#166534]'
+            }`}
+          >
             <span>{actionMsg}</span>
             <button type="button" onClick={() => setActionMsg('')} className="text-gray-400 hover:text-gray-600">
               ✕
@@ -263,13 +299,13 @@ export default function BuyerDashboard() {
                   className="px-4 py-2.5 rounded-xl bg-white text-[#166534] hover:bg-emerald-50 font-bold text-xs shadow-sm flex items-center gap-1.5 transition-transform hover:scale-103"
                 >
                   <PlusCircle className="w-4 h-4" />
-                  <span>Add Sandbox Funds</span>
+                  <span>Add Money</span>
                 </button>
                 <Link
                   to="/market"
                   className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs border border-white/20 transition-colors"
                 >
-                  Explore Marketplace
+                  Browse Crops
                 </Link>
               </div>
             </div>
@@ -440,21 +476,21 @@ export default function BuyerDashboard() {
                           <span className="text-xs text-gray-400">· Placed {b.created_at || 'Recently'}</span>
                         </div>
                         <h4 className="text-base font-bold text-gray-900">
-                          {b.crop?.crop_name || b.cropName || 'Pusa 1121 Organic Basmati Rice'}
+                          {b.crop?.crop_name || b.cropName || 'Farm Crop'}
                         </h4>
                         <p className="text-xs text-gray-500">
-                          Requested Lot: <strong>{b.quantity_requested || 50} quintals</strong>
+                          Quantity Requested: <strong>{b.quantity || b.quantity_requested || 50} quintals</strong>
                         </p>
                       </div>
 
                       <div className="text-right">
-                        <span className="text-xs text-gray-500">My Offered Price</span>
+                        <span className="text-xs text-gray-500">Your Offer</span>
                         <p className="text-2xl font-extrabold text-[#166534]">
-                          ₹{(b.price_per_unit || b.price || 0).toLocaleString('en-IN')}{' '}
+                          ₹{(b.bid_price_per_unit || b.price_per_unit || b.price || 0).toLocaleString('en-IN')}{' '}
                           <span className="text-xs font-normal text-gray-500">/ qtl</span>
                         </p>
                         <p className="text-xs text-gray-600 font-semibold">
-                          Total Value: ₹{((b.price_per_unit || b.price || 0) * (b.quantity_requested || 50)).toLocaleString('en-IN')}
+                          Total Value: ₹{((b.bid_price_per_unit || b.price_per_unit || b.price || 0) * (b.quantity || b.quantity_requested || 50)).toLocaleString('en-IN')}
                         </p>
                       </div>
                     </div>

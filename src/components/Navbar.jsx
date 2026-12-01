@@ -91,54 +91,46 @@ export default function Navbar() {
                 <>
                   <NavLink to="/farmer" className={activeLinkStyle}>
                     <LayoutDashboard className="w-4 h-4 text-[#166534]" />
-                    Dashboard
-                  </NavLink>
-                  <NavLink to="/farmer?tab=crops" className={activeLinkStyle}>
-                    <Sprout className="w-4 h-4 text-[#166534]" />
-                    My Crops
-                  </NavLink>
-                  <NavLink to="/farmer?tab=bids" className={activeLinkStyle}>
-                    <Gavel className="w-4 h-4 text-amber-500" />
-                    Incoming Bids
+                    My Farm Portal
                   </NavLink>
                   <NavLink to="/store" className={activeLinkStyle}>
                     <Wrench className="w-4 h-4 text-emerald-600" />
-                    Equipment & Inputs
+                    Farm Store
                   </NavLink>
                   <NavLink to="/insights" className={activeLinkStyle}>
                     <TrendingUp className="w-4 h-4 text-[#166534]" />
-                    Mandi Rates
+                    Mandi Prices
                   </NavLink>
                   <NavLink to="/ai-assistant" className={activeLinkStyle}>
                     <Sparkles className="w-4 h-4 text-[#22C55E]" />
-                    AI Advisory
+                    AI Help
                   </NavLink>
                 </>
               ) : (
                 <>
                   <NavLink to="/buyer" className={activeLinkStyle}>
                     <LayoutDashboard className="w-4 h-4 text-[#166534]" />
-                    Procurement Desk
-                  </NavLink>
-                  <NavLink to="/bidding" className={activeLinkStyle}>
-                    <Gavel className="w-4 h-4 text-amber-500" />
-                    Live Bidding
+                    Buyer Home
                   </NavLink>
                   <NavLink to="/market" className={activeLinkStyle}>
                     <Sprout className="w-4 h-4 text-[#166534]" />
-                    Marketplace
+                    Browse Crops
+                  </NavLink>
+                  <NavLink to="/bidding" className={activeLinkStyle}>
+                    <Gavel className="w-4 h-4 text-amber-500" />
+                    Live Auctions
                   </NavLink>
                   <NavLink to="/wallet" className={activeLinkStyle}>
                     <Wallet className="w-4 h-4 text-emerald-600" />
-                    Digital Wallet
+                    Wallet
                   </NavLink>
                   <NavLink to="/insights" className={activeLinkStyle}>
                     <TrendingUp className="w-4 h-4 text-[#166534]" />
-                    Mandi Rates
+                    Mandi Prices
                   </NavLink>
                   <NavLink to="/ai-assistant" className={activeLinkStyle}>
                     <Sparkles className="w-4 h-4 text-[#22C55E]" />
-                    AI Advisory
+                    AI Help
                   </NavLink>
                 </>
               )}
@@ -322,42 +314,28 @@ export default function Navbar() {
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    🌾 Farmer Dashboard
-                  </NavLink>
-                  <NavLink
-                    to="/farmer?tab=crops"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
-                  >
-                    My Crops & Add Listing
-                  </NavLink>
-                  <NavLink
-                    to="/farmer?tab=bids"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
-                  >
-                    Incoming Bids
+                    🌾 My Farm Portal
                   </NavLink>
                   <NavLink
                     to="/store"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    Equipment & Inputs
+                    Farm Store
                   </NavLink>
                   <NavLink
                     to="/insights"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    Mandi Rates
+                    Mandi Prices
                   </NavLink>
                   <NavLink
                     to="/ai-assistant"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    AI Advisory
+                    AI Help
                   </NavLink>
                 </>
               ) : (
@@ -367,42 +345,42 @@ export default function Navbar() {
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    🛒 Buyer Procurement Desk
-                  </NavLink>
-                  <NavLink
-                    to="/bidding"
-                    onClick={() => setMobileMenuOpen(false)}
-                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
-                  >
-                    Live Bidding Floor
+                    🛒 Buyer Home
                   </NavLink>
                   <NavLink
                     to="/market"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    Crop Marketplace
+                    Browse Crops
+                  </NavLink>
+                  <NavLink
+                    to="/bidding"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
+                  >
+                    Live Auctions
                   </NavLink>
                   <NavLink
                     to="/wallet"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    Digital Escrow Wallet
+                    Wallet
                   </NavLink>
                   <NavLink
                     to="/insights"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    Mandi Rates
+                    Mandi Prices
                   </NavLink>
                   <NavLink
                     to="/ai-assistant"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    AI Advisory
+                    AI Help
                   </NavLink>
                 </>
               )}

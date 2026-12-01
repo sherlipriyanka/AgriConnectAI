@@ -7,8 +7,8 @@ import {
   MapPin,
   Zap,
 } from 'lucide-react';
-import { bidsApi, getStoredUser } from '../api/client';
-import { getCropImage, handleCropImageError } from '../utils/cropImages';
+import { bidsApi, cropsApi, getStoredUser } from '../api/client';
+import { getCropImage, getCropTitle, handleCropImageError } from '../utils/cropImages';
 
 export default function Bidding() {
   const user = getStoredUser();
@@ -107,36 +107,109 @@ export default function Bidding() {
   const [selectedLotId, setSelectedLotId] = useState('crop-101');
   const [bidIncrement, setBidIncrement] = useState('');
   const [bidQty, setBidQty] = useState('');
-  const deliveryNotes = 'Direct warehouse consignment with weighbridge verification';
+  const deliveryNotes = 'Direct farmgate or warehouse delivery';
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState('');
+
+  const loadLiveAuctions = async () => {
+    try {
+      const res = await cropsApi.getAll({ status: 'all' });
+      const list = Array.isArray(res) ? res : res?.crops || [];
+      const openList = list.filter((c) => c.status !== 'sold');
+      if (openList.length === 0) return;
+
+      const enriched = await Promise.all(
+        openList.map(async (crop) => {
+          let cropBids;
+          try {
+            const bRes = await bidsApi.getForCrop(crop.id);
+            cropBids = Array.isArray(bRes) ? bRes : bRes?.bids || [];
+          } catch {
+            cropBids = crop.bids || [];
+          }
+          const formattedBids = cropBids.map((b, i) => ({
+            id: b.id,
+            bidder_name: b.buyer?.business_name || b.buyer?.full_name || b.bidder_name || 'Verified Buyer',
+            price: Number(b.bid_price_per_unit ?? b.price_per_unit ?? b.price ?? 0),
+            quantity: Number(b.quantity ?? b.quantity_requested ?? crop.quantity ?? 1),
+            time: b.created_at ? new Date(b.created_at).toLocaleDateString('en-IN') : 'Recent',
+            status: i === 0 ? 'leading' : 'outbid',
+          }));
+          const asking = Number(crop.expected_price_per_unit || crop.price || 0);
+          const highest = formattedBids.length
+            ? Math.max(asking, ...formattedBids.map((b) => b.price))
+            : asking;
+
+          return {
+            id: crop.id,
+            crop_name: getCropTitle(crop),
+            category: crop.category || 'Produce',
+            farmer_name: crop.farmer?.full_name || crop.farmerName || 'Verified Farmer',
+            district: crop.district || 'District',
+            state: crop.state || 'India',
+            quantity: Number(crop.quantity || 1),
+            unit: crop.unit || 'quintal',
+            expected_price_per_unit: asking,
+            quality_grade: crop.quality_grade || crop.quality || 'Grade A',
+            status: crop.status || 'available',
+            time_left: 'Open Now',
+            total_bids_count: formattedBids.length,
+            current_highest_bid: highest,
+            bids: formattedBids,
+          };
+        })
+      );
+
+      setActiveAuctionLots(enriched);
+      setSelectedLotId((prev) => (enriched.some((l) => l.id === prev) ? prev : enriched[0].id));
+    } catch {
+      // Keep fallback showcase lots if offline
+    }
+  };
+
+  useEffect(() => {
+    loadLiveAuctions();
+  }, []);
 
   // Selected Lot
   const currentLot = activeAuctionLots.find((l) => l.id === selectedLotId) || activeAuctionLots[0];
 
   useEffect(() => {
     if (currentLot) {
-      setBidIncrement(String(currentLot.current_highest_bid + 50));
-      setBidQty(String(Math.min(50, currentLot.quantity)));
+      const nextSuggested = currentLot.bids.length > 0
+        ? currentLot.current_highest_bid + 50
+        : currentLot.expected_price_per_unit;
+      setBidIncrement(String(nextSuggested || ''));
+      setBidQty(String(Math.min(50, currentLot.quantity || 1)));
+      setFeedback('');
     }
-  }, [selectedLotId, currentLot?.current_highest_bid, currentLot?.quantity]);
+  }, [selectedLotId, currentLot?.current_highest_bid, currentLot?.expected_price_per_unit, currentLot?.quantity, currentLot?.bids?.length]);
 
   const handlePlaceBid = async (e) => {
     e.preventDefault();
     if (!user) {
-      alert('Please sign in as a commercial buyer to participate in live bidding.');
+      setFeedback('❌ Please sign in as a buyer to place an offer.');
       return;
     }
     if (user.role !== 'buyer') {
-      alert('Only commercial buyers can place bids. Farmers can review and accept bids on their dashboard.');
+      setFeedback('❌ Only buyer accounts can place offers. Switch to a buyer account to bid.');
       return;
     }
 
     const priceNum = Number(bidIncrement);
     const qtyNum = Number(bidQty);
 
-    if (priceNum <= currentLot.current_highest_bid) {
-      setFeedback(`❌ Counter-bid must exceed the current highest offer of ₹${currentLot.current_highest_bid.toLocaleString('en-IN')}/qtl`);
+    if (!priceNum || priceNum <= 0) {
+      setFeedback('❌ Please enter a valid offer price greater than ₹0.');
+      return;
+    }
+    if (!qtyNum || qtyNum <= 0 || qtyNum > currentLot.quantity) {
+      setFeedback(`❌ Quantity must be between 1 and ${currentLot.quantity} qtl.`);
+      return;
+    }
+
+    if (currentLot.bids.length > 0 && priceNum <= currentLot.current_highest_bid) {
+      setFeedback(`❌ Your offer must beat the current highest bid of ₹${currentLot.current_highest_bid.toLocaleString('en-IN')}/qtl`);
       return;
     }
 
@@ -146,65 +219,15 @@ export default function Bidding() {
     try {
       await bidsApi.place({
         crop_id: currentLot.id,
-        price_per_unit: priceNum,
-        quantity_requested: qtyNum,
-        delivery_location: user.district || 'Regional Sourcing Hub',
-        delivery_notes: deliveryNotes,
+        bid_price_per_unit: priceNum,
+        quantity: qtyNum,
+        delivery_requirements: deliveryNotes,
       });
 
-      // Update local state immediately for smooth stock-ticker reactivity
-      const newBid = {
-        id: `bid-${Date.now()}`,
-        bidder_name: user.business_name || user.full_name || 'Verified Buyer',
-        price: priceNum,
-        quantity: qtyNum,
-        time: 'Just now',
-        status: 'leading',
-      };
-
-      setActiveAuctionLots((prev) =>
-        prev.map((lot) => {
-          if (lot.id === currentLot.id) {
-            const updatedBids = [newBid, ...lot.bids.map((b) => ({ ...b, status: 'outbid' }))];
-            return {
-              ...lot,
-              current_highest_bid: priceNum,
-              total_bids_count: lot.total_bids_count + 1,
-              bids: updatedBids,
-            };
-          }
-          return lot;
-        })
-      );
-
-      setFeedback(`✅ Your counter-offer of ₹${priceNum.toLocaleString('en-IN')}/qtl is now the leading bid! Funds locked in escrow.`);
-    } catch {
-      // Local optimistic fallback
-      const newBid = {
-        id: `bid-${Date.now()}`,
-        bidder_name: user.business_name || user.full_name || 'ITC / BigBasket Procurement',
-        price: priceNum,
-        quantity: qtyNum,
-        time: 'Just now',
-        status: 'leading',
-      };
-
-      setActiveAuctionLots((prev) =>
-        prev.map((lot) => {
-          if (lot.id === currentLot.id) {
-            const updatedBids = [newBid, ...lot.bids.map((b) => ({ ...b, status: 'outbid' }))];
-            return {
-              ...lot,
-              current_highest_bid: priceNum,
-              total_bids_count: lot.total_bids_count + 1,
-              bids: updatedBids,
-            };
-          }
-          return lot;
-        })
-      );
-
-      setFeedback(`✅ Counter-bid of ₹${priceNum.toLocaleString('en-IN')}/qtl registered in the live order book!`);
+      setFeedback(`✅ Offer of ₹${priceNum.toLocaleString('en-IN')}/qtl placed successfully!`);
+      await loadLiveAuctions();
+    } catch (err) {
+      setFeedback(`❌ ${err.message || 'Could not submit bid. Please check your offer details.'}`);
     } finally {
       setSubmitting(false);
     }
@@ -230,10 +253,10 @@ export default function Bidding() {
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2.5">
             <Gavel className="w-7 h-7 text-[#166534]" />
-            Stock-Market-Style Agricultural Order Book
+            Live Crop Auctions
           </h1>
           <p className="text-xs text-gray-500 mt-1">
-            Transparent price discovery engine where commercial buyers place competing counter-offers with escrow settlement.
+            Compare top offers on active farm crops and send higher bids directly to farmers.
           </p>
         </div>
 
@@ -386,7 +409,13 @@ export default function Bidding() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
-                    {currentLot.bids.map((b, idx) => {
+                    {currentLot.bids.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="p-6 text-center text-gray-500">
+                          No offers placed on this crop yet. Be the first buyer to send an offer below!
+                        </td>
+                      </tr>
+                    ) : currentLot.bids.map((b, idx) => {
                       const totalVal = b.price * b.quantity;
                       const isLeading = b.status === 'leading' || idx === 0;
 
@@ -436,10 +465,12 @@ export default function Bidding() {
                 <div>
                   <h4 className="font-extrabold text-sm text-gray-900 flex items-center gap-1.5">
                     <Zap className="w-4 h-4 text-amber-500" />
-                    Place Competing Counter-Bid
+                    Place Your Bid
                   </h4>
                   <p className="text-[11px] text-gray-500">
-                    Instant counter-offer. Bids must exceed current leading rate of ₹{currentLot.current_highest_bid}/qtl.
+                    {currentLot.bids.length > 0
+                      ? `Offer above current top bid of ₹${currentLot.current_highest_bid}/qtl.`
+                      : `Farmer asking price starts at ₹${currentLot.expected_price_per_unit}/qtl.`}
                   </p>
                 </div>
                 {/* Quick Increment Buttons */}

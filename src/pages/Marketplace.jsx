@@ -182,11 +182,22 @@ export default function Marketplace({ mode = 'market' }) {
   const handleModalBidSubmit = async (e) => {
     e.preventDefault();
     if (!user) {
-      alert('Please log in as a buyer to place a bid');
+      setBidFeedback('❌ Please log in as a buyer to send an offer.');
       return;
     }
     if (user.role !== 'buyer') {
-      alert('Only commercial buyers can place bids. Farmers can review and accept bids on their dashboard.');
+      setBidFeedback('❌ Only buyer accounts can place offers. Switch to a buyer account to bid.');
+      return;
+    }
+
+    const priceNum = Number(bidPrice);
+    const qtyNum = Number(bidQty);
+    if (!priceNum || priceNum <= 0) {
+      setBidFeedback('❌ Please enter an offer price greater than ₹0.');
+      return;
+    }
+    if (!qtyNum || qtyNum <= 0) {
+      setBidFeedback('❌ Please enter a valid quantity greater than 0.');
       return;
     }
 
@@ -195,18 +206,17 @@ export default function Marketplace({ mode = 'market' }) {
     try {
       await bidsApi.place({
         crop_id: selectedCrop.id,
-        price_per_unit: Number(bidPrice),
-        quantity_requested: Number(bidQty),
-        delivery_location: user.district || 'Distribution Hub',
-        delivery_notes: bidNotes || 'Direct warehouse consignment',
+        bid_price_per_unit: priceNum,
+        quantity: qtyNum,
+        delivery_requirements: bidNotes.trim() || `Delivery to ${user.district || 'buyer location'}`,
       });
-      setBidFeedback('✅ Your competitive bid was placed in the order book!');
+      setBidFeedback('✅ Your offer has been sent to the farmer!');
       loadCrops();
-      // Reload order book
+      // Reload current offers
       const res = await bidsApi.getForCrop(selectedCrop.id);
       setOrderBookBids(Array.isArray(res) ? res : res.bids || []);
     } catch (err) {
-      setBidFeedback(`❌ ${err.message || 'Could not place bid'}`);
+      setBidFeedback(`❌ ${err.message || 'Could not send offer. Please check price and quantity.'}`);
     } finally {
       setBidSubmitting(false);
     }
@@ -227,7 +237,7 @@ export default function Marketplace({ mode = 'market' }) {
       statusFilter === 'all'
         ? true
         : statusFilter === 'open'
-        ? item.status === 'open' || !item.status
+        ? item.status !== 'sold'
         : item.status === 'sold';
 
     return matchesSearch && matchesCategory && matchesState && matchesQuality && matchesStatus;
@@ -238,11 +248,12 @@ export default function Marketplace({ mode = 'market' }) {
     const priceB = b.expected_price_per_unit || b.price || b.basePrice || 0;
     if (sortBy === 'price-low') return priceA - priceB;
     if (sortBy === 'price-high') return priceB - priceA;
-    return (b.created_at || b.createdAt || 0) - (a.created_at || a.createdAt || 0);
+    return Number(b.id || 0) - Number(a.id || 0);
   });
 
-  const categories = ['All', 'Cereals', 'Vegetables', 'Fruits', 'Millets', 'Commercial'];
-  const states = ['All', 'Punjab', 'Maharashtra', 'Karnataka', 'Andhra Pradesh', 'Tamil Nadu', 'Madhya Pradesh'];
+  const categories = ['All', 'Cereals', 'Vegetables', 'Fruits', 'Pulses', 'Millets', 'Cash Crops'];
+  const dynamicStates = Array.from(new Set(crops.map((c) => c.state).filter(Boolean)));
+  const states = ['All', ...Array.from(new Set([...dynamicStates, 'Punjab', 'Maharashtra', 'Karnataka', 'Madhya Pradesh']))];
   const qualities = ['All', 'Certified Organic', 'Grade A Premium', 'Export Grade', 'Standard Grade B'];
 
   return (
@@ -410,7 +421,10 @@ export default function Marketplace({ mode = 'market' }) {
               const price = crop.expected_price_per_unit || crop.price || crop.basePrice || 0;
               const isSold = crop.status === 'sold';
               const bids = Array.isArray(crop.bids) ? crop.bids : [];
-              const topBid = bids.length ? Math.max(...bids.map((b) => Number(b.price || b.price_per_unit || 0))) : null;
+              const bidCount = crop.bid_count ?? bids.length;
+              const topBid = bids.length
+                ? Math.max(...bids.map((b) => Number(b.bid_price_per_unit || b.price || b.price_per_unit || 0)))
+                : null;
 
               return (
                 <div
@@ -452,7 +466,7 @@ export default function Marketplace({ mode = 'market' }) {
 
                     <div className="pt-2 border-t border-gray-100 space-y-1">
                       <div className="flex justify-between items-baseline">
-                        <span className="text-[10px] text-gray-400 uppercase font-semibold">Reserve Price</span>
+                        <span className="text-[10px] text-gray-400 uppercase font-semibold">Asking Price</span>
                         <p className="text-base font-extrabold text-[#166534]">
                           ₹{Number(price).toLocaleString('en-IN')}{' '}
                           <span className="text-xs font-normal text-gray-500">/ qtl</span>
@@ -460,11 +474,11 @@ export default function Marketplace({ mode = 'market' }) {
                       </div>
 
                       <div className="flex justify-between items-center text-xs text-gray-500">
-                        <span>Quantity: <strong>{crop.quantity} qtl</strong></span>
+                        <span>Available: <strong>{crop.quantity} qtl</strong></span>
                         {topBid ? (
-                          <span className="text-emerald-700 font-bold">Top Bid: ₹{topBid}</span>
+                          <span className="text-emerald-700 font-bold">Top Offer: ₹{topBid}</span>
                         ) : (
-                          <span>0 bids</span>
+                          <span>{bidCount} {bidCount === 1 ? 'offer' : 'offers'}</span>
                         )}
                       </div>
                     </div>
@@ -476,7 +490,7 @@ export default function Marketplace({ mode = 'market' }) {
                       className="w-full py-2.5 rounded-xl bg-green-50 hover:bg-[#166534] hover:text-white text-[#166534] text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
                     >
                       <Eye className="w-4 h-4" />
-                      <span>View Details & Bid</span>
+                      <span>{isSold ? 'View Details' : 'View & Make Offer'}</span>
                     </button>
                   </div>
                 </div>
@@ -538,11 +552,11 @@ export default function Marketplace({ mode = 'market' }) {
 
                 <div className="grid grid-cols-2 gap-2">
                   <div className="p-2.5 rounded-xl border border-gray-100">
-                    <span className="text-gray-400 uppercase text-[10px]">Available Lot</span>
+                    <span className="text-gray-400 uppercase text-[10px]">Available Quantity</span>
                     <p className="font-bold text-gray-900">{selectedCrop.quantity} Quintals</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-gray-100">
-                    <span className="text-gray-400 uppercase text-[10px]">Farmer Reserve</span>
+                    <span className="text-gray-400 uppercase text-[10px]">Asking Price</span>
                     <p className="font-extrabold text-[#166534]">
                       ₹{(selectedCrop.expected_price_per_unit || selectedCrop.price || selectedCrop.basePrice || 0).toLocaleString('en-IN')}/qtl
                     </p>
@@ -557,31 +571,32 @@ export default function Marketplace({ mode = 'market' }) {
               </div>
             </div>
 
-            {/* Order Book Depth & Current Bids */}
+            {/* Current Offers */}
             <div className="border-t border-gray-100 pt-4 space-y-3">
               <div className="flex justify-between items-center text-xs">
                 <h4 className="font-bold text-gray-900 flex items-center gap-1.5">
                   <Gavel className="w-4 h-4 text-amber-500" />
-                  Live Order Book ({orderBookBids.length} Competing Bids)
+                  Current Offers ({orderBookBids.length})
                 </h4>
-                <span className="text-gray-400 text-[11px]">Real-time transparent ranking</span>
+                <span className="text-gray-400 text-[11px]">Highest offer shown first</span>
               </div>
 
               {bidsLoading ? (
-                <p className="text-xs text-gray-400 py-2">Loading order book...</p>
+                <p className="text-xs text-gray-400 py-2">Loading offers...</p>
               ) : orderBookBids.length === 0 ? (
                 <div className="p-3 rounded-xl bg-gray-50 text-center text-xs text-gray-500">
-                  No bids placed on this lot yet. Be the first to place an offer!
+                  No offers yet. Be the first buyer to make an offer!
                 </div>
               ) : (
                 <div className="max-h-36 overflow-y-auto divide-y divide-gray-100 text-xs">
                   {orderBookBids.map((b, idx) => (
                     <div key={b.id} className="py-2 flex items-center justify-between">
                       <span className="font-medium text-gray-800">
-                        {idx === 0 ? '🏆 Top: ' : ''}{b.buyer?.business_name || b.buyerName || 'Buyer Desk'}
+                        {idx === 0 ? '🏆 Top: ' : ''}
+                        {b.buyer?.business_name || b.buyer?.full_name || b.bidder_name || b.buyerName || 'Verified Buyer'}
                       </span>
                       <span className="font-extrabold text-[#166534]">
-                        ₹{b.price_per_unit || b.price}/qtl ({b.quantity_requested || 50} qtl)
+                        ₹{(b.bid_price_per_unit || b.price_per_unit || b.price || 0).toLocaleString('en-IN')}/qtl ({b.quantity || b.quantity_requested || 50} qtl)
                       </span>
                     </div>
                   ))}
@@ -592,25 +607,31 @@ export default function Marketplace({ mode = 'market' }) {
             {/* Bid Placement Form */}
             {selectedCrop.status === 'sold' ? (
               <div className="p-4 rounded-2xl bg-red-50 text-red-700 text-xs font-bold text-center">
-                This crop harvest has already been closed and sold.
+                This crop harvest has already been sold.
               </div>
             ) : user?.role === 'buyer' ? (
               <form onSubmit={handleModalBidSubmit} className="border-t border-gray-100 pt-4 space-y-4">
-                <h4 className="font-bold text-xs text-gray-900">Place Your Competitive Counter-Bid</h4>
+                <h4 className="font-bold text-xs text-gray-900">Make an Offer</h4>
 
                 {bidFeedback && (
-                  <div className="p-3 rounded-xl bg-emerald-50 text-xs font-bold text-[#166534]">
+                  <div
+                    className={`p-3 rounded-xl border text-xs font-bold ${
+                      bidFeedback.startsWith('❌')
+                        ? 'bg-red-50 border-red-200 text-red-700'
+                        : 'bg-emerald-50 border-emerald-200 text-[#166534]'
+                    }`}
+                  >
                     {bidFeedback}
                   </div>
                 )}
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">Your Price (₹/Quintal)</label>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">Your Offer Price (₹/Quintal)</label>
                     <input
                       type="number"
                       required
-                      min="100"
+                      min="1"
                       value={bidPrice}
                       onChange={(e) => setBidPrice(e.target.value)}
                       className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-900 focus:outline-none focus:ring-2 focus:ring-[#166534]"
@@ -618,7 +639,7 @@ export default function Marketplace({ mode = 'market' }) {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">Quantity Requested (qtl)</label>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">Quantity Needed (qtl)</label>
                     <input
                       type="number"
                       required
@@ -634,7 +655,7 @@ export default function Marketplace({ mode = 'market' }) {
                 <div>
                   <input
                     type="text"
-                    placeholder="Delivery notes (e.g. Delivery needed at Bengaluru hub within 48h)"
+                    placeholder="Delivery notes (e.g. Pickup from farm or deliver to Bengaluru within 48h)"
                     value={bidNotes}
                     onChange={(e) => setBidNotes(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
@@ -651,7 +672,7 @@ export default function Marketplace({ mode = 'market' }) {
                     disabled={bidSubmitting}
                     className="px-6 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold shadow transition-all disabled:opacity-60"
                   >
-                    {bidSubmitting ? 'Placing Bid...' : 'Submit Counter-Offer'}
+                    {bidSubmitting ? 'Sending...' : 'Send Offer'}
                   </button>
                 </div>
               </form>
