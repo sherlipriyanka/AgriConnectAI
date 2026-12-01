@@ -135,9 +135,13 @@ export default function FarmerDashboard() {
   const handleAcceptBid = async (bidId) => {
     setActionMsg('');
     try {
-      await bidsApi.accept(bidId);
-      setActionMsg('✅ Bid accepted! Consignment locked and trade settlement generated.');
-      loadDashboardData();
+      const res = await bidsApi.accept(bidId);
+      setActionMsg('✅ Offer accepted! Sale recorded and tax invoice generated.');
+      await loadDashboardData();
+      if (res?.transaction) {
+        setSelectedInvoiceTx(res.transaction);
+      }
+      switchTab('transactions');
     } catch (err) {
       setActionMsg(`❌ ${err.message || 'Could not accept bid'}`);
     }
@@ -392,7 +396,11 @@ export default function FarmerDashboard() {
 
             {/* Metrics Grid */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-              <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs">
+              <button
+                type="button"
+                onClick={() => switchTab('my-crops')}
+                className="text-left bg-white rounded-2xl p-5 border border-gray-100 hover:border-emerald-200 shadow-xs transition-colors"
+              >
                 <div className="flex items-center justify-between text-gray-500 mb-2">
                   <span className="text-xs font-bold uppercase tracking-wider">My Crops</span>
                   <Sprout className="w-4 h-4 text-[#166534]" />
@@ -401,29 +409,41 @@ export default function FarmerDashboard() {
                 <p className="text-[11px] text-gray-500 mt-1">
                   {myCrops.filter((c) => c.status !== 'sold').length} active for sale
                 </p>
-              </div>
+              </button>
 
-              <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs">
+              <button
+                type="button"
+                onClick={() => switchTab('bids-received')}
+                className="text-left bg-white rounded-2xl p-5 border border-gray-100 hover:border-amber-200 shadow-xs transition-colors"
+              >
                 <div className="flex items-center justify-between text-gray-500 mb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider">Bids Received</span>
+                  <span className="text-xs font-bold uppercase tracking-wider">Offers Received</span>
                   <Gavel className="w-4 h-4 text-amber-500" />
                 </div>
                 <p className="text-3xl font-extrabold text-[#166534]">{incomingBids.length}</p>
                 <p className="text-[11px] text-amber-600 font-semibold mt-1">
                   {incomingBids.filter((b) => b.status === 'pending').length} pending approval
                 </p>
-              </div>
+              </button>
 
-              <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs">
+              <button
+                type="button"
+                onClick={() => switchTab('transactions')}
+                className="text-left bg-white rounded-2xl p-5 border border-gray-100 hover:border-emerald-200 shadow-xs transition-colors"
+              >
                 <div className="flex items-center justify-between text-gray-500 mb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider">Completed Trades</span>
+                  <span className="text-xs font-bold uppercase tracking-wider">Sales & Invoices</span>
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                 </div>
                 <p className="text-3xl font-extrabold text-gray-900">{transactions.length}</p>
-                <p className="text-[11px] text-gray-500 mt-1">100% escrow settled</p>
-              </div>
+                <p className="text-[11px] text-[#166534] font-semibold mt-1">View sales & print bills →</p>
+              </button>
 
-              <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs">
+              <button
+                type="button"
+                onClick={() => switchTab('rewards')}
+                className="text-left bg-white rounded-2xl p-5 border border-gray-100 hover:border-amber-200 shadow-xs transition-colors"
+              >
                 <div className="flex items-center justify-between text-gray-500 mb-2">
                   <span className="text-xs font-bold uppercase tracking-wider">Reward Points</span>
                   <Award className="w-4 h-4 text-[#EAB308]" />
@@ -432,7 +452,7 @@ export default function FarmerDashboard() {
                 <p className="text-[11px] text-gray-500 mt-1">
                   Tier: <strong className="text-gray-900">{rewards.tier || 'Silver'}</strong>
                 </p>
-              </div>
+              </button>
             </div>
 
             {/* Quick Sections: Incoming Bids & Active Listings */}
@@ -936,7 +956,7 @@ export default function FarmerDashboard() {
                         </p>
                       </div>
 
-                      {!isAccepted && !isRejected && (
+                      {!isAccepted && !isRejected ? (
                         <div className="flex md:flex-col gap-2 shrink-0">
                           <button
                             type="button"
@@ -953,7 +973,16 @@ export default function FarmerDashboard() {
                             Decline
                           </button>
                         </div>
-                      )}
+                      ) : isAccepted ? (
+                        <button
+                          type="button"
+                          onClick={() => switchTab('transactions')}
+                          className="px-4 py-2.5 rounded-xl bg-green-50 hover:bg-green-100 text-[#166534] text-xs font-bold flex items-center gap-1.5 shrink-0"
+                        >
+                          <FileText className="w-3.5 h-3.5" />
+                          <span>View Sale & Invoice</span>
+                        </button>
+                      ) : null}
                     </div>
                   );
                 })}
@@ -1009,9 +1038,15 @@ export default function FarmerDashboard() {
                     <tbody className="divide-y divide-gray-100">
                       {transactions.map((tx) => (
                         <tr key={tx.id} className="hover:bg-gray-50/60">
-                          <td className="p-4 font-mono font-bold text-gray-700">{tx.reference_code || `TXN-${tx.id.slice(0, 8)}`}</td>
-                          <td className="p-4 font-semibold text-gray-900">{tx.crop?.crop_name || 'Basmati Paddy'} ({tx.quantity} qtl)</td>
-                          <td className="p-4 text-gray-600">{tx.buyer?.business_name || tx.buyer?.full_name || 'BigBasket'}</td>
+                          <td className="p-4 font-mono font-bold text-gray-700">
+                            {tx.transaction_reference || tx.reference_code || `TXN-${String(tx.id).slice(0, 8)}`}
+                          </td>
+                          <td className="p-4 font-semibold text-gray-900">
+                            {tx.crop_name || tx.crop?.crop_name || 'Farm Crop'} ({tx.quantity} {tx.unit || 'qtl'})
+                          </td>
+                          <td className="p-4 text-gray-600">
+                            {tx.buyer?.business_name || tx.buyer?.full_name || tx.buyerName || 'Verified Buyer'}
+                          </td>
                           <td className="p-4 font-extrabold text-[#166534]">₹{Number(tx.total_amount || 0).toLocaleString('en-IN')}</td>
                           <td className="p-4">
                             <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 uppercase">

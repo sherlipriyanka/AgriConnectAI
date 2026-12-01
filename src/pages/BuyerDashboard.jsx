@@ -537,10 +537,10 @@ export default function BuyerDashboard() {
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-gray-100 pb-4 gap-2">
                       <div>
                         <span className="font-mono text-xs font-bold text-gray-500">
-                          {t.reference_code || `TXN-${t.id.slice(0, 8)}`}
+                          {t.transaction_reference || t.reference_code || `TXN-${String(t.id).slice(0, 8)}`}
                         </span>
                         <h4 className="text-base font-extrabold text-gray-900">
-                          {t.crop?.crop_name || 'Basmati Paddy'} ({t.quantity} qtl)
+                          {t.crop_name || t.crop?.crop_name || 'Farm Crop'} ({t.quantity} {t.unit || 'qtl'})
                         </h4>
                       </div>
                       <div className="flex items-center gap-4">

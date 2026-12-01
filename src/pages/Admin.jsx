@@ -725,8 +725,8 @@ export default function Admin() {
                     <tr key={tx.id} className="hover:bg-gray-50/60 transition-colors">
                       <td className="p-4 font-mono font-bold text-gray-800">{tx.transaction_reference}</td>
                       <td className="p-4 font-bold text-gray-900">{tx.crop_name}</td>
-                      <td className="p-4 text-gray-700">{tx.farmerName}</td>
-                      <td className="p-4 text-gray-700">{tx.buyerName}</td>
+                      <td className="p-4 text-gray-700">{tx.farmer?.full_name || tx.farmerName || 'Farmer'}</td>
+                      <td className="p-4 text-gray-700">{tx.buyer?.business_name || tx.buyer?.full_name || tx.buyerName || 'Buyer'}</td>
                       <td className="p-4 text-right font-medium">{tx.quantity} qtl</td>
                       <td className="p-4 text-right font-extrabold text-[#166534]">
                         ₹{Number(tx.total_amount).toLocaleString('en-IN')}
