@@ -3,7 +3,7 @@
 **An Intelligent Farmer-to-Market Direct Trading and Live Bidding Platform**
 
 - **Source Code Repository**: https://github.com/sherlipriyanka/AgriConnectAI
-- **Pitch Presentation (6 Slides)**: [AgriConnect_AI_Pitch.pptx](./AgriConnect_AI_Pitch.pptx)
+- **Pitch Presentation (8 Slides)**: [AgriConnect_AI_Pitch.pptx](./AgriConnect_AI_Pitch.pptx)
 
 ---
 
