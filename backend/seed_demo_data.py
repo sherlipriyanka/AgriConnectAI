@@ -28,19 +28,22 @@ from app.models.wallet import Wallet, WalletTransaction
 from app.services.market_service import seed_mandi_benchmarks_if_needed
 
 
-def seed_database():
+def seed_database(app=None, reset=True):
     """Seed comprehensive demo data for hackathon presentation."""
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
 
-    app = create_app("development")
+    target_app = app or create_app("development")
 
-    with app.app_context():
+    with target_app.app_context():
+        if not reset and User.query.first() is not None:
+            return
         print("Starting AgriConnect AI Demo Data Seeding...")
 
-        # Ensure clean slate for demo data
-        db.drop_all()
-        db.create_all()
+        if reset:
+            # Ensure clean slate for demo data
+            db.drop_all()
+            db.create_all()
 
         # ---------------------------------------------------------
         # 1. System Admin

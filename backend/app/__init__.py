@@ -7,7 +7,7 @@ consistent JSON error handlers across the entire API.
 
 import os
 import click
-from flask import Flask, jsonify
+from flask import Flask, jsonify, send_from_directory
 from config import config_by_name
 from app.extensions import cors, db, jwt
 from app.routes.ai_routes import ai_bp
@@ -117,6 +117,13 @@ def create_app(config_name: str | None = None) -> Flask:
     # Automatically create database tables within application context (Dev / Prod)
     with flask_app.app_context():
         db.create_all()
+        if config_name == "production" and User.query.first() is None:
+            try:
+                from seed_demo_data import seed_database
+
+                seed_database(app=flask_app, reset=False)
+            except Exception as exc:
+                flask_app.logger.warning("Auto-seed skipped: %s", exc)
 
     # Register blueprints
     flask_app.register_blueprint(health_bp, url_prefix="/api")
@@ -143,9 +150,14 @@ def create_app(config_name: str | None = None) -> Flask:
         db_reset(flask_app)
         click.echo("Reset the database successfully.")
 
-    # Root welcome & discovery endpoint
+    dist_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "dist"))
+    serve_spa = (config_name == "production") and os.path.isfile(os.path.join(dist_dir, "index.html"))
+
+    # Root welcome & discovery endpoint (or built React SPA in production)
     @flask_app.get("/")
     def index():
+        if serve_spa:
+            return send_from_directory(dist_dir, "index.html")
         return (
             jsonify(
                 {
@@ -220,6 +232,25 @@ def create_app(config_name: str | None = None) -> Flask:
             ),
             200,
         )
+
+    if serve_spa:
+
+        @flask_app.get("/<path:req_path>")
+        def serve_spa_routes(req_path):
+            if req_path == "api" or req_path.startswith("api/"):
+                return (
+                    jsonify(
+                        {
+                            "error": "Not Found",
+                            "message": "The requested API endpoint was not found.",
+                        }
+                    ),
+                    404,
+                )
+            full_path = os.path.join(dist_dir, req_path)
+            if os.path.isfile(full_path):
+                return send_from_directory(dist_dir, req_path)
+            return send_from_directory(dist_dir, "index.html")
 
     # JSON Error Handlers for consistent API responses
     @flask_app.errorhandler(400)

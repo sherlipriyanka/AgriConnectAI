@@ -4,8 +4,23 @@
  * and automatic fallback to Node server (http://localhost:4000/api).
  */
 
-const FLASK_API_BASE = 'http://127.0.0.1:5000/api';
-const NODE_API_BASE = 'http://localhost:4000/api';
+const isLocalViteDev =
+  typeof window !== 'undefined' &&
+  ['localhost', '127.0.0.1', '0.0.0.0'].includes(window.location.hostname) &&
+  window.location.port === '5173';
+
+const ENV_API_BASE = import.meta.env?.VITE_API_BASE_URL?.replace(/\/$/, '');
+const FLASK_API_BASE =
+  ENV_API_BASE ||
+  (isLocalViteDev
+    ? 'http://127.0.0.1:5000/api'
+    : typeof window !== 'undefined'
+      ? `${window.location.origin}/api`
+      : 'http://127.0.0.1:5000/api');
+
+const NODE_API_BASE =
+  import.meta.env?.VITE_NODE_API_BASE_URL?.replace(/\/$/, '') ||
+  (isLocalViteDev ? 'http://localhost:4000/api' : FLASK_API_BASE);
 
 export const API_BASE = FLASK_API_BASE;
 
