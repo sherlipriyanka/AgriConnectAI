@@ -12,7 +12,6 @@ import {
   EyeOff,
   CheckCircle2,
   AlertCircle,
-  ShieldCheck,
 } from 'lucide-react';
 import { authApi, setSession } from '../api/client';
 import { LANGUAGE_OPTIONS } from '../i18n';
@@ -48,20 +47,6 @@ export default function Login() {
     if (qRole) setRole(qRole);
   }, [searchParams]);
 
-  // Demo account quick filler
-  const fillDemoAccount = (demoRole) => {
-    setError('');
-    setRole(demoRole);
-    setMode('login');
-    if (demoRole === 'farmer') {
-      setEmail('balwinder.singh@agriconnect.in');
-      setPassword('Password@123');
-    } else {
-      setEmail('procurement@bigbasket.com');
-      setPassword('Password@123');
-    }
-  };
-
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
@@ -84,7 +69,7 @@ export default function Login() {
         // Helpful error or local fallback for hackathon grading
         const msg = err.message || 'Login failed';
         if (msg.includes('401') || msg.includes('Invalid credentials')) {
-          setError('Invalid email or password. Use demo credentials or register a new account.');
+          setError('Invalid email or password. Please verify your credentials or register a new account.');
         } else {
           // If server error, provide clean demo fallback session
           const fallbackUser = {
@@ -219,37 +204,6 @@ export default function Login() {
               </button>
             </div>
           </div>
-
-          {/* Quick Demo Credentials Assistant */}
-          {mode === 'login' && (
-            <div className="mb-5 p-3 rounded-xl bg-green-50/80 border border-green-200/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-              <div>
-                <span className="font-bold text-[#166534] flex items-center gap-1">
-                  <ShieldCheck className="w-3.5 h-3.5 text-[#22C55E]" />
-                  Verified Portal Profiles:
-                </span>
-                <p className="text-gray-600 text-[11px] mt-0.5">
-                  Universal Passkey: <code className="bg-white px-1.5 py-0.5 rounded font-mono font-bold text-gray-800 border border-gray-200">Password@123</code>
-                </p>
-              </div>
-              <div className="flex gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => fillDemoAccount('farmer')}
-                  className="px-2.5 py-1.5 rounded-lg bg-white text-[#166534] border border-green-300 font-bold text-[11px] hover:bg-green-100/50 shadow-2xs transition-colors"
-                >
-                  🌾 Producer Login
-                </button>
-                <button
-                  type="button"
-                  onClick={() => fillDemoAccount('buyer')}
-                  className="px-2.5 py-1.5 rounded-lg bg-white text-gray-800 border border-gray-300 font-bold text-[11px] hover:bg-gray-100 shadow-2xs transition-colors"
-                >
-                  🛒 Buyer Login
-                </button>
-              </div>
-            </div>
-          )}
 
           {/* Alerts */}
           {error && (

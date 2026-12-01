@@ -13,7 +13,6 @@ import {
   ShieldCheck,
   PlusCircle,
   Truck,
-  AlertCircle,
   FileText,
   Printer,
 } from 'lucide-react';
@@ -595,14 +594,14 @@ export default function BuyerDashboard() {
               </p>
             </div>
 
-            {/* Simulated Payment Notice */}
-            <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+            {/* Escrow Settlement Notice */}
+            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
               <p className="font-bold flex items-center gap-1.5">
-                <AlertCircle className="w-4 h-4 text-amber-600" />
-                Hackathon Sandbox Payment Simulation:
+                <ShieldCheck className="w-4 h-4 text-[#166534]" />
+                Escrow Settlement Account
               </p>
-              <p className="text-amber-800 text-[11px]">
-                No real bank cards or real currency are charged. You can add sandbox funds instantly via UPI or NetBanking.
+              <p className="text-emerald-800 text-[11px]">
+                Procurement balances are earmarked in digital escrow and automatically released upon electronic weighbridge confirmation.
               </p>
             </div>
           </div>

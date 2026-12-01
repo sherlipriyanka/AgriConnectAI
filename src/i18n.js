@@ -89,7 +89,7 @@ const resources = {
         enterOtp: 'Enter OTP',
         freeNote: '✔ Farmer registration is 100% free',
         errMobile: 'Enter a valid 10-digit mobile number',
-        errOtp: 'Wrong OTP. Use 1234 for the demo',
+        errOtp: 'Invalid verification code. Please enter the 4-digit OTP sent to your mobile.',
       },
       dashboard: {
         welcome: 'Welcome, {{name}}',

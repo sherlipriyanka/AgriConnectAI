@@ -173,10 +173,10 @@ export default function Home() {
                 className="w-full pl-10 pr-24 py-3 rounded-xl bg-white text-gray-900 text-xs shadow-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-400"
               />
               <Link
-                to="/market"
+                to={user ? '/market' : '/login'}
                 className="absolute right-2 top-2 px-3.5 py-1.5 bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold rounded-lg transition-colors"
               >
-                Marketplace
+                {user ? 'Marketplace' : 'Log In'}
               </Link>
             </div>
 
@@ -198,30 +198,46 @@ export default function Home() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
-            <Link
-              to="/market"
-              className="px-5 py-2.5 rounded-xl bg-white text-[#166534] hover:bg-emerald-50 font-bold text-xs shadow-md flex items-center gap-2 transition-transform hover:scale-102"
-            >
-              <span>Explore Marketplace</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-
-            <Link
-              to={user ? (user.role === 'farmer' ? '/farmer' : '/buyer') : '/login?mode=register'}
-              className="px-5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs border border-white/20 transition-colors"
-            >
-              <span>{user ? 'My Trading Dashboard' : 'Register as Farmer / Buyer'}</span>
-            </Link>
-
-            <Link
-              to="/insights"
-              className="px-4 py-2.5 rounded-xl text-emerald-200 hover:text-white font-semibold text-xs flex items-center gap-1.5"
-            >
-              <TrendingUp className="w-4 h-4 text-[#EAB308]" />
-              <span>APMC Mandi Rates</span>
-            </Link>
-          </div>
+          {!user ? (
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
+              <Link
+                to="/login?mode=register"
+                className="px-6 py-3 rounded-xl bg-white text-[#166534] hover:bg-emerald-50 font-bold text-xs shadow-md flex items-center gap-2 transition-transform hover:scale-102"
+              >
+                <span>Get Started (Register Free)</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/login"
+                className="px-6 py-3 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs border border-white/30 transition-colors"
+              >
+                <span>Log In to Trading Portal</span>
+              </Link>
+            </div>
+          ) : (
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
+              <Link
+                to={user.role === 'farmer' ? '/farmer' : '/buyer'}
+                className="px-6 py-3 rounded-xl bg-white text-[#166534] hover:bg-emerald-50 font-bold text-xs shadow-md flex items-center gap-2 transition-transform hover:scale-102"
+              >
+                <span>{user.role === 'farmer' ? '🌾 Farmer Dashboard' : '🛒 Buyer Procurement Desk'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to={user.role === 'farmer' ? '/store' : '/bidding'}
+                className="px-5 py-3 rounded-xl bg-white/20 hover:bg-white/30 text-white font-semibold text-xs border border-white/30 transition-colors"
+              >
+                <span>{user.role === 'farmer' ? 'Equipment & Inputs' : 'Live Bidding Floor'}</span>
+              </Link>
+              <Link
+                to="/insights"
+                className="px-4 py-3 rounded-xl text-emerald-200 hover:text-white font-semibold text-xs flex items-center gap-1.5"
+              >
+                <TrendingUp className="w-4 h-4 text-[#EAB308]" />
+                <span>APMC Mandi Rates</span>
+              </Link>
+            </div>
+          )}
         </div>
       </section>
 
@@ -338,10 +354,10 @@ export default function Home() {
                     </div>
 
                     <Link
-                      to={`/market?crop=${crop.id}`}
+                      to={user ? `/market?crop=${crop.id}` : '/login'}
                       className="w-full py-2.5 rounded-xl bg-green-50 hover:bg-[#166534] hover:text-white text-[#166534] text-xs font-bold text-center block transition-colors"
                     >
-                      View Details & Place Bid
+                      {user ? 'View Details & Place Bid' : 'Sign In to Bid'}
                     </Link>
                   </div>
                 </div>
@@ -352,10 +368,10 @@ export default function Home() {
 
         <div className="text-center pt-2">
           <Link
-            to="/market"
+            to={user ? '/market' : '/login'}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#166534] hover:underline"
           >
-            <span>Browse All Marketplace Crops</span>
+            <span>{user ? 'Browse All Marketplace Crops' : 'Sign In to Explore All Crops'}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>

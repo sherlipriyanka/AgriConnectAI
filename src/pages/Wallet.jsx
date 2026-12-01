@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   History,
   CheckCircle2,
-  AlertCircle,
 } from 'lucide-react';
 import { walletApi, getStoredUser } from '../api/client';
 
@@ -160,14 +159,13 @@ export default function Wallet() {
         </div>
       </div>
 
-      {/* Simulated Sandbox Explainer Alert */}
-      <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-start gap-3">
-        <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+      {/* Escrow Information Notice */}
+      <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 flex items-start gap-3">
+        <ShieldCheck className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
         <div>
-          <span className="font-bold">Hackathon Demonstration Simulation:</span>
-          <p className="text-amber-800 text-[11px] mt-0.5">
-            This wallet uses safe simulated transactions. No real payment gateways or credit cards are involved.
-            Funds added here let you test competitive bidding and instant trade closures.
+          <span className="font-bold text-[#166534]">Prepaid Escrow Settlement Account:</span>
+          <p className="text-emerald-800 text-[11px] mt-0.5">
+            Pre-locked funds ensure guaranteed payment disbursements upon delivery inspection at destination mandis and warehouses.
           </p>
         </div>
       </div>

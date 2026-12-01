@@ -11,6 +11,15 @@ import Bidding from './pages/Bidding';
 import MarketInsights from './pages/MarketInsights';
 import AIAssistant from './pages/AIAssistant';
 import Admin from './pages/Admin';
+import { getStoredUser } from './api/client';
+
+function ProtectedRoute({ children }) {
+  const user = getStoredUser();
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  return children;
+}
 
 export default function App() {
   return (
@@ -21,16 +30,74 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/login" element={<Login />} />
-            <Route path="/farmer" element={<FarmerDashboard />} />
-            <Route path="/buyer" element={<BuyerDashboard />} />
-            <Route path="/wallet" element={<Wallet />} />
-            <Route path="/store" element={<Store />} />
-            <Route path="/rewards" element={<FarmerDashboard />} />
-            <Route path="/market" element={<Marketplace />} />
-            <Route path="/bidding" element={<Bidding />} />
             <Route path="/insights" element={<MarketInsights />} />
             <Route path="/ai-assistant" element={<AIAssistant />} />
-            <Route path="/admin" element={<Admin />} />
+            
+            {/* Authenticated Portal Routes */}
+            <Route
+              path="/farmer"
+              element={
+                <ProtectedRoute>
+                  <FarmerDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/buyer"
+              element={
+                <ProtectedRoute>
+                  <BuyerDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/wallet"
+              element={
+                <ProtectedRoute>
+                  <Wallet />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/store"
+              element={
+                <ProtectedRoute>
+                  <Store />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/rewards"
+              element={
+                <ProtectedRoute>
+                  <FarmerDashboard />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/market"
+              element={
+                <ProtectedRoute>
+                  <Marketplace />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/bidding"
+              element={
+                <ProtectedRoute>
+                  <Bidding />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute>
+                  <Admin />
+                </ProtectedRoute>
+              }
+            />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </div>

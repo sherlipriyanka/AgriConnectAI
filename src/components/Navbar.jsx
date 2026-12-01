@@ -9,7 +9,6 @@ import {
   ChevronDown,
   Sparkles,
   Wallet,
-  ShoppingBag,
   TrendingUp,
   Gavel,
   LayoutDashboard,
@@ -86,34 +85,65 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden lg:flex items-center gap-1">
-            <NavLink to="/" end className={activeLinkStyle}>
-              Home
-            </NavLink>
-            <NavLink to="/market" className={activeLinkStyle}>
-              Marketplace
-            </NavLink>
-            <NavLink to="/bidding" className={activeLinkStyle}>
-              <Gavel className="w-4 h-4 text-amber-500" />
-              Live Bidding
-            </NavLink>
-            <NavLink to="/insights" className={activeLinkStyle}>
-              <TrendingUp className="w-4 h-4 text-[#166534]" />
-              Market Intelligence
-            </NavLink>
-            <NavLink to="/rewards" className={activeLinkStyle}>
-              <ShoppingBag className="w-4 h-4 text-emerald-600" />
-              Rewards
-            </NavLink>
-            <NavLink to="/store" className={activeLinkStyle}>
-              <Wrench className="w-4 h-4 text-emerald-600" />
-              Equipment & Inputs
-            </NavLink>
-            <NavLink to="/ai-assistant" className={activeLinkStyle}>
-              <Sparkles className="w-4 h-4 text-[#22C55E]" />
-              AI Assistant
-            </NavLink>
-          </nav>
+          {user ? (
+            <nav className="hidden lg:flex items-center gap-1">
+              {user.role === 'farmer' ? (
+                <>
+                  <NavLink to="/farmer" className={activeLinkStyle}>
+                    <LayoutDashboard className="w-4 h-4 text-[#166534]" />
+                    Dashboard
+                  </NavLink>
+                  <NavLink to="/farmer?tab=crops" className={activeLinkStyle}>
+                    <Sprout className="w-4 h-4 text-[#166534]" />
+                    My Crops
+                  </NavLink>
+                  <NavLink to="/farmer?tab=bids" className={activeLinkStyle}>
+                    <Gavel className="w-4 h-4 text-amber-500" />
+                    Incoming Bids
+                  </NavLink>
+                  <NavLink to="/store" className={activeLinkStyle}>
+                    <Wrench className="w-4 h-4 text-emerald-600" />
+                    Equipment & Inputs
+                  </NavLink>
+                  <NavLink to="/insights" className={activeLinkStyle}>
+                    <TrendingUp className="w-4 h-4 text-[#166534]" />
+                    Mandi Rates
+                  </NavLink>
+                  <NavLink to="/ai-assistant" className={activeLinkStyle}>
+                    <Sparkles className="w-4 h-4 text-[#22C55E]" />
+                    AI Advisory
+                  </NavLink>
+                </>
+              ) : (
+                <>
+                  <NavLink to="/buyer" className={activeLinkStyle}>
+                    <LayoutDashboard className="w-4 h-4 text-[#166534]" />
+                    Procurement Desk
+                  </NavLink>
+                  <NavLink to="/bidding" className={activeLinkStyle}>
+                    <Gavel className="w-4 h-4 text-amber-500" />
+                    Live Bidding
+                  </NavLink>
+                  <NavLink to="/market" className={activeLinkStyle}>
+                    <Sprout className="w-4 h-4 text-[#166534]" />
+                    Marketplace
+                  </NavLink>
+                  <NavLink to="/wallet" className={activeLinkStyle}>
+                    <Wallet className="w-4 h-4 text-emerald-600" />
+                    Digital Wallet
+                  </NavLink>
+                  <NavLink to="/insights" className={activeLinkStyle}>
+                    <TrendingUp className="w-4 h-4 text-[#166534]" />
+                    Mandi Rates
+                  </NavLink>
+                  <NavLink to="/ai-assistant" className={activeLinkStyle}>
+                    <Sparkles className="w-4 h-4 text-[#22C55E]" />
+                    AI Advisory
+                  </NavLink>
+                </>
+              )}
+            </nav>
+          ) : null}
 
           {/* Right Action Bar */}
           <div className="hidden lg:flex items-center gap-3">
@@ -275,73 +305,115 @@ export default function Navbar() {
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
         <div className="lg:hidden border-t border-gray-100 bg-white px-4 pt-3 pb-5 space-y-2 animate-in slide-in-from-top-4 duration-200">
-          <NavLink
-            to="/"
-            end
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
-          >
-            Home
-          </NavLink>
-          <NavLink
-            to="/market"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
-          >
-            Crop Marketplace
-          </NavLink>
-          <NavLink
-            to="/bidding"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
-          >
-            Live Bidding
-          </NavLink>
-          <NavLink
-            to="/insights"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
-          >
-            Market Intelligence
-          </NavLink>
-          <NavLink
-            to="/store"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
-          >
-            Equipment & Inputs
-          </NavLink>
-          <NavLink
-            to="/rewards"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
-          >
-            Farmer Loyalty Rewards
-          </NavLink>
-          <NavLink
-            to="/ai-assistant"
-            onClick={() => setMobileMenuOpen(false)}
-            className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
-          >
-            AI Agricultural Assistant
-          </NavLink>
+          {user ? (
+            <>
+              <NavLink
+                to="/"
+                end
+                onClick={() => setMobileMenuOpen(false)}
+                className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
+              >
+                Home
+              </NavLink>
+              {user.role === 'farmer' ? (
+                <>
+                  <NavLink
+                    to="/farmer"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
+                  >
+                    🌾 Farmer Dashboard
+                  </NavLink>
+                  <NavLink
+                    to="/farmer?tab=crops"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
+                  >
+                    My Crops & Add Listing
+                  </NavLink>
+                  <NavLink
+                    to="/farmer?tab=bids"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
+                  >
+                    Incoming Bids
+                  </NavLink>
+                  <NavLink
+                    to="/store"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
+                  >
+                    Equipment & Inputs
+                  </NavLink>
+                  <NavLink
+                    to="/insights"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
+                  >
+                    Mandi Rates
+                  </NavLink>
+                  <NavLink
+                    to="/ai-assistant"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
+                  >
+                    AI Advisory
+                  </NavLink>
+                </>
+              ) : (
+                <>
+                  <NavLink
+                    to="/buyer"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
+                  >
+                    🛒 Buyer Procurement Desk
+                  </NavLink>
+                  <NavLink
+                    to="/bidding"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
+                  >
+                    Live Bidding Floor
+                  </NavLink>
+                  <NavLink
+                    to="/market"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
+                  >
+                    Crop Marketplace
+                  </NavLink>
+                  <NavLink
+                    to="/wallet"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
+                  >
+                    Digital Escrow Wallet
+                  </NavLink>
+                  <NavLink
+                    to="/insights"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
+                  >
+                    Mandi Rates
+                  </NavLink>
+                  <NavLink
+                    to="/ai-assistant"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
+                  >
+                    AI Advisory
+                  </NavLink>
+                </>
+              )}
 
-          <div className="pt-3 border-t border-gray-100 space-y-2">
-            {user ? (
-              <>
-                <Link
-                  to={user.role === 'farmer' ? '/farmer' : '/buyer'}
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="block px-3 py-2 rounded-lg text-sm font-bold bg-green-50 text-[#166534]"
-                >
-                  {user.role === 'farmer' ? '🌾 Farmer Dashboard' : '🛒 Buyer Dashboard'}
-                </Link>
+              <div className="pt-3 border-t border-gray-100 space-y-2">
                 <Link
                   to={user.role === 'farmer' ? '/farmer?tab=transactions' : '/buyer?tab=purchases'}
                   onClick={() => setMobileMenuOpen(false)}
                   className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                 >
-                  📄 Invoices & Reports
+                  📄 Tax Invoices & Reports
                 </Link>
                 <button
                   type="button"
@@ -350,26 +422,26 @@ export default function Navbar() {
                 >
                   Log Out ({user.full_name || user.name})
                 </button>
-              </>
-            ) : (
-              <div className="grid grid-cols-2 gap-2 pt-2">
-                <Link
-                  to="/login"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-center py-2 text-xs font-bold rounded-lg border border-gray-200 text-gray-800"
-                >
-                  Log In
-                </Link>
-                <Link
-                  to="/login?mode=register"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="text-center py-2 text-xs font-bold rounded-lg bg-[#166534] text-white"
-                >
-                  Get Started
-                </Link>
               </div>
-            )}
-          </div>
+            </>
+          ) : (
+            <div className="grid grid-cols-2 gap-2 pt-3 border-t border-gray-100">
+              <Link
+                to="/login"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-center py-2.5 text-xs font-bold rounded-xl border border-gray-200 text-gray-800 hover:bg-gray-50"
+              >
+                Log In
+              </Link>
+              <Link
+                to="/login?mode=register"
+                onClick={() => setMobileMenuOpen(false)}
+                className="text-center py-2.5 text-xs font-bold rounded-xl bg-[#166534] text-white hover:bg-[#14532d]"
+              >
+                Get Started
+              </Link>
+            </div>
+          )}
         </div>
       )}
     </header>
