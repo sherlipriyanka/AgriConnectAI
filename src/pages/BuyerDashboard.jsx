@@ -153,6 +153,7 @@ export default function BuyerDashboard() {
 
   const sidebarItems = [
     { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="w-4 h-4" /> },
+    { id: 'bidding', label: 'Live Bidding', icon: <Gavel className="w-4 h-4 text-amber-500" /> },
     { id: 'marketplace', label: 'Browse Crops', icon: <ShoppingBag className="w-4 h-4" /> },
     { id: 'my-bids', label: 'My Offers', icon: <Gavel className="w-4 h-4" />, count: myBids.length },
     { id: 'purchases', label: 'Purchases', icon: <Package className="w-4 h-4" />, count: transactions.length },
@@ -195,7 +196,8 @@ export default function BuyerDashboard() {
               key={item.id}
               type="button"
               onClick={() => {
-                if (item.id === 'marketplace') navigate('/market');
+                if (item.id === 'bidding') navigate('/bidding');
+                else if (item.id === 'marketplace') navigate('/market');
                 else if (item.id === 'market-prices') navigate('/insights');
                 else switchTab(item.id);
               }}
@@ -243,7 +245,8 @@ export default function BuyerDashboard() {
               key={item.id}
               type="button"
               onClick={() => {
-                if (item.id === 'marketplace') navigate('/market');
+                if (item.id === 'bidding') navigate('/bidding');
+                else if (item.id === 'marketplace') navigate('/market');
                 else if (item.id === 'market-prices') navigate('/insights');
                 else switchTab(item.id);
               }}

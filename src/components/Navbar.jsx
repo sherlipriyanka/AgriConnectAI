@@ -98,6 +98,10 @@ export default function Navbar() {
                     <LayoutDashboard className="w-4 h-4 text-[#166534]" />
                     My Farm Portal
                   </NavLink>
+                  <NavLink to="/bidding" className={activeLinkStyle}>
+                    <Gavel className="w-4 h-4 text-amber-500" />
+                    Live Bidding
+                  </NavLink>
                   <NavLink to="/store" className={activeLinkStyle}>
                     <Wrench className="w-4 h-4 text-emerald-600" />
                     Farm Store
@@ -117,13 +121,13 @@ export default function Navbar() {
                     <LayoutDashboard className="w-4 h-4 text-[#166534]" />
                     Buyer Home
                   </NavLink>
+                  <NavLink to="/bidding" className={activeLinkStyle}>
+                    <Gavel className="w-4 h-4 text-amber-500" />
+                    Live Bidding
+                  </NavLink>
                   <NavLink to="/market" className={activeLinkStyle}>
                     <Sprout className="w-4 h-4 text-[#166534]" />
                     Browse Crops
-                  </NavLink>
-                  <NavLink to="/bidding" className={activeLinkStyle}>
-                    <Gavel className="w-4 h-4 text-amber-500" />
-                    Live Auctions
                   </NavLink>
                   <NavLink to="/wallet" className={activeLinkStyle}>
                     <Wallet className="w-4 h-4 text-emerald-600" />
@@ -337,6 +341,13 @@ export default function Navbar() {
                     🌾 My Farm Portal
                   </NavLink>
                   <NavLink
+                    to="/bidding"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
+                  >
+                    Live Bidding
+                  </NavLink>
+                  <NavLink
                     to="/store"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
@@ -379,7 +390,7 @@ export default function Navbar() {
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    Live Auctions
+                    Live Bidding
                   </NavLink>
                   <NavLink
                     to="/wallet"

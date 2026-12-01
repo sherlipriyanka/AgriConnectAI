@@ -421,8 +421,19 @@ export default function FarmerDashboard() {
               </button>
             </div>
 
-            {/* Helpful Tools Strip (Mandi Prices, AI Voice Help, Farm Store, Rewards) */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            {/* Helpful Tools Strip (Live Bidding, Mandi Prices, AI Voice Help, Farm Store, Rewards) */}
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <Link
+                to="/bidding"
+                className="bg-white rounded-2xl p-4 border border-amber-200 hover:border-amber-400 flex items-center gap-3 transition-colors"
+              >
+                <Gavel className="w-5 h-5 text-amber-500 shrink-0" />
+                <div>
+                  <p className="text-xs sm:text-sm font-bold text-gray-900">Live Bidding</p>
+                  <p className="text-[11px] text-amber-700 font-semibold">Watch live offers</p>
+                </div>
+              </Link>
+
               <Link
                 to="/insights"
                 className="bg-white rounded-2xl p-4 border border-gray-200/80 hover:border-[#166534] flex items-center gap-3 transition-colors"

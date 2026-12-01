@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Gavel,
   TrendingUp,
@@ -6,12 +7,16 @@ import {
   ShieldCheck,
   MapPin,
   Zap,
+  RefreshCw,
+  CheckCircle2,
 } from 'lucide-react';
 import { bidsApi, cropsApi, getStoredUser, isListingRemoved } from '../api/client';
 import { getCropImage, getCropTitle, handleCropImageError } from '../utils/cropImages';
 
 export default function Bidding() {
   const user = getStoredUser();
+  const [lastUpdated, setLastUpdated] = useState('Live');
+  const [refreshing, setRefreshing] = useState(false);
 
   const [activeAuctionLots, setActiveAuctionLots] = useState([
     {
@@ -111,7 +116,8 @@ export default function Bidding() {
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState('');
 
-  const loadLiveAuctions = async () => {
+  const loadLiveAuctions = useCallback(async (showSpinner = false) => {
+    if (showSpinner) setRefreshing(true);
     try {
       const res = await cropsApi.getAll({ status: 'all' });
       const list = Array.isArray(res) ? res : res?.crops || [];
@@ -132,7 +138,8 @@ export default function Bidding() {
             bidder_name: b.buyer?.business_name || b.buyer?.full_name || b.bidder_name || 'Verified Buyer',
             price: Number(b.bid_price_per_unit ?? b.price_per_unit ?? b.price ?? 0),
             quantity: Number(b.quantity ?? b.quantity_requested ?? crop.quantity ?? 1),
-            time: b.created_at ? new Date(b.created_at).toLocaleDateString('en-IN') : 'Recent',
+            status_raw: b.status || 'pending',
+            time: b.created_at ? new Date(b.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Recent',
             status: i === 0 ? 'leading' : 'outbid',
           }));
           const asking = Number(crop.expected_price_per_unit || crop.price || 0);
@@ -142,6 +149,7 @@ export default function Bidding() {
 
           return {
             id: crop.id,
+            farmer_id: crop.farmer_id || crop.farmer?.id,
             crop_name: getCropTitle(crop),
             category: crop.category || 'Produce',
             farmer_name: crop.farmer?.full_name || crop.farmerName || 'Verified Farmer',
@@ -152,7 +160,7 @@ export default function Bidding() {
             expected_price_per_unit: asking,
             quality_grade: crop.quality_grade || crop.quality || 'Grade A',
             status: crop.status || 'available',
-            time_left: 'Open Now',
+            time_left: 'Live Now',
             total_bids_count: formattedBids.length,
             current_highest_bid: highest,
             bids: formattedBids,
@@ -161,15 +169,43 @@ export default function Bidding() {
       );
 
       setActiveAuctionLots(enriched);
-      setSelectedLotId((prev) => (enriched.some((l) => l.id === prev) ? prev : enriched[0].id));
+      setLastUpdated(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+      setSelectedLotId((prev) => {
+        if (enriched.some((l) => l.id === prev)) return prev;
+        if (user?.role === 'farmer') {
+          const ownCrop = enriched.find((l) => String(l.farmer_id) === String(user.id));
+          if (ownCrop) return ownCrop.id;
+        }
+        return enriched[0].id;
+      });
     } catch {
       // Keep fallback showcase lots if offline
+    } finally {
+      if (showSpinner) setRefreshing(false);
     }
-  };
+  }, [user?.id, user?.role]);
 
   useEffect(() => {
-    loadLiveAuctions();
-  }, []);
+    loadLiveAuctions(false);
+    const intervalId = setInterval(() => {
+      loadLiveAuctions(false);
+    }, 5000);
+    return () => clearInterval(intervalId);
+  }, [loadLiveAuctions]);
+
+  const handleFarmerAcceptLiveBid = async (bidId) => {
+    setSubmitting(true);
+    setFeedback('');
+    try {
+      await bidsApi.accept(bidId);
+      setFeedback('✅ Top bid accepted! Sale confirmed and tax invoice generated in your Farmer Portal.');
+      await loadLiveAuctions(true);
+    } catch (err) {
+      setFeedback(`❌ ${err.message || 'Could not accept bid.'}`);
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   // Selected Lot
   const currentLot = activeAuctionLots.find((l) => l.id === selectedLotId) || activeAuctionLots[0];
@@ -253,27 +289,28 @@ export default function Bidding() {
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2.5">
             <Gavel className="w-7 h-7 text-[#166534]" />
-            Live Crop Auctions
+            Live Bidding Room
           </h1>
           <p className="text-xs text-gray-500 mt-1">
-            Compare top offers on active farm crops and send higher bids directly to farmers.
+            Real-time crop bidding board (auto-updates every 5 seconds · last synced {lastUpdated}).
           </p>
         </div>
 
         {/* Live Liquidity KPI */}
         <div className="flex items-center gap-4 bg-white p-3.5 rounded-2xl border border-gray-200 shadow-2xs">
           <div>
-            <span className="text-[10px] uppercase font-bold text-gray-400">Total Active Auctions</span>
-            <p className="text-lg font-extrabold text-gray-900">{activeAuctionLots.length} Consignments</p>
+            <span className="text-[10px] uppercase font-bold text-gray-400">Active Crop Lots</span>
+            <p className="text-lg font-extrabold text-gray-900">{activeAuctionLots.length} Live</p>
           </div>
           <div className="h-8 w-px bg-gray-200" />
-          <div>
-            <span className="text-[10px] uppercase font-bold text-gray-400">Escrow Security</span>
-            <p className="text-sm font-extrabold text-[#166534] flex items-center gap-1">
-              <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              100% Guaranteed
-            </p>
-          </div>
+          <button
+            type="button"
+            onClick={() => loadLiveAuctions(true)}
+            className="px-3 py-2 rounded-xl bg-green-50 hover:bg-green-100 text-[#166534] text-xs font-bold flex items-center gap-1.5"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
+            <span>Refresh Live</span>
+          </button>
         </div>
       </div>
 
@@ -315,8 +352,16 @@ export default function Bidding() {
                     <div className="flex-1 min-w-0 space-y-1">
                       <div className="flex justify-between items-start gap-1">
                         <h4 className="font-extrabold text-xs text-gray-900 truncate">{lot.crop_name}</h4>
-                        <span className="px-1.5 py-0.5 rounded text-[10px] font-extrabold bg-amber-100 text-amber-900 shrink-0">
-                          {lot.time_left}
+                        <span
+                          className={`px-1.5 py-0.5 rounded text-[10px] font-extrabold shrink-0 ${
+                            user?.role === 'farmer' && String(lot.farmer_id) === String(user.id)
+                              ? 'bg-[#166534] text-white'
+                              : 'bg-amber-100 text-amber-900'
+                          }`}
+                        >
+                          {user?.role === 'farmer' && String(lot.farmer_id) === String(user.id)
+                            ? 'Your Crop'
+                            : lot.time_left}
                         </span>
                       </div>
 
@@ -459,8 +504,67 @@ export default function Bidding() {
               </div>
             </div>
 
-            {/* Interactive Bidding Form Terminal */}
-            <div className="p-5 rounded-2xl bg-gray-50 border border-gray-200 space-y-4">
+            {/* Interactive Bidding / Farmer Live Acceptance Terminal */}
+            {user?.role === 'farmer' ? (
+              <div className="p-5 rounded-2xl bg-green-50/70 border border-green-200 space-y-3">
+                {feedback && (
+                  <div
+                    className={`p-3 rounded-xl text-xs font-semibold ${
+                      feedback.includes('❌') ? 'bg-rose-50 text-rose-800 border border-rose-200' : 'bg-emerald-50 text-emerald-800 border border-emerald-200'
+                    }`}
+                  >
+                    {feedback}
+                  </div>
+                )}
+
+                {String(currentLot.farmer_id) === String(user.id) ? (
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                      <span className="px-2 py-0.5 rounded bg-[#166534] text-white text-[10px] font-bold uppercase">
+                        Your Crop Lot
+                      </span>
+                      <h4 className="font-extrabold text-sm text-gray-900 mt-1">
+                        {currentLot.bids.length > 0
+                          ? `Top live offer: ₹${currentLot.current_highest_bid.toLocaleString('en-IN')}/qtl`
+                          : 'Waiting for buyer bids (updates automatically every 5 seconds)'}
+                      </h4>
+                      <p className="text-xs text-gray-600">
+                        You can accept the leading bid right here or manage all offers in My Farm Portal.
+                      </p>
+                    </div>
+                    {currentLot.bids.length > 0 && currentLot.bids[0].status_raw === 'pending' && (
+                      <button
+                        type="button"
+                        disabled={submitting}
+                        onClick={() => handleFarmerAcceptLiveBid(currentLot.bids[0].id)}
+                        className="px-5 py-3 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm shrink-0 disabled:opacity-60"
+                      >
+                        <CheckCircle2 className="w-4 h-4" />
+                        <span>Accept Top Bid (₹{currentLot.bids[0].price.toLocaleString('en-IN')}/qtl)</span>
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <h4 className="font-bold text-xs text-gray-900">
+                        Viewing crop listed by {currentLot.farmer_name}
+                      </h4>
+                      <p className="text-xs text-gray-600">
+                        Select one of your own crop lots on the left to accept live buyer bids, or manage all offers in your portal.
+                      </p>
+                    </div>
+                    <Link
+                      to="/farmer?tab=bids-received"
+                      className="px-4 py-2.5 rounded-xl bg-[#166534] text-white text-xs font-bold shrink-0"
+                    >
+                      Go to My Offers
+                    </Link>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="p-5 rounded-2xl bg-gray-50 border border-gray-200 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gray-200 pb-3">
                 <div>
                   <h4 className="font-extrabold text-sm text-gray-900 flex items-center gap-1.5">
@@ -548,19 +652,20 @@ export default function Bidding() {
                     className="w-full py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
                   >
                     <Gavel className="w-4 h-4" />
-                    <span>{submitting ? 'Submitting Bid...' : 'Submit Counter-Offer'}</span>
+                    <span>{submitting ? 'Submitting Bid...' : 'Send Bid'}</span>
                   </button>
                 </div>
               </form>
 
               <div className="flex items-center justify-between text-[11px] text-gray-500 pt-1">
-                <span>Escrow Commitment: ₹{(Number(bidIncrement || 0) * Number(bidQty || 0)).toLocaleString('en-IN')}</span>
+                <span>Total Offer: ₹{(Number(bidIncrement || 0) * Number(bidQty || 0)).toLocaleString('en-IN')}</span>
                 <span className="flex items-center gap-1 text-emerald-700 font-semibold">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  Pre-authorized from your prepaid digital wallet
+                  Pre-authorized from your wallet
                 </span>
               </div>
-            </div>
+              </div>
+            )}
           </div>
         </div>
       </div>
