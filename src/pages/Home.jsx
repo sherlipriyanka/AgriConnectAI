@@ -11,10 +11,12 @@ import {
   FileText,
   ShieldCheck,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cropsApi, getStoredUser, isAuthenticated, isListingRemoved } from '../api/client';
 import { getCropImage, getCropTitle, handleCropImageError } from '../utils/cropImages';
 
 export default function Home() {
+  const { t } = useTranslation();
   const [featuredCrops, setFeaturedCrops] = useState([]);
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -108,10 +110,10 @@ export default function Home() {
   }, []);
 
   const stats = [
-    { label: 'Active Farmgate Listings', value: '480+ Lots' },
-    { label: 'Verified Commercial Buyers', value: '1,420+' },
-    { label: 'Average Settlement Time', value: '< 2 Hours' },
-    { label: 'APMC Mandis Monitored', value: '250+' },
+    { label: t('home.statListings'), value: '480+ Lots' },
+    { label: t('home.statBuyers'), value: '1,420+' },
+    { label: t('home.statSettlement'), value: '< 2 Hours' },
+    { label: t('home.statMandis'), value: '250+' },
   ];
 
   const filteredCrops = featuredCrops.filter((crop) => {
@@ -133,7 +135,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 flex items-center gap-4 overflow-x-auto no-scrollbar">
           <span className="shrink-0 px-2 py-0.5 rounded bg-amber-500 text-gray-950 font-extrabold text-[10px] uppercase tracking-wider flex items-center gap-1">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-950 animate-pulse" />
-            Live Mandi Rates
+            {t('home.liveMandi')}
           </span>
           <div className="flex items-center gap-6 text-[11px] whitespace-nowrap">
             {tickerRates.map((t) => (
@@ -154,12 +156,11 @@ export default function Home() {
       <section className="bg-gradient-to-b from-[#14532d] via-[#166534] to-[#15803d] text-white pt-10 pb-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-5xl mx-auto text-center space-y-4">
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold tracking-tight leading-tight">
-            Direct Farmer-to-Buyer Trading & Live Bidding
+            {t('home.heroTitle')}
           </h1>
 
           <p className="text-sm sm:text-base text-emerald-100 max-w-2xl mx-auto font-normal leading-relaxed">
-            Direct farmgate procurement platform with transparent order books, instant escrow settlements,
-            and automated APMC tax invoicing.
+            {t('home.heroSubtitle')}
           </p>
 
           {/* Quick Search & Filter in Hero */}
@@ -168,7 +169,7 @@ export default function Home() {
               <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" />
               <input
                 type="text"
-                placeholder="Search commodities: Basmati Rice, Wheat, Onion, Tomatoes, Cotton..."
+                placeholder={t('home.searchPlaceholder')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-10 pr-24 py-3 rounded-xl bg-white text-gray-900 text-xs shadow-lg placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-400"
@@ -177,7 +178,7 @@ export default function Home() {
                 to={user ? '/market' : '/login'}
                 className="absolute right-2 top-2 px-3.5 py-1.5 bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold rounded-lg transition-colors"
               >
-                {user ? 'Marketplace' : 'Log In'}
+                {user ? t('nav.marketplace') : t('nav.login')}
               </Link>
             </div>
 
@@ -193,7 +194,7 @@ export default function Home() {
                       : 'bg-white/10 text-emerald-100 hover:bg-white/20'
                   }`}
                 >
-                  {cat}
+                  {t(`home.categories.${cat}`, { defaultValue: cat })}
                 </button>
               ))}
             </div>
@@ -205,14 +206,14 @@ export default function Home() {
                 to="/login?mode=register"
                 className="px-6 py-3 rounded-xl bg-white text-[#166534] hover:bg-emerald-50 font-bold text-xs shadow-md flex items-center gap-2 transition-transform hover:scale-102"
               >
-                <span>Get Started (Register Free)</span>
+                <span>{t('home.getStartedFree')}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 to="/login"
                 className="px-6 py-3 rounded-xl bg-white/20 hover:bg-white/30 text-white font-bold text-xs border border-white/30 transition-colors"
               >
-                <span>Log In to Trading Portal</span>
+                <span>{t('home.loginPortal')}</span>
               </Link>
             </div>
           ) : (
@@ -221,21 +222,21 @@ export default function Home() {
                 to={user.role === 'farmer' ? '/farmer' : '/buyer'}
                 className="px-6 py-3 rounded-xl bg-white text-[#166534] hover:bg-emerald-50 font-bold text-xs shadow-md flex items-center gap-2 transition-transform hover:scale-102"
               >
-                <span>{user.role === 'farmer' ? '🌾 Farmer Dashboard' : '🛒 Buyer Procurement Desk'}</span>
+                <span>{user.role === 'farmer' ? t('home.farmerDashboard') : t('home.buyerDashboard')}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 to={user.role === 'farmer' ? '/store' : '/bidding'}
                 className="px-5 py-3 rounded-xl bg-white/20 hover:bg-white/30 text-white font-semibold text-xs border border-white/30 transition-colors"
               >
-                <span>{user.role === 'farmer' ? 'Equipment & Inputs' : 'Live Bidding Floor'}</span>
+                <span>{user.role === 'farmer' ? t('home.equipmentInputs') : t('home.liveBiddingFloor')}</span>
               </Link>
               <Link
                 to="/insights"
                 className="px-4 py-3 rounded-xl text-emerald-200 hover:text-white font-semibold text-xs flex items-center gap-1.5"
               >
                 <TrendingUp className="w-4 h-4 text-[#EAB308]" />
-                <span>APMC Mandi Rates</span>
+                <span>{t('home.mandiRates')}</span>
               </Link>
             </div>
           )}
@@ -262,10 +263,10 @@ export default function Home() {
           <div>
             <h2 className="text-2xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2">
               <Sprout className="w-6 h-6 text-[#166534]" />
-              Available Harvests & Lots
+              {t('home.availableHarvests')}
             </h2>
             <p className="text-xs text-gray-500 mt-0.5">
-              Verified farmgate consignments open for competitive commercial bidding
+              {t('home.availableSubtitle')}
             </p>
           </div>
 
@@ -275,13 +276,13 @@ export default function Home() {
               className="px-3 py-1.5 rounded-lg border border-gray-200 bg-white hover:bg-gray-50 text-xs font-semibold text-gray-700 flex items-center gap-1.5 transition-colors"
             >
               <SlidersHorizontal className="w-3.5 h-3.5 text-gray-500" />
-              <span>Filter & Sort</span>
+              <span>{t('home.filterSort')}</span>
             </Link>
             <Link
               to="/bidding"
               className="px-3 py-1.5 rounded-lg bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold transition-colors"
             >
-              Live Order Book
+              {t('home.liveOrderBook')}
             </Link>
           </div>
         </div>
@@ -298,7 +299,7 @@ export default function Home() {
           </div>
         ) : filteredCrops.length === 0 ? (
           <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 text-xs text-gray-500">
-            No crops found matching "{search}".
+            {t('home.noCropsFound')} &ldquo;{search}&rdquo;.
           </div>
         ) : (
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -343,7 +344,7 @@ export default function Home() {
 
                     <div className="pt-2 border-t border-gray-100 flex items-baseline justify-between">
                       <div>
-                        <span className="text-[10px] text-gray-400 uppercase font-semibold">Reserve Price</span>
+                        <span className="text-[10px] text-gray-400 uppercase font-semibold">{t('home.reservePrice')}</span>
                         <p className="text-base font-extrabold text-[#166534]">
                           ₹{Number(price).toLocaleString('en-IN')}{' '}
                           <span className="text-xs font-normal text-gray-500">/ qtl</span>
@@ -358,7 +359,7 @@ export default function Home() {
                       to={user ? `/market?crop=${crop.id}` : '/login'}
                       className="w-full py-2.5 rounded-xl bg-green-50 hover:bg-[#166534] hover:text-white text-[#166534] text-xs font-bold text-center block transition-colors"
                     >
-                      {user ? 'View Details & Place Bid' : 'Sign In to Bid'}
+                      {user ? t('home.viewAndBid') : t('home.signInToBid')}
                     </Link>
                   </div>
                 </div>
@@ -372,7 +373,7 @@ export default function Home() {
             to={user ? '/market' : '/login'}
             className="inline-flex items-center gap-1.5 text-xs font-bold text-[#166534] hover:underline"
           >
-            <span>{user ? 'Browse All Marketplace Crops' : 'Sign In to Explore All Crops'}</span>
+            <span>{user ? t('home.browseAll') : t('home.signInExplore')}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -386,9 +387,9 @@ export default function Home() {
               <div className="w-9 h-9 rounded-xl bg-emerald-100 text-[#166534] flex items-center justify-center font-bold">
                 <CheckCircle2 className="w-5 h-5" />
               </div>
-              <h3 className="font-bold text-sm text-gray-900">Direct Farmgate Trading</h3>
+              <h3 className="font-bold text-sm text-gray-900">{t('home.feat1Title')}</h3>
               <p className="text-xs text-gray-600 leading-relaxed">
-                Connect agricultural producers with institutional buyers and processors with transparent counter-bidding and zero commissions.
+                {t('home.feat1Desc')}
               </p>
             </div>
 
@@ -396,9 +397,9 @@ export default function Home() {
               <div className="w-9 h-9 rounded-xl bg-emerald-100 text-[#166534] flex items-center justify-center font-bold">
                 <ShieldCheck className="w-5 h-5" />
               </div>
-              <h3 className="font-bold text-sm text-gray-900">Prepaid Escrow Clearing</h3>
+              <h3 className="font-bold text-sm text-gray-900">{t('home.feat2Title')}</h3>
               <p className="text-xs text-gray-600 leading-relaxed">
-                Guaranteed seller payments held in escrow and settled automatically upon delivery weighbridge verification.
+                {t('home.feat2Desc')}
               </p>
             </div>
 
@@ -406,9 +407,9 @@ export default function Home() {
               <div className="w-9 h-9 rounded-xl bg-emerald-100 text-[#166534] flex items-center justify-center font-bold">
                 <FileText className="w-5 h-5" />
               </div>
-              <h3 className="font-bold text-sm text-gray-900">Automated Tax Invoicing</h3>
+              <h3 className="font-bold text-sm text-gray-900">{t('home.feat3Title')}</h3>
               <p className="text-xs text-gray-600 leading-relaxed">
-                Instant APMC and GST compliant digital tax invoice and ledger reports generation with one-click export to CSV and print.
+                {t('home.feat3Desc')}
               </p>
             </div>
           </div>
@@ -420,16 +421,16 @@ export default function Home() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
             <Sprout className="w-5 h-5 text-[#22C55E]" />
-            <span className="font-bold">AgriConnect AI</span>
-            <span className="text-emerald-300">· Direct Farmer-Buyer Exchange</span>
+            <span className="font-bold">{t('appTitle')}</span>
+            <span className="text-emerald-300">· {t('home.footerTagline')}</span>
           </div>
           <div className="flex gap-4 text-emerald-200">
-            <Link to="/market" className="hover:underline">Marketplace</Link>
-            <Link to="/bidding" className="hover:underline">Bidding</Link>
-            <Link to="/insights" className="hover:underline">Mandi Rates</Link>
-            <Link to="/ai-assistant" className="hover:underline">AI Advisory</Link>
+            <Link to="/market" className="hover:underline">{t('nav.marketplace')}</Link>
+            <Link to="/bidding" className="hover:underline">{t('nav.bidding')}</Link>
+            <Link to="/insights" className="hover:underline">{t('home.mandiRates')}</Link>
+            <Link to="/ai-assistant" className="hover:underline">{t('nav.aiHelp')}</Link>
           </div>
-          <p className="text-emerald-300/80">© {new Date().getFullYear()} AgriConnect AI.</p>
+          <p className="text-emerald-300/80">© {new Date().getFullYear()} {t('appTitle')}.</p>
         </div>
       </footer>
     </div>

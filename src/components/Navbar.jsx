@@ -16,16 +16,18 @@ import {
   Wrench,
   ShieldCheck,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { getStoredUser, isAuthenticated, clearSession } from '../api/client';
-import { LANGUAGE_OPTIONS, setAppLanguage } from '../i18n';
+import { LANGUAGE_OPTIONS, getLanguageCode, setAppLanguage } from '../i18n';
 
 export default function Navbar() {
+  const { t, i18n } = useTranslation();
   const navigate = useNavigate();
   const [user, setUser] = useState(() => (isAuthenticated() ? getStoredUser() : null));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
-  const [currentLang, setCurrentLang] = useState(() => localStorage.getItem('agri_lang') || 'en');
+  const currentLang = getLanguageCode(i18n.resolvedLanguage || i18n.language);
 
   // Sync user state on storage change or window event
   useEffect(() => {
@@ -48,7 +50,6 @@ export default function Navbar() {
   };
 
   const handleLanguageChange = (langCode) => {
-    setCurrentLang(langCode);
     setAppLanguage(langCode);
     setLangDropdownOpen(false);
   };
@@ -79,7 +80,7 @@ export default function Navbar() {
                 AgriConnect <span className="text-[#22C55E]">AI</span>
               </span>
               <p className="text-[10px] font-semibold text-gray-500 uppercase tracking-widest hidden sm:block">
-                Direct Farm-to-Market Trading
+                {t('tagline')}
               </p>
             </div>
           </Link>
@@ -90,56 +91,56 @@ export default function Navbar() {
               {user.role === 'admin' ? (
                 <NavLink to="/admin" className={activeLinkStyle}>
                   <ShieldCheck className="w-4 h-4 text-[#166534]" />
-                  Admin Portal
+                  {t('nav.admin')}
                 </NavLink>
               ) : user.role === 'farmer' ? (
                 <>
                   <NavLink to="/farmer" className={activeLinkStyle}>
                     <LayoutDashboard className="w-4 h-4 text-[#166534]" />
-                    My Farm Portal
+                    {t('nav.farmerPortal')}
                   </NavLink>
                   <NavLink to="/bidding" className={activeLinkStyle}>
                     <Gavel className="w-4 h-4 text-amber-500" />
-                    Live Bidding
+                    {t('nav.bidding')}
                   </NavLink>
                   <NavLink to="/store" className={activeLinkStyle}>
                     <Wrench className="w-4 h-4 text-emerald-600" />
-                    Farm Store
+                    {t('nav.store')}
                   </NavLink>
                   <NavLink to="/insights" className={activeLinkStyle}>
                     <TrendingUp className="w-4 h-4 text-[#166534]" />
-                    Mandi Prices
+                    {t('nav.insights')}
                   </NavLink>
                   <NavLink to="/ai-assistant" className={activeLinkStyle}>
                     <Sparkles className="w-4 h-4 text-[#22C55E]" />
-                    AI Help
+                    {t('nav.aiHelp')}
                   </NavLink>
                 </>
               ) : (
                 <>
                   <NavLink to="/buyer" className={activeLinkStyle}>
                     <LayoutDashboard className="w-4 h-4 text-[#166534]" />
-                    Buyer Home
+                    {t('nav.buyerHome')}
                   </NavLink>
                   <NavLink to="/bidding" className={activeLinkStyle}>
                     <Gavel className="w-4 h-4 text-amber-500" />
-                    Live Bidding
+                    {t('nav.bidding')}
                   </NavLink>
                   <NavLink to="/market" className={activeLinkStyle}>
                     <Sprout className="w-4 h-4 text-[#166534]" />
-                    Browse Crops
+                    {t('nav.browseCrops')}
                   </NavLink>
                   <NavLink to="/wallet" className={activeLinkStyle}>
                     <Wallet className="w-4 h-4 text-emerald-600" />
-                    Wallet
+                    {t('nav.wallet')}
                   </NavLink>
                   <NavLink to="/insights" className={activeLinkStyle}>
                     <TrendingUp className="w-4 h-4 text-[#166534]" />
-                    Mandi Prices
+                    {t('nav.insights')}
                   </NavLink>
                   <NavLink to="/ai-assistant" className={activeLinkStyle}>
                     <Sparkles className="w-4 h-4 text-[#22C55E]" />
-                    AI Help
+                    {t('nav.aiHelp')}
                   </NavLink>
                 </>
               )}
@@ -147,26 +148,26 @@ export default function Navbar() {
           ) : null}
 
           {/* Right Action Bar */}
-          <div className="hidden lg:flex items-center gap-3">
-            {/* Language Selector Dropdown */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            {/* Language Selector Dropdown (visible on both mobile and desktop) */}
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setLangDropdownOpen(!langDropdownOpen)}
-                className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
+                className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg border border-gray-200 text-xs font-semibold text-gray-700 hover:bg-gray-50 transition-colors"
                 title="Change Language"
               >
-                <Globe className="w-3.5 h-3.5 text-[#166534]" />
-                <span>{currentLangLabel}</span>
-                <ChevronDown className="w-3 h-3 text-gray-400" />
+                <Globe className="w-3.5 h-3.5 text-[#166534] shrink-0" />
+                <span className="max-w-[78px] sm:max-w-none truncate">{currentLangLabel}</span>
+                <ChevronDown className="w-3 h-3 text-gray-400 shrink-0" />
               </button>
 
               {langDropdownOpen && (
-                <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-gray-100 py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                <div className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-xl border border-gray-100 py-1.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
                   <div className="px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-gray-400 border-b border-gray-100">
-                    Select Language
+                    22 Indian Languages + EN
                   </div>
-                  <div className="max-h-60 overflow-y-auto py-1">
+                  <div className="max-h-64 overflow-y-auto py-1">
                     {LANGUAGE_OPTIONS.map((lang) => (
                       <button
                         key={lang.code}
@@ -185,7 +186,8 @@ export default function Navbar() {
               )}
             </div>
 
-            {/* User State */}
+            {/* Desktop User State */}
+            <div className="hidden lg:flex items-center gap-3">
             {user ? (
               <div className="relative">
                 <button
@@ -224,7 +226,7 @@ export default function Navbar() {
                           className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-green-50 hover:text-[#166534]"
                         >
                           <ShieldCheck className="w-4 h-4 text-emerald-700" />
-                          Admin Portal
+                          {t('nav.admin')}
                         </Link>
                       ) : (
                         <>
@@ -234,7 +236,7 @@ export default function Navbar() {
                             className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-green-50 hover:text-[#166534]"
                           >
                             <LayoutDashboard className="w-4 h-4 text-[#166534]" />
-                            {user.role === 'farmer' ? 'Farmer Dashboard' : 'Buyer Dashboard'}
+                            {user.role === 'farmer' ? t('home.farmerDashboard') : t('home.buyerDashboard')}
                           </Link>
                           <Link
                             to="/wallet"
@@ -242,7 +244,7 @@ export default function Navbar() {
                             className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-green-50 hover:text-[#166534]"
                           >
                             <Wallet className="w-4 h-4 text-emerald-600" />
-                            Wallet
+                            {t('nav.wallet')}
                           </Link>
                           <Link
                             to={user.role === 'farmer' ? '/farmer?tab=transactions' : '/buyer?tab=purchases'}
@@ -259,7 +261,7 @@ export default function Navbar() {
                               className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-green-50 hover:text-[#166534]"
                             >
                               <Wrench className="w-4 h-4 text-emerald-600" />
-                              Farm Store
+                              {t('nav.store')}
                             </Link>
                           )}
                         </>
@@ -273,7 +275,7 @@ export default function Navbar() {
                         className="w-full flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-red-600 hover:bg-red-50"
                       >
                         <LogOut className="w-4 h-4" />
-                        Log out
+                        {t('nav.logout')}
                       </button>
                     </div>
                   </div>
@@ -285,27 +287,28 @@ export default function Navbar() {
                   to="/login"
                   className="px-4 py-2 text-xs font-bold text-[#166534] hover:bg-green-50 rounded-xl transition-colors"
                 >
-                  Log In
+                  {t('nav.login')}
                 </Link>
                 <Link
                   to="/login?mode=register"
                   className="px-4 py-2 text-xs font-bold text-white bg-[#166534] hover:bg-[#14532d] shadow-sm shadow-green-900/20 rounded-xl transition-all hover:scale-102"
                 >
-                  Get Started
+                  {t('nav.getStarted')}
                 </Link>
               </div>
             )}
-          </div>
+            </div>
 
-          {/* Mobile menu toggle button */}
-          <div className="flex lg:hidden items-center gap-2">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-lg text-gray-600 hover:bg-gray-100"
-            >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-            </button>
+            {/* Mobile menu toggle button */}
+            <div className="flex lg:hidden items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="p-2 rounded-lg text-gray-600 hover:bg-gray-100"
+              >
+                {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              </button>
+            </div>
           </div>
         </div>
       </div>
@@ -321,7 +324,7 @@ export default function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
                 className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
               >
-                Home
+                {t('nav.home')}
               </NavLink>
               {user.role === 'admin' ? (
                 <NavLink
@@ -329,7 +332,7 @@ export default function Navbar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                 >
-                  🛡️ Admin Portal
+                  🛡️ {t('nav.admin')}
                 </NavLink>
               ) : user.role === 'farmer' ? (
                 <>
@@ -338,35 +341,35 @@ export default function Navbar() {
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    🌾 My Farm Portal
+                    🌾 {t('nav.farmerPortal')}
                   </NavLink>
                   <NavLink
                     to="/bidding"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    Live Bidding
+                    {t('nav.bidding')}
                   </NavLink>
                   <NavLink
                     to="/store"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    Farm Store
+                    {t('nav.store')}
                   </NavLink>
                   <NavLink
                     to="/insights"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    Mandi Prices
+                    {t('nav.insights')}
                   </NavLink>
                   <NavLink
                     to="/ai-assistant"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    AI Help
+                    {t('nav.aiHelp')}
                   </NavLink>
                 </>
               ) : (
@@ -376,42 +379,42 @@ export default function Navbar() {
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    🛒 Buyer Home
+                    🛒 {t('nav.buyerHome')}
                   </NavLink>
                   <NavLink
                     to="/market"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    Browse Crops
+                    {t('nav.browseCrops')}
                   </NavLink>
                   <NavLink
                     to="/bidding"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    Live Bidding
+                    {t('nav.bidding')}
                   </NavLink>
                   <NavLink
                     to="/wallet"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    Wallet
+                    {t('nav.wallet')}
                   </NavLink>
                   <NavLink
                     to="/insights"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    Mandi Prices
+                    {t('nav.insights')}
                   </NavLink>
                   <NavLink
                     to="/ai-assistant"
                     onClick={() => setMobileMenuOpen(false)}
                     className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                   >
-                    AI Help
+                    {t('nav.aiHelp')}
                   </NavLink>
                 </>
               )}
@@ -429,7 +432,7 @@ export default function Navbar() {
                   onClick={handleLogout}
                   className="w-full text-left px-3 py-2 text-sm font-semibold text-red-600 hover:bg-red-50 rounded-lg"
                 >
-                  Log Out ({user.full_name || user.name})
+                  {t('nav.logout')} ({user.full_name || user.name})
                 </button>
               </div>
             </>
@@ -440,14 +443,14 @@ export default function Navbar() {
                 onClick={() => setMobileMenuOpen(false)}
                 className="text-center py-2.5 text-xs font-bold rounded-xl border border-gray-200 text-gray-800 hover:bg-gray-50"
               >
-                Log In
+                {t('nav.login')}
               </Link>
               <Link
                 to="/login?mode=register"
                 onClick={() => setMobileMenuOpen(false)}
                 className="text-center py-2.5 text-xs font-bold rounded-xl bg-[#166534] text-white hover:bg-[#14532d]"
               >
-                Get Started
+                {t('nav.getStarted')}
               </Link>
             </div>
           )}
