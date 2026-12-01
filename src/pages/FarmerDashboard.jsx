@@ -15,6 +15,7 @@ import {
   ShieldCheck,
   FileText,
   Printer,
+  AlertCircle,
 } from 'lucide-react';
 import {
   cropsApi,
@@ -22,6 +23,8 @@ import {
   rewardsApi,
   transactionsApi,
   getStoredUser,
+  getStoredToken,
+  isAuthenticated,
   clearSession,
 } from '../api/client';
 import { getCropImage, getCropTitle, handleCropImageError } from '../utils/cropImages';
@@ -64,12 +67,20 @@ export default function FarmerDashboard() {
   });
   const [formSubmitting, setFormSubmitting] = useState(false);
   const [formSuccess, setFormSuccess] = useState(false);
+  const [formError, setFormError] = useState('');
 
   // Sync tab with URL
   const switchTab = (tabId) => {
     setActiveTab(tabId);
     setSearchParams({ tab: tabId });
   };
+
+  useEffect(() => {
+    const qTab = searchParams.get('tab');
+    if (qTab === 'crops') setActiveTab('my-crops');
+    else if (qTab === 'bids') setActiveTab('bids-received');
+    else if (qTab) setActiveTab(qTab);
+  }, [searchParams]);
 
   const loadDashboardData = async () => {
     setLoading(true);
@@ -104,7 +115,9 @@ export default function FarmerDashboard() {
   };
 
   useEffect(() => {
-    if (!user) {
+    if (!isAuthenticated()) {
+      clearSession();
+      window.dispatchEvent(new Event('agri-auth-change'));
       navigate('/login?role=farmer');
       return;
     }
@@ -141,13 +154,22 @@ export default function FarmerDashboard() {
 
   const handleAddCropSubmit = async (e) => {
     e.preventDefault();
+    setFormError('');
+    setFormSuccess(false);
+
+    if (!getStoredToken()) {
+      clearSession();
+      window.dispatchEvent(new Event('agri-auth-change'));
+      navigate('/login?role=farmer');
+      return;
+    }
+
     if (!form.crop_name || !form.quantity || !form.expected_price_per_unit) {
-      alert('Please fill in crop name, quantity, and expected price');
+      setFormError('Please fill in crop name, quantity, and expected price.');
       return;
     }
 
     setFormSubmitting(true);
-    setFormSuccess(false);
     try {
       await cropsApi.create({
         ...form,
@@ -165,7 +187,12 @@ export default function FarmerDashboard() {
       loadDashboardData();
       setTimeout(() => switchTab('my-crops'), 1200);
     } catch (err) {
-      alert(`Could not create crop listing: ${err.message}`);
+      if (err.status === 401) {
+        setFormError('Your session expired. Please log in again to publish crop listings.');
+        setTimeout(() => navigate('/login?role=farmer'), 1200);
+      } else {
+        setFormError(err.message || 'Could not create crop listing.');
+      }
     } finally {
       setFormSubmitting(false);
     }
@@ -571,6 +598,13 @@ export default function FarmerDashboard() {
                 Provide accurate details and crop photography to attract commercial procurement buyers.
               </p>
             </div>
+
+            {formError && (
+              <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-xs font-bold text-red-700 flex items-center gap-2">
+                <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />
+                <span>{formError}</span>
+              </div>
+            )}
 
             {formSuccess && (
               <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#166534] flex items-center gap-2">

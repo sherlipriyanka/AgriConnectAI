@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import Navbar from './components/Navbar';
 import Home from './pages/Home';
@@ -11,11 +12,30 @@ import Bidding from './pages/Bidding';
 import MarketInsights from './pages/MarketInsights';
 import AIAssistant from './pages/AIAssistant';
 import Admin from './pages/Admin';
-import { getStoredUser } from './api/client';
+import { isAuthenticated, clearSession } from './api/client';
 
 function ProtectedRoute({ children }) {
-  const user = getStoredUser();
-  if (!user) {
+  const [authed, setAuthed] = useState(() => {
+    const ok = isAuthenticated();
+    if (!ok) clearSession();
+    return ok;
+  });
+
+  useEffect(() => {
+    const syncAuth = () => {
+      const ok = isAuthenticated();
+      if (!ok) clearSession();
+      setAuthed(ok);
+    };
+    window.addEventListener('storage', syncAuth);
+    window.addEventListener('agri-auth-change', syncAuth);
+    return () => {
+      window.removeEventListener('storage', syncAuth);
+      window.removeEventListener('agri-auth-change', syncAuth);
+    };
+  }, []);
+
+  if (!authed) {
     return <Navigate to="/login" replace />;
   }
   return children;

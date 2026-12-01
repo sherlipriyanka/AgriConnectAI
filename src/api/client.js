@@ -38,6 +38,12 @@ export function clearSession() {
   localStorage.removeItem('user');
 }
 
+export function isAuthenticated() {
+  const user = getStoredUser();
+  const token = getStoredToken();
+  return Boolean(user && token && token !== 'demo-token');
+}
+
 // ─── Base Fetch Wrapper ──────────────────────────────────────────────────────
 async function request(endpoint, options = {}) {
   const token = getStoredToken();
@@ -54,16 +60,19 @@ async function request(endpoint, options = {}) {
 
     // Handle 401 Unauthorized
     if (res.status === 401) {
-      // If token expired, clear session
-      // (do not auto-redirect on login probe)
+      // If token expired or missing, clear session and sync UI
+      // (do not clear during login/register validation)
       if (endpoint !== '/auth/login' && endpoint !== '/auth/register') {
         clearSession();
+        window.dispatchEvent(new Event('agri-auth-change'));
       }
     }
 
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
-      throw new Error(data.message || data.error || `HTTP error ${res.status}`);
+      const error = new Error(data.message || data.error || `HTTP error ${res.status}`);
+      error.status = res.status;
+      throw error;
     }
     return data;
   } catch (err) {
@@ -150,7 +159,7 @@ export const cropsApi = {
 // ─── Competitive Bidding API ─────────────────────────────────────────────────
 export const bidsApi = {
   place: (bidData) =>
-    request('/bids', {
+    request('/bids/', {
       method: 'POST',
       body: JSON.stringify(bidData),
     }),
@@ -176,7 +185,7 @@ export const bidsApi = {
 // ─── Transactions & Delivery API ─────────────────────────────────────────────
 export const transactionsApi = {
   getAll: (status) =>
-    request(`/transactions${status ? `?status=${status}` : ''}`),
+    request(`/transactions/${status ? `?status=${status}` : ''}`),
 
   getById: (txnId) => request(`/transactions/${txnId}`),
 
@@ -189,7 +198,7 @@ export const transactionsApi = {
 
 // ─── Buyer Wallet API ────────────────────────────────────────────────────────
 export const walletApi = {
-  get: () => request('/wallet'),
+  get: () => request('/wallet/'),
 
   deposit: (amount, method = 'UPI', reference = '') =>
     request('/wallet/deposit', {
@@ -197,7 +206,7 @@ export const walletApi = {
       body: JSON.stringify({
         amount: Number(amount),
         payment_method: method,
-        upi_reference: reference || `UPI-DEMO-${Date.now().toString().slice(-6)}`,
+        upi_reference: reference || `UPI-${Date.now().toString().slice(-6)}`,
       }),
     }),
 
@@ -206,7 +215,7 @@ export const walletApi = {
 
 // ─── Farmer Rewards API ──────────────────────────────────────────────────────
 export const rewardsApi = {
-  get: () => request('/rewards'),
+  get: () => request('/rewards/'),
 
   redeem: (voucherType, points) =>
     request('/rewards/redeem', {

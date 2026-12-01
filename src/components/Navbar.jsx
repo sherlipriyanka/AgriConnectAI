@@ -16,12 +16,12 @@ import {
   Wrench,
   ShieldCheck,
 } from 'lucide-react';
-import { getStoredUser, clearSession } from '../api/client';
+import { getStoredUser, isAuthenticated, clearSession } from '../api/client';
 import { LANGUAGE_OPTIONS, setAppLanguage } from '../i18n';
 
 export default function Navbar() {
   const navigate = useNavigate();
-  const [user, setUser] = useState(getStoredUser());
+  const [user, setUser] = useState(() => (isAuthenticated() ? getStoredUser() : null));
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [langDropdownOpen, setLangDropdownOpen] = useState(false);
   const [userDropdownOpen, setUserDropdownOpen] = useState(false);
@@ -29,7 +29,7 @@ export default function Navbar() {
 
   // Sync user state on storage change or window event
   useEffect(() => {
-    const handleSync = () => setUser(getStoredUser());
+    const handleSync = () => setUser(isAuthenticated() ? getStoredUser() : null);
     window.addEventListener('storage', handleSync);
     window.addEventListener('agri-auth-change', handleSync);
     return () => {

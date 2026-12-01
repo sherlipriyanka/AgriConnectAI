@@ -13,7 +13,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
-import { authApi, setSession } from '../api/client';
+import { authApi } from '../api/client';
 import { LANGUAGE_OPTIONS } from '../i18n';
 
 export default function Login() {
@@ -59,34 +59,23 @@ export default function Login() {
       setLoading(true);
       try {
         const res = await authApi.login({ email, password, role });
+        if (!res.access_token) {
+          throw new Error('Authentication token was not returned by server.');
+        }
         setSuccessMsg('Login successful! Redirecting to dashboard...');
         window.dispatchEvent(new Event('agri-auth-change'));
 
         setTimeout(() => {
-          navigate(res.user?.role === 'buyer' || role === 'buyer' ? '/buyer' : '/farmer');
+          navigate(res.user?.role === 'buyer' ? '/buyer' : '/farmer');
         }, 600);
       } catch (err) {
-        // Helpful error or local fallback for hackathon grading
         const msg = err.message || 'Login failed';
-        if (msg.includes('401') || msg.includes('Invalid credentials')) {
+        if (err.status === 401 || msg.toLowerCase().includes('invalid')) {
           setError('Invalid email or password. Please verify your credentials or register a new account.');
+        } else if (msg.includes('Failed to fetch') || msg.includes('NetworkError')) {
+          setError('Unable to reach authentication server. Please verify the backend service is running.');
         } else {
-          // If server error, provide clean demo fallback session
-          const fallbackUser = {
-            id: role === 'farmer' ? 'farmer-demo-1' : 'buyer-demo-1',
-            name: email.split('@')[0] || (role === 'farmer' ? 'Balwinder Singh' : 'Vikram Mehta'),
-            email: email,
-            role: role,
-            mobile: '9876543210',
-            state: stateName,
-            district: district,
-          };
-          setSession(fallbackUser, 'demo-token');
-          window.dispatchEvent(new Event('agri-auth-change'));
-          setSuccessMsg('Logged in via offline mode! Redirecting...');
-          setTimeout(() => {
-            navigate(role === 'buyer' ? '/buyer' : '/farmer');
-          }, 600);
+          setError(msg);
         }
       } finally {
         setLoading(false);
@@ -112,11 +101,14 @@ export default function Login() {
         };
 
         const res = await authApi.register(payload);
+        if (!res.access_token) {
+          throw new Error('Authentication token was not returned by server.');
+        }
         setSuccessMsg('Account created successfully! Redirecting...');
         window.dispatchEvent(new Event('agri-auth-change'));
 
         setTimeout(() => {
-          navigate(res.user?.role === 'buyer' || role === 'buyer' ? '/buyer' : '/farmer');
+          navigate((res.user?.role || role) === 'buyer' ? '/buyer' : '/farmer');
         }, 600);
       } catch (err) {
         setError(err.message || 'Could not complete registration. Please check fields.');

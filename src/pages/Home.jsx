@@ -11,7 +11,7 @@ import {
   FileText,
   ShieldCheck,
 } from 'lucide-react';
-import { cropsApi, getStoredUser } from '../api/client';
+import { cropsApi, getStoredUser, isAuthenticated } from '../api/client';
 import { getCropImage, getCropTitle, handleCropImageError } from '../utils/cropImages';
 
 export default function Home() {
@@ -19,7 +19,7 @@ export default function Home() {
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [loading, setLoading] = useState(true);
-  const user = getStoredUser();
+  const user = isAuthenticated() ? getStoredUser() : null;
 
   const categories = ['All', 'Cereals', 'Vegetables', 'Fruits', 'Pulses', 'Cash Crops'];
 
