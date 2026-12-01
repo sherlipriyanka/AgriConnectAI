@@ -22,6 +22,64 @@ const getNextMsgId = (prefix) => {
   return `${prefix}-${nextMsgId}`;
 };
 
+const SCRIPT_FALLBACK_LOCALES = {
+  mr: ['mr-IN', 'mr', 'hi-IN', 'hi'],
+  kok: ['kok-IN', 'mr-IN', 'hi-IN', 'hi'],
+  mai: ['mai-IN', 'hi-IN', 'hi'],
+  sa: ['sa-IN', 'hi-IN', 'hi'],
+  ne: ['ne-NP', 'ne-IN', 'ne', 'hi-IN', 'hi'],
+  doi: ['doi-IN', 'hi-IN', 'hi'],
+  brx: ['brx-IN', 'as-IN', 'bn-IN', 'hi-IN', 'hi'],
+  as: ['as-IN', 'as', 'bn-IN', 'bn', 'hi-IN'],
+  mni: ['mni-IN', 'bn-IN', 'bn', 'hi-IN'],
+  ur: ['ur-IN', 'ur-PK', 'ur', 'hi-IN'],
+  sd: ['sd-IN', 'sd-PK', 'ur-IN', 'ur-PK', 'hi-IN'],
+  ks: ['ks-IN', 'ur-IN', 'ur-PK', 'hi-IN'],
+  sat: ['sat-IN', 'hi-IN', 'bn-IN', 'en-IN'],
+};
+
+const normalizeLocale = (loc) => String(loc || '').trim().toLowerCase().replace(/_/g, '-');
+
+function pickSpeechVoice(voices, langCode, targetLocale) {
+  if (!voices || voices.length === 0) return null;
+  const target = normalizeLocale(targetLocale);
+  const primary = target.split('-')[0];
+  const candidates = [
+    target,
+    primary,
+    ...(SCRIPT_FALLBACK_LOCALES[langCode] || []).map(normalizeLocale),
+    'hi-in',
+    'en-in',
+    'en-gb',
+    'en-us',
+  ];
+
+  for (const cand of candidates) {
+    if (!cand) continue;
+    const exact = voices.filter((v) => normalizeLocale(v.lang) === cand);
+    if (exact.length > 0) {
+      return exact.find((v) => /google|natural|enhanced|premium/i.test(v.name)) || exact[0];
+    }
+    const base = cand.split('-')[0];
+    const prefix = voices.filter((v) => {
+      const vl = normalizeLocale(v.lang);
+      return vl === base || vl.startsWith(`${base}-`);
+    });
+    if (prefix.length > 0) {
+      return prefix.find((v) => /google|natural|enhanced|premium/i.test(v.name)) || prefix[0];
+    }
+  }
+  return voices[0];
+}
+
+function sanitizeTextForSpeech(raw) {
+  return String(raw || '')
+    .replace(/[*_`#•]/g, ' ')
+    .replace(/₹\s?/g, '₹ ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 export default function AIAssistant() {
   const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
@@ -30,37 +88,156 @@ export default function AIAssistant() {
 
   const langPack = getAiPack(selectedLang);
 
-  const [messages, setMessages] = useState(() => [
-    {
-      id: 'init-1',
-      sender: 'bot',
-      text: getAiPack(localStorage.getItem('agri_lang') || 'en').greeting,
-      time: 'Just now',
-    },
-  ]);
+  const [messages, setMessages] = useState(() => {
+    const initLang = getLanguageCode(localStorage.getItem('agri_lang') || 'en');
+    return [
+      {
+        id: 'init-1',
+        sender: 'bot',
+        lang: initLang,
+        text: getAiPack(initLang).greeting,
+        time: 'Just now',
+      },
+    ];
+  });
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
   const [speakingId, setSpeakingId] = useState(null);
+  const [autoSpeak, setAutoSpeak] = useState(() => localStorage.getItem('agri_ai_autospeak') !== 'false');
+  const [voices, setVoices] = useState(() =>
+    typeof window !== 'undefined' && window.speechSynthesis
+      ? window.speechSynthesis.getVoices()
+      : []
+  );
+
   const recognitionRef = useRef(null);
   const chatBottomRef = useRef(null);
+  const utteranceRef = useRef(null);
+  const speakTimerRef = useRef(null);
+  const prevLangRef = useRef(selectedLang);
 
   const selectedLangObj = LANGUAGE_OPTIONS.find((l) => l.code === selectedLang) || LANGUAGE_OPTIONS[0];
+  const matchedVoice = pickSpeechVoice(voices, selectedLang, selectedLangObj.speechLocale);
   const suggestedQuestions = langPack.suggestions;
 
-  const handleLanguageChange = (newLang) => {
-    setAppLanguage(newLang);
+  const stopSpeaking = () => {
+    if (speakTimerRef.current) {
+      clearTimeout(speakTimerRef.current);
+      speakTimerRef.current = null;
+    }
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+    }
+    utteranceRef.current = null;
+    setSpeakingId(null);
+  };
+
+  const speakMessage = (id, text, langCode = selectedLang, forceRestart = false) => {
+    if (typeof window === 'undefined' || !window.speechSynthesis) {
+      return;
+    }
+    if (!forceRestart && speakingId === id) {
+      stopSpeaking();
+      return;
+    }
+
+    const hadSpeech = Boolean(speakingId) || window.speechSynthesis.speaking;
+    stopSpeaking();
+
+    const targetLangObj = LANGUAGE_OPTIONS.find((l) => l.code === langCode) || selectedLangObj;
+    const availableVoices = window.speechSynthesis.getVoices();
+    const voicePool = availableVoices.length > 0 ? availableVoices : voices;
+    const voice = pickSpeechVoice(voicePool, langCode, targetLangObj.speechLocale);
+    const spokenText = sanitizeTextForSpeech(text);
+    if (!spokenText) return;
+
+    const triggerSpeak = () => {
+      const utterance = new SpeechSynthesisUtterance(spokenText);
+      utterance.lang = voice?.lang || targetLangObj.speechLocale || 'hi-IN';
+      if (voice) utterance.voice = voice;
+      utterance.rate = 0.96;
+      utterance.pitch = 1.0;
+      utterance.onend = () => {
+        utteranceRef.current = null;
+        setSpeakingId(null);
+      };
+      utterance.onerror = () => {
+        utteranceRef.current = null;
+        setSpeakingId(null);
+      };
+      utteranceRef.current = utterance;
+      setSpeakingId(id);
+      if (window.speechSynthesis.paused) {
+        window.speechSynthesis.resume();
+      }
+      window.speechSynthesis.speak(utterance);
+    };
+
+    if (hadSpeech) {
+      speakTimerRef.current = setTimeout(triggerSpeak, 45);
+    } else {
+      triggerSpeak();
+    }
+  };
+
+  const toggleAutoSpeak = () => {
+    setAutoSpeak((prev) => {
+      const next = !prev;
+      localStorage.setItem('agri_ai_autospeak', String(next));
+      if (!next) stopSpeaking();
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.speechSynthesis) return undefined;
+    const loadVoices = () => {
+      const list = window.speechSynthesis.getVoices();
+      if (list.length > 0) setVoices(list);
+    };
+    window.speechSynthesis.addEventListener?.('voiceschanged', loadVoices);
+    const tId = setTimeout(loadVoices, 120);
+    return () => {
+      clearTimeout(tId);
+      window.speechSynthesis.removeEventListener?.('voiceschanged', loadVoices);
+      if (speakTimerRef.current) clearTimeout(speakTimerRef.current);
+      window.speechSynthesis.cancel();
+    };
+  }, []);
+
+  const announceLanguageGreeting = (newLang) => {
     const nextPack = getAiPack(newLang);
+    const msgId = getNextMsgId('lang');
     setMessages((prev) => [
       ...prev,
       {
-        id: getNextMsgId('lang'),
+        id: msgId,
         sender: 'bot',
+        lang: newLang,
         text: nextPack.greeting,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       },
     ]);
+    if (autoSpeak) {
+      speakMessage(msgId, nextPack.greeting, newLang, true);
+    }
   };
+
+  const handleLanguageChange = (newLang) => {
+    prevLangRef.current = newLang;
+    setAppLanguage(newLang);
+    announceLanguageGreeting(newLang);
+  };
+
+  useEffect(() => {
+    if (prevLangRef.current !== selectedLang) {
+      prevLangRef.current = selectedLang;
+      const tId = setTimeout(() => announceLanguageGreeting(selectedLang), 0);
+      return () => clearTimeout(tId);
+    }
+    return undefined;
+  }, [selectedLang]);
 
   useEffect(() => {
     const queryQ = searchParams.get('q');
@@ -77,6 +254,8 @@ export default function AIAssistant() {
     const text = textToSend || input;
     if (!text.trim() || loading) return;
 
+    const activeLang = selectedLang;
+    const activeLangObj = selectedLangObj;
     const userMsg = {
       id: getNextMsgId('usr'),
       sender: 'user',
@@ -90,68 +269,54 @@ export default function AIAssistant() {
 
     try {
       const promptWithLang =
-        selectedLang === 'en'
+        activeLang === 'en'
           ? text
-          : `[Please answer concisely in ${selectedLangObj.label} (${selectedLangObj.nativeName}) language] ${text}`;
-      const res = await aiApi.chat(promptWithLang);
+          : `[Please answer concisely in ${activeLangObj.label} (${activeLangObj.nativeName}) language] ${text}`;
+      const res = await aiApi.chat(promptWithLang, null, activeLangObj.label);
 
-      // If Gemini responded directly in the requested language, show its reply;
-      // otherwise provide our native 22-language agricultural response.
-      const useGeminiReply =
-        res.reply && (selectedLang === 'en' || String(res.source || '').includes('Gemini'));
-      const reply = useGeminiReply ? res.reply : getLocalizedAiReply(selectedLang, text);
+      const apiReply = res?.reply || res?.message;
+      const isGemini = String(res?.source || '').toLowerCase().includes('gemini');
+      // Use backend reply for English or when Gemini generated directly in the selected language;
+      // otherwise use our native 22-language agricultural knowledge engine.
+      const reply =
+        apiReply && (activeLang === 'en' || isGemini)
+          ? apiReply
+          : getLocalizedAiReply(activeLang, text);
 
+      const botId = getNextMsgId('bot');
       setMessages((prev) => [
         ...prev,
         {
-          id: `bot-${Date.now()}`,
+          id: botId,
           sender: 'bot',
+          lang: activeLang,
           text: reply,
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ]);
+      if (autoSpeak) {
+        speakMessage(botId, reply, activeLang, true);
+      }
     } catch {
-      const fallbackAnswer = getLocalizedAiReply(selectedLang, text);
+      const fallbackAnswer = getLocalizedAiReply(activeLang, text);
+      const botId = getNextMsgId('bot');
 
       setMessages((prev) => [
         ...prev,
         {
-          id: `bot-${Date.now()}`,
+          id: botId,
           sender: 'bot',
+          lang: activeLang,
           text: fallbackAnswer,
           time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         },
       ]);
+      if (autoSpeak) {
+        speakMessage(botId, fallbackAnswer, activeLang, true);
+      }
     } finally {
       setLoading(false);
     }
-  };
-
-  const stopSpeaking = () => {
-    if (window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-    }
-    setSpeakingId(null);
-  };
-
-  const speakMessage = (id, text) => {
-    if (!window.speechSynthesis) {
-      alert('Speech synthesis is not supported on this browser.');
-      return;
-    }
-    if (speakingId === id) {
-      stopSpeaking();
-      return;
-    }
-
-    stopSpeaking();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = selectedLangObj?.speechLocale || 'hi-IN';
-    utterance.rate = 0.95;
-    utterance.onend = () => setSpeakingId(null);
-    utterance.onerror = () => setSpeakingId(null);
-    setSpeakingId(id);
-    window.speechSynthesis.speak(utterance);
   };
 
   const toggleVoiceRecording = () => {
@@ -186,8 +351,9 @@ export default function AIAssistant() {
         };
         recognition.onerror = () => {
           setIsRecording(false);
-          // Graceful fallback simulation
-          setInput('What are the best selling prices for wheat in Punjab mandis today?');
+          // Graceful fallback simulation in the selected language
+          const fallbackPrompt = langPack.suggestions[0] || 'What are today’s Wheat and Basmati Rice Mandi prices?';
+          setInput(fallbackPrompt);
         };
         recognition.onend = () => setIsRecording(false);
 
@@ -202,11 +368,12 @@ export default function AIAssistant() {
     setIsRecording(true);
     setTimeout(() => {
       setIsRecording(false);
-      const demoPrompts = [
-        'What are the best market prices for wheat and basmati rice in Punjab mandis today?',
-        'How does competitive bidding ensure better prices than commission agents?',
-        'Recommend optimal harvest time for tomatoes in Kolar Karnataka',
-      ];
+      const demoPrompts = langPack.suggestions?.length
+        ? langPack.suggestions
+        : [
+            'What are the best market prices for wheat and basmati rice in Punjab mandis today?',
+            'How does competitive bidding ensure better prices than commission agents?',
+          ];
       const chosen = demoPrompts[Math.floor(Math.random() * demoPrompts.length)];
       setInput(chosen);
       sendMessage(chosen);
@@ -230,8 +397,8 @@ export default function AIAssistant() {
           </p>
         </div>
 
-        {/* Language selector */}
-        <div className="flex items-center gap-2">
+        {/* Language & Text-to-Speech Controls */}
+        <div className="flex flex-wrap items-center gap-2">
           <Globe className="w-4 h-4 text-[#166534]" />
           <select
             value={selectedLang}
@@ -246,6 +413,29 @@ export default function AIAssistant() {
           </select>
           <button
             type="button"
+            onClick={toggleAutoSpeak}
+            className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-all shrink-0 ${
+              autoSpeak
+                ? 'bg-[#166534] text-white border-[#166534] shadow-2xs'
+                : 'bg-gray-50 text-gray-600 border-gray-200 hover:bg-gray-100'
+            }`}
+            title="Automatically read AI replies aloud (Text-to-Speech)"
+          >
+            {autoSpeak ? <Volume2 className="w-3.5 h-3.5" /> : <VolumeX className="w-3.5 h-3.5" />}
+            <span>TTS: {autoSpeak ? 'ON' : 'OFF'}</span>
+          </button>
+          {speakingId && (
+            <button
+              type="button"
+              onClick={stopSpeaking}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold hover:bg-rose-100 animate-pulse shrink-0"
+            >
+              <VolumeX className="w-3.5 h-3.5" />
+              <span>{langPack.stopLabel}</span>
+            </button>
+          )}
+          <button
+            type="button"
             onClick={() => setShowAllLanguages(!showAllLanguages)}
             className="px-2.5 py-1.5 rounded-xl border border-green-200 bg-green-50 text-[#166534] text-xs font-bold hover:bg-green-100 shrink-0"
           >
@@ -256,11 +446,18 @@ export default function AIAssistant() {
 
       {/* Interactive 22 Scheduled Indian Languages Bar */}
       <div className="bg-white rounded-2xl p-3 border border-gray-100 shadow-2xs space-y-2">
-        <div className="flex items-center justify-between text-[11px]">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
           <span className="font-bold text-gray-600">
             {t('ai.activeLanguage')} <strong className="text-[#166534]">{selectedLangObj.nativeName} ({selectedLangObj.label})</strong>
           </span>
-          <span className="text-gray-400">{t('ai.supportedLabel')}</span>
+          <span className="text-gray-500 flex items-center gap-1.5">
+            <Volume2 className="w-3.5 h-3.5 text-[#166534]" />
+            <span>
+              {matchedVoice
+                ? `${matchedVoice.name} (${matchedVoice.lang})`
+                : selectedLangObj.speechLocale}
+            </span>
+          </span>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {(showAllLanguages ? LANGUAGE_OPTIONS : LANGUAGE_OPTIONS.slice(0, 9)).map((l) => (
@@ -314,6 +511,8 @@ export default function AIAssistant() {
         <div className="flex-1 p-6 overflow-y-auto space-y-4">
           {messages.map((m) => {
             const isBot = m.sender === 'bot';
+            const msgLang = m.lang || selectedLang;
+            const msgPack = getAiPack(msgLang);
 
             return (
               <div
@@ -343,28 +542,33 @@ export default function AIAssistant() {
                       {m.time}
                     </span>
                     {isBot && (
-                      <button
-                        type="button"
-                        onClick={() => speakMessage(m.id, m.text)}
-                        className={`text-[10px] font-semibold flex items-center gap-1 transition-colors ${
-                          speakingId === m.id
-                            ? 'text-rose-600 font-bold animate-pulse'
-                            : 'text-[#166534] hover:underline'
-                        }`}
-                        title="Voice Readout (TTS)"
-                      >
-                        {speakingId === m.id ? (
-                          <>
-                            <VolumeX className="w-3 h-3" />
-                            <span>{langPack.stopLabel}</span>
-                          </>
-                        ) : (
-                          <>
-                            <Volume2 className="w-3 h-3" />
-                            <span>{langPack.listenLabel}</span>
-                          </>
-                        )}
-                      </button>
+                      <>
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-green-50 text-[#166534] font-semibold">
+                          {msgPack.native}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => speakMessage(m.id, m.text, msgLang)}
+                          className={`text-[10px] font-semibold flex items-center gap-1 transition-colors ${
+                            speakingId === m.id
+                              ? 'text-rose-600 font-bold animate-pulse'
+                              : 'text-[#166534] hover:underline'
+                          }`}
+                          title="Voice Readout (TTS)"
+                        >
+                          {speakingId === m.id ? (
+                            <>
+                              <VolumeX className="w-3 h-3" />
+                              <span>{msgPack.stopLabel}</span>
+                            </>
+                          ) : (
+                            <>
+                              <Volume2 className="w-3 h-3" />
+                              <span>{msgPack.listenLabel}</span>
+                            </>
+                          )}
+                        </button>
+                      </>
                     )}
                   </div>
                 </div>

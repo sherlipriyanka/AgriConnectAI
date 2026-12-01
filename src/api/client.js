@@ -274,10 +274,10 @@ export const rewardsApi = {
 
 // ─── AI Agricultural Advisory API ────────────────────────────────────────────
 export const aiApi = {
-  chat: (message, sessionId = null) =>
+  chat: (message, sessionId = null, language = 'en') =>
     request('/ai/chat', {
       method: 'POST',
-      body: JSON.stringify({ message, session_id: sessionId }),
+      body: JSON.stringify({ message, session_id: sessionId, language }),
     }),
 
   getPricingAdvice: (params) =>

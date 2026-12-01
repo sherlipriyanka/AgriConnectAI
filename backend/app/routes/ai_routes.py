@@ -26,8 +26,9 @@ def chat():
     message = payload.get("message")
     session_id = payload.get("session_id")
     topic = payload.get("topic", "general")
+    language = payload.get("language")
 
-    response, status = ai_service.chat_with_assistant(user_id, message, session_id, topic)
+    response, status = ai_service.chat_with_assistant(user_id, message, session_id, topic, language)
     return jsonify(response), status
 
 

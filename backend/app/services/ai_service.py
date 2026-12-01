@@ -114,6 +114,7 @@ def chat_with_assistant(
     user_message: str,
     session_id: int | None = None,
     topic: str = "general",
+    language: str | None = None,
 ) -> Tuple[Dict[str, Any], int]:
     """Execute conversational advisory turn with persistent session tracking.
 
@@ -159,10 +160,16 @@ def chat_with_assistant(
     db.session.add(user_msg_entry)
 
     # 3. Generate Advisory Response (Gemini or Agronomic Knowledge Engine)
+    lang_note = (
+        f" Respond ONLY in the user's selected language ({language})."
+        if language and str(language).strip().lower() not in ("", "en", "english")
+        else ""
+    )
     system_instruction = (
         "You are an expert Agronomist and Agricultural Market Advisor for AgriConnect AI in India. "
         "Provide direct, highly practical, actionable advice covering crop health, smart selling prices, "
         "mandi trends, pest management, and post-harvest handling. Keep answers clear and empowering for farmers."
+        + lang_note
     )
 
     llm_reply = _call_gemini_api(clean_msg, system_instruction)

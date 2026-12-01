@@ -528,18 +528,33 @@ export function getAiPack(langCode) {
 
 export function getLocalizedAiReply(langCode, userText) {
   const pack = getAiPack(langCode);
-  const q = (userText || '').toLowerCase();
+  const raw = (userText || '').trim();
+  const q = raw.toLowerCase();
 
-  // Cross-language keyword detection (English + common Hindi/Indic words)
+  // Direct suggestion-chip match for exact routing in all 23 languages
+  const suggestionIdx = pack.suggestions.findIndex((s) => s.trim() === raw);
+  if (suggestionIdx === 0) return pack.replies.prices;
+  if (suggestionIdx === 1) return pack.replies.bidding;
+  if (suggestionIdx === 2) return pack.replies.health;
+
+  // Check bidding/buyer intent before generic price keywords across all 22 Indian languages + English
   if (
-    /price|rate|mandi|cost|wheat|rice|basmati|onion|tomato|दाम|भाव|मंडी|बेले|ಬೆಲೆ|ధర|விலை|दर|ਭਾਅ|দাম|വില|ଦର/.test(q)
+    /bid|offer|sell|accept|buyer|escrow|बोली|खरीदार|खरीददार|बिक्री|ಬಿಡ್|ಖರೀದಿದಾರ|బిడ్|కొనుగోలుదారు|ஏலம்|வாங்குபவர்|खरेदीदार|બોલી|ખરીદદાર|ਬੋਲੀ|ਖਰੀਦਦਾਰ|বিড|ক্রেতা|ബിഡ്|വാങ്ങുന്ന|ବିଡ୍|କ୍ରେତା|নিবিদা|ক্ৰেতা|بولی|خریدار|क्रेतृ|गिरायक|खरिदकर्ता|خريدار|آفر|লৌবা|बायगिरि|ᱠᱤᱨᱤᱧᱤᱭᱟᱹ/.test(q)
+  ) {
+    return pack.replies.bidding;
+  }
+
+  // Price & APMC mandi rate queries across all 22 Indian languages + English
+  if (
+    /price|rate|mandi|cost|wheat|rice|basmati|onion|tomato|potato|दाम|भाव|मंडी|बेले|ಬೆಲೆ|ಮಂಡಿ|ధర|మండి|விலை|மண்டி|बाजारभाव|बाजार|दर|મંડી|ભાવ|ઘઉં|કપાસ|ਭਾਅ|ਮੰਡੀ|দর|মান্ডি|വില|മണ്ടി|ଦର|ମଣ୍ଡି|দৰ|বজাৰ|ریٹ|منڈی|قیمت|विपणिमूल्य|गोधूम|मन्डी|मूल्य|منڊي|ریتھ|भाऽ|মমল|মণ্ডি|बेसेन|मान्दि|ᱫᱟᱢ|ᱢᱟᱱᱰᱤ/.test(q)
   ) {
     return pack.replies.prices;
   }
-  if (/bid|offer|sell|accept|buyer|escrow|बोली|खरीदार|बिक्री|ಬಿಡ್|బిడ్|ஏலம்|विक्री|ਬੋਲੀ|বিড/.test(q)) {
-    return pack.replies.bidding;
-  }
-  if (/pest|disease|fertilizer|urea|spray|leaf|soil|कीट|खाद|रोग|ಕೀಟ|ಗೊಬ್ಬರ|పురుగు|பூச்சி|कीड|ਖਾਦ|পোকা/.test(q)) {
+
+  // Crop health, pests & fertilizer advice across all 22 Indian languages + English
+  if (
+    /pest|disease|fertilizer|urea|spray|leaf|soil|nutrient|insect|कीट|खाद|रोग|उपाय|ಕೀಟ|ಗೊಬ್ಬರ|పురుగు|తెగుళ్ల|ఎరువు|பூச்சி|உர|कीड|खत|જીવાત|ખાતર|ਕੀਟ|ਖਾਦ|পোকা|সার|കീട|വള|ପୋକ|ସାର|পোক|সাৰ|کیڑ|کھاد|सस्यरक्षण|कीरा|मल|ڀاڻ|حفاظت|کیڑن|कीड़े|তীল|हार|एम्फौ|सार|ᱛᱤᱡᱩ|ᱠᱷᱟᱫᱽ/.test(q)
+  ) {
     return pack.replies.health;
   }
   return pack.replies.general;
