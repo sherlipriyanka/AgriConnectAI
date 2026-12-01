@@ -49,3 +49,4 @@ backend/uploads/*
 *.sln
 *.sw?
 tempCodeRunnerFile.py
+*.zip
