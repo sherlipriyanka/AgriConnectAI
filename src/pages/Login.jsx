@@ -13,10 +13,12 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { authApi, clearSession, isUserSuspended } from '../api/client';
 import { LANGUAGE_OPTIONS } from '../i18n';
 
 export default function Login() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
@@ -133,9 +135,9 @@ export default function Login() {
           <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center mx-auto mb-2 text-white border border-white/20">
             <Sprout className="w-7 h-7 text-[#86efac]" />
           </div>
-          <h1 className="text-2xl font-extrabold tracking-tight">AgriConnect AI</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight">{t('appTitle')}</h1>
           <p className="text-xs text-emerald-100 mt-1">
-            Empowering Farmers. Connecting Markets.
+            {t('login.heroSub')}
           </p>
 
           {/* Role Tabs */}
@@ -149,7 +151,7 @@ export default function Login() {
                   : 'text-white hover:bg-white/10'
               }`}
             >
-              <span>🌾 Farmer Portal</span>
+              <span>{t('login.farmerPortal')}</span>
             </button>
             <button
               type="button"
@@ -160,7 +162,7 @@ export default function Login() {
                   : 'text-white hover:bg-white/10'
               }`}
             >
-              <span>🛒 Buyer Portal</span>
+              <span>{t('login.buyerPortal')}</span>
             </button>
           </div>
         </div>
@@ -172,13 +174,11 @@ export default function Login() {
             <div>
               <h2 className="text-lg font-bold text-gray-900">
                 {mode === 'login'
-                  ? `${role === 'farmer' ? 'Farmer' : 'Buyer'} Login`
-                  : `Create New ${role === 'farmer' ? 'Farmer' : 'Buyer'} Account`}
+                  ? (role === 'farmer' ? t('login.farmerLogin') : t('login.buyerLogin'))
+                  : (role === 'farmer' ? t('login.createFarmer') : t('login.createBuyer'))}
               </h2>
               <p className="text-xs text-gray-500">
-                {mode === 'login'
-                  ? 'Access your auctions, bids, and digital wallet'
-                  : 'Free registration with instant KYC verification'}
+                {mode === 'login' ? t('login.loginSub') : t('login.registerSub')}
               </p>
             </div>
 
@@ -190,7 +190,7 @@ export default function Login() {
                   mode === 'login' ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-500'
                 }`}
               >
-                Log In
+                {t('login.logInTab')}
               </button>
               <button
                 type="button"
@@ -199,7 +199,7 @@ export default function Login() {
                   mode === 'register' ? 'bg-white text-gray-900 shadow-xs' : 'text-gray-500'
                 }`}
               >
-                Register
+                {t('login.registerTab')}
               </button>
             </div>
           </div>
@@ -224,7 +224,7 @@ export default function Login() {
             {mode === 'register' && (
               <>
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Full Name</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">{t('common.fullName')}</label>
                   <div className="relative">
                     <User className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
                     <input
@@ -240,7 +240,7 @@ export default function Login() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">State Location</label>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">{t('login.stateLocation')}</label>
                     <div className="relative">
                       <MapPin className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
                       <select
@@ -261,7 +261,7 @@ export default function Login() {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">District / Mandi</label>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">{t('login.districtMandi')}</label>
                     <input
                       type="text"
                       placeholder="e.g. Ludhiana / Nashik / Kolar"
@@ -273,7 +273,7 @@ export default function Login() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Preferred Language</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">{t('login.preferredLang')}</label>
                   <div className="relative">
                     <Globe className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
                     <select
@@ -291,7 +291,7 @@ export default function Login() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Phone Number</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">{t('login.phoneNum')}</label>
                   <div className="relative">
                     <span className="absolute left-3 top-2.5 text-xs font-bold text-gray-500">+91</span>
                     <input
@@ -310,7 +310,7 @@ export default function Login() {
 
             <div>
               <label className="block text-xs font-bold text-gray-700 mb-1">
-                {mode === 'login' ? 'Email or Mobile Number' : 'Email Address'}
+                {mode === 'login' ? t('login.emailOrMobile') : t('login.emailAddress')}
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
@@ -326,7 +326,7 @@ export default function Login() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">Password</label>
+              <label className="block text-xs font-bold text-gray-700 mb-1">{t('common.password')}</label>
               <div className="relative">
                 <Lock className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
                 <input
@@ -353,13 +353,13 @@ export default function Login() {
               className="w-full py-3 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white font-bold text-xs shadow-md shadow-green-900/10 flex items-center justify-center gap-2 transition-all disabled:opacity-60"
             >
               {loading ? (
-                <span>Authenticating...</span>
+                <span>{t('login.authenticating')}</span>
               ) : (
                 <>
                   <span>
                     {mode === 'login'
-                      ? `Sign In as ${role === 'farmer' ? 'Farmer' : 'Buyer'}`
-                      : `Register as ${role === 'farmer' ? 'Farmer' : 'Buyer'}`}
+                      ? (role === 'farmer' ? t('login.signInFarmer') : t('login.signInBuyer'))
+                      : (role === 'farmer' ? t('login.regFarmer') : t('login.regBuyer'))}
                   </span>
                   <ArrowRight className="w-4 h-4" />
                 </>
@@ -371,29 +371,29 @@ export default function Login() {
           <div className="mt-6 pt-4 border-t border-gray-100 text-center text-xs text-gray-500">
             {mode === 'login' ? (
               <p>
-                Don't have an account?{' '}
+                {t('login.noAccount')}{' '}
                 <button
                   type="button"
                   onClick={() => setMode('register')}
                   className="text-[#166534] font-bold hover:underline"
                 >
-                  Register Free
+                  {t('login.registerFree')}
                 </button>
               </p>
             ) : (
               <p>
-                Already registered?{' '}
+                {t('login.alreadyRegistered')}{' '}
                 <button
                   type="button"
                   onClick={() => setMode('login')}
                   className="text-[#166534] font-bold hover:underline"
                 >
-                  Log In
+                  {t('login.logInTab')}
                 </button>
               </p>
             )}
             <p className="mt-2 text-[10px] text-gray-400">
-              🔒 Encrypted JWT Authentication. Verified Indian Agricultural Data Standards.
+              {t('login.securityNote')}
             </p>
           </div>
         </div>

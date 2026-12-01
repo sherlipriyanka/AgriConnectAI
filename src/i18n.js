@@ -1,5 +1,25 @@
 import i18n from 'i18next';
 import { initReactI18next } from 'react-i18next';
+import { DASHBOARD_EN } from './locales/pack_en.js';
+import { PACK_HI_KN } from './locales/pack_hi_kn.js';
+import { PACK_TE_TA } from './locales/pack_te_ta.js';
+import { PACK_MR_GU_PA } from './locales/pack_mr_gu_pa.js';
+import { PACK_BN_ML_OR } from './locales/pack_bn_ml_or.js';
+import { PACK_AS_UR_SA } from './locales/pack_as_ur_sa.js';
+import { PACK_MAI_KOK_NE } from './locales/pack_mai_kok_ne.js';
+import { PACK_SD_KS_DOI } from './locales/pack_sd_ks_doi.js';
+import { PACK_MNI_BRX_SAT } from './locales/pack_mni_brx_sat.js';
+
+const DASHBOARD_PACKS = {
+  ...PACK_HI_KN,
+  ...PACK_TE_TA,
+  ...PACK_MR_GU_PA,
+  ...PACK_BN_ML_OR,
+  ...PACK_AS_UR_SA,
+  ...PACK_MAI_KOK_NE,
+  ...PACK_SD_KS_DOI,
+  ...PACK_MNI_BRX_SAT,
+};
 
 export const LANGUAGE_OPTIONS = [
   { code: 'en', label: 'English', nativeName: 'English', speechLocale: 'en-IN' },
@@ -108,6 +128,7 @@ const enTranslation = {
       'Cash Crops': 'Cash Crops',
     },
   },
+  ...DASHBOARD_EN,
   login: {
     tagline: 'Register free. Sell directly. No middlemen.',
     farmer: '🌾 Farmer',
@@ -120,6 +141,7 @@ const enTranslation = {
     freeNote: '✔ Farmer registration is 100% free',
     errMobile: 'Enter a valid 10-digit mobile number',
     errOtp: 'Invalid verification code. Please enter the 4-digit OTP sent to your mobile.',
+    ...DASHBOARD_EN.login,
   },
   insights: {
     title: 'AI Market Intelligence 📊',
@@ -131,6 +153,7 @@ const enTranslation = {
     forecastHint: 'Dashed segment shows next-month predicted movement',
     sourceNote: 'Market data modeled from Agmarknet / eNAM public price benchmarks.',
     best: '★ Best',
+    ...DASHBOARD_EN.insights,
   },
 };
 
@@ -892,6 +915,14 @@ const resources = {
     },
   }),
 };
+
+Object.entries(DASHBOARD_PACKS).forEach(([langCode, pack]) => {
+  if (!resources[langCode]) return;
+  const base = resources[langCode].translation;
+  Object.entries(pack).forEach(([ns, dict]) => {
+    base[ns] = { ...(base[ns] || {}), ...dict };
+  });
+});
 
 i18n.use(initReactI18next).init({
   resources,

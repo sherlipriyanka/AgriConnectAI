@@ -1,6 +1,8 @@
 import { Printer, Download, CheckCircle2, ShieldCheck, X } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function InvoiceModal({ transaction, onClose }) {
+  const { t } = useTranslation();
   if (!transaction) return null;
 
   const refCode = transaction.transaction_reference || transaction.reference_code || `TXN-2026-${transaction.id || '1001'}`;
@@ -82,7 +84,7 @@ Generated automatically by AgriConnect AI Smart Exchange Settlement Engine.
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
             <h3 className="font-extrabold text-gray-900 text-sm sm:text-base">
-              Automated Tax Invoice & Settlement Receipt
+              {t('modal.invoiceHeader')}
             </h3>
           </div>
 
@@ -93,7 +95,7 @@ Generated automatically by AgriConnect AI Smart Exchange Settlement Engine.
               className="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-700 hover:bg-gray-50 text-xs font-bold flex items-center gap-1.5 transition-colors"
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Print</span>
+              <span>{t('common.print')}</span>
             </button>
             <button
               type="button"
@@ -101,7 +103,7 @@ Generated automatically by AgriConnect AI Smart Exchange Settlement Engine.
               className="px-3 py-1.5 rounded-lg bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold flex items-center gap-1.5 transition-colors"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Download</span>
+              <span>{t('common.download')}</span>
             </button>
             <button
               type="button"
@@ -123,43 +125,43 @@ Generated automatically by AgriConnect AI Smart Exchange Settlement Engine.
                   🌾
                 </div>
                 <div>
-                  <h2 className="text-base font-extrabold text-[#166534] tracking-tight">AgriConnect AI</h2>
-                  <p className="text-[10px] text-gray-500 font-semibold">National Farmer-Buyer Direct Trading Exchange</p>
+                  <h2 className="text-base font-extrabold text-[#166534] tracking-tight">{t('appTitle')}</h2>
+                  <p className="text-[10px] text-gray-500 font-semibold">{t('home.footerTagline')}</p>
                 </div>
               </div>
               <p className="text-[11px] text-gray-500 mt-2">
-                APMC License No: KA/MND/2026/8942 · Direct Trade Settlement Engine
+                APMC: KA/MND/2026/8942
               </p>
             </div>
 
             <div className="text-right space-y-0.5">
               <span className="px-2.5 py-0.5 rounded-md bg-emerald-100 text-[#166534] font-extrabold text-[10px] uppercase">
-                TAX INVOICE
+                {t('modal.taxInvoice')}
               </span>
               <p className="font-mono font-bold text-gray-900 text-sm mt-1">{invoiceNum}</p>
-              <p className="text-gray-500 text-[11px]">Trade Ref: {refCode}</p>
-              <p className="text-gray-500 text-[11px]">Date: {dateStr}</p>
+              <p className="text-gray-500 text-[11px]">{t('modal.tradeRef')}: {refCode}</p>
+              <p className="text-gray-500 text-[11px]">{t('modal.date')}: {dateStr}</p>
             </div>
           </div>
 
           {/* Parties Details Grid */}
           <div className="grid grid-cols-2 gap-6 p-4 rounded-xl bg-gray-50 border border-gray-100">
             <div className="space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Seller (Farmer)</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">{t('modal.sellerFarmer')}</span>
               <p className="font-extrabold text-gray-900 text-sm">{farmerName}</p>
-              <p className="text-gray-600">Location: {farmerDistrict}, {farmerState}</p>
-              <p className="text-gray-600">Phone: {farmerPhone}</p>
+              <p className="text-gray-600">{t('common.location')}: {farmerDistrict}, {farmerState}</p>
+              <p className="text-gray-600">{t('common.phone')}: {farmerPhone}</p>
               <p className="text-[10px] text-emerald-700 font-semibold flex items-center gap-1 mt-1">
                 <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                Verified Farmer Aadhaar / KCC Account
+                {t('farmer.kycVerified')}
               </p>
             </div>
 
             <div className="space-y-1">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">Buyer (Commercial Procurer)</span>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-gray-400">{t('modal.buyerProcurer')}</span>
               <p className="font-extrabold text-gray-900 text-sm">{buyerName}</p>
-              <p className="text-gray-600">Delivery Hub: {buyerDistrict}, {buyerState}</p>
-              <p className="text-gray-600">Contact: {buyerPhone}</p>
+              <p className="text-gray-600">{t('modal.deliveryHub')}: {buyerDistrict}, {buyerState}</p>
+              <p className="text-gray-600">{t('modal.contact')}: {buyerPhone}</p>
               <p className="text-[10px] text-gray-500">GSTIN: 29AAAAA0000A1Z5</p>
             </div>
           </div>
@@ -170,10 +172,10 @@ Generated automatically by AgriConnect AI Smart Exchange Settlement Engine.
               <thead className="bg-gray-100 text-gray-700 font-bold uppercase tracking-wider text-[10px] border-b border-gray-200">
                 <tr>
                   <th className="p-3">#</th>
-                  <th className="p-3">Commodity & Grade</th>
-                  <th className="p-3 text-right">Agreed Qty</th>
-                  <th className="p-3 text-right">Rate (₹/qtl)</th>
-                  <th className="p-3 text-right">Total (₹)</th>
+                  <th className="p-3">{t('modal.commodityGrade')}</th>
+                  <th className="p-3 text-right">{t('modal.agreedQty')}</th>
+                  <th className="p-3 text-right">{t('modal.rate')}</th>
+                  <th className="p-3 text-right">{t('farmer.total')} (₹)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -181,7 +183,7 @@ Generated automatically by AgriConnect AI Smart Exchange Settlement Engine.
                   <td className="p-3 font-mono">1</td>
                   <td className="p-3">
                     <p className="font-bold text-gray-900">{cropName}</p>
-                    <p className="text-[10px] text-gray-500">Grade A · Optimal Harvest Quality</p>
+                    <p className="text-[10px] text-gray-500">{t('farmer.gradeAPremium')}</p>
                   </td>
                   <td className="p-3 text-right font-medium">{qty} {unit}</td>
                   <td className="p-3 text-right font-medium">₹{unitPrice.toLocaleString('en-IN')}</td>
@@ -195,19 +197,19 @@ Generated automatically by AgriConnect AI Smart Exchange Settlement Engine.
           <div className="flex justify-end">
             <div className="w-64 space-y-2 p-3 rounded-xl bg-gray-50 border border-gray-100 text-xs">
               <div className="flex justify-between text-gray-600">
-                <span>Gross Crop Value:</span>
+                <span>{t('modal.grossValue')}:</span>
                 <span className="font-semibold text-gray-900">₹{totalAmount.toLocaleString('en-IN')}</span>
               </div>
               <div className="flex justify-between text-gray-600">
-                <span>APMC Mandi Cess:</span>
-                <span className="text-emerald-700 font-bold">₹0.00 (Exempt)</span>
+                <span>{t('modal.apmcCess')}:</span>
+                <span className="text-emerald-700 font-bold">₹0.00</span>
               </div>
               <div className="flex justify-between text-gray-600">
-                <span>Platform Facilitation:</span>
-                <span className="text-emerald-700 font-bold">₹0.00 (Free)</span>
+                <span>{t('modal.facilitation')}:</span>
+                <span className="text-emerald-700 font-bold">₹0.00</span>
               </div>
               <div className="pt-2 border-t border-gray-200 flex justify-between font-extrabold text-sm text-[#166534]">
-                <span>Net Payout:</span>
+                <span>{t('modal.netPayout')}:</span>
                 <span>₹{totalAmount.toLocaleString('en-IN')}</span>
               </div>
             </div>
@@ -219,15 +221,15 @@ Generated automatically by AgriConnect AI Smart Exchange Settlement Engine.
               <ShieldCheck className="w-5 h-5 text-emerald-600 shrink-0" />
               <div>
                 <p className="font-bold text-[#166534] text-[11px]">
-                  Direct Escrow Settlement Confirmed
+                  {t('modal.escrowConfirmed')}
                 </p>
                 <p className="text-[10px] text-gray-500">
-                  Transferred directly between verified buyer wallet and farmer account.
+                  {t('modal.escrowDesc')}
                 </p>
               </div>
             </div>
             <span className="px-2.5 py-1 rounded-md bg-emerald-600 text-white font-bold text-[10px] tracking-wider uppercase">
-              PAID IN FULL
+              {t('modal.paidInFull')}
             </span>
           </div>
 

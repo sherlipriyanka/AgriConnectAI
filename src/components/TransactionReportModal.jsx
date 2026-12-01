@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { FileText, Download, Printer, X, Filter, CheckCircle2 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 export default function TransactionReportModal({ transactions = [], userRole = 'farmer', onClose }) {
+  const { t } = useTranslation();
   const [filterRange, setFilterRange] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
   const [reportId] = useState(() => `REP-${Date.now().toString().slice(-6)}`);
@@ -75,10 +77,10 @@ export default function TransactionReportModal({ transactions = [], userRole = '
             </div>
             <div>
               <h3 className="font-extrabold text-gray-900 text-base">
-                Automated Transaction Ledger & Trade Report
+                {t('modal.reportHeader')}
               </h3>
               <p className="text-xs text-gray-500">
-                Official certified trade audit statement for {userRole === 'farmer' ? 'Farmgate Sales' : 'Commercial Procurement'}
+                {userRole === 'farmer' ? t('farmer.completedSalesTitle') : t('buyer.wonConsignments')}
               </p>
             </div>
           </div>
@@ -90,7 +92,7 @@ export default function TransactionReportModal({ transactions = [], userRole = '
               className="px-3 py-2 rounded-xl border border-gray-200 text-gray-700 hover:bg-gray-50 text-xs font-bold flex items-center gap-1.5 transition-colors"
             >
               <Printer className="w-4 h-4" />
-              <span>Print Report</span>
+              <span>{t('modal.printReport')}</span>
             </button>
             <button
               type="button"
@@ -98,7 +100,7 @@ export default function TransactionReportModal({ transactions = [], userRole = '
               className="px-3 py-2 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
             >
               <Download className="w-4 h-4" />
-              <span>Export CSV</span>
+              <span>{t('common.exportCsv')}</span>
             </button>
             <button
               type="button"
@@ -114,7 +116,7 @@ export default function TransactionReportModal({ transactions = [], userRole = '
         <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-gray-50 border border-gray-100 text-xs print:hidden">
           <div className="flex items-center gap-2">
             <Filter className="w-3.5 h-3.5 text-gray-400" />
-            <span className="font-bold text-gray-700">Filters:</span>
+            <span className="font-bold text-gray-700">{t('modal.filters')}</span>
           </div>
 
           <div className="flex flex-wrap gap-2">
@@ -123,9 +125,9 @@ export default function TransactionReportModal({ transactions = [], userRole = '
               onChange={(e) => setFilterStatus(e.target.value)}
               className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-medium text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-[#166534]"
             >
-              <option value="all">All Settlements</option>
-              <option value="paid">Completed / Paid</option>
-              <option value="transit">In Transit</option>
+              <option value="all">{t('modal.allSettlements')}</option>
+              <option value="paid">{t('modal.paidCompleted')}</option>
+              <option value="transit">{t('modal.inTransit')}</option>
             </select>
 
             <select
@@ -133,9 +135,9 @@ export default function TransactionReportModal({ transactions = [], userRole = '
               onChange={(e) => setFilterRange(e.target.value)}
               className="px-2.5 py-1.5 rounded-lg border border-gray-200 bg-white font-medium text-xs text-gray-700 focus:outline-none focus:ring-1 focus:ring-[#166534]"
             >
-              <option value="all">All Available Records</option>
+              <option value="all">{t('common.all')}</option>
               <option value="current_fy">FY 2026-27</option>
-              <option value="last_30">Last 30 Days</option>
+              <option value="last_30">30d</option>
             </select>
           </div>
         </div>
@@ -148,43 +150,40 @@ export default function TransactionReportModal({ transactions = [], userRole = '
               <div className="flex items-center gap-2">
                 <span className="text-xl">🌾</span>
                 <div>
-                  <h2 className="text-base font-extrabold text-[#166534]">AgriConnect AI</h2>
-                  <p className="text-[10px] text-gray-500 font-medium">National Agricultural Commodity Settlement Ledger</p>
+                  <h2 className="text-base font-extrabold text-[#166534]">{t('appTitle')}</h2>
+                  <p className="text-[10px] text-gray-500 font-medium">{t('home.footerTagline')}</p>
                 </div>
               </div>
-              <p className="text-[11px] text-gray-600 mt-2">
-                Scope: Direct Farmgate Trades & B2B Mandi Clearing
-              </p>
             </div>
 
             <div className="text-left sm:text-right space-y-0.5">
               <span className="px-2.5 py-0.5 rounded-md bg-emerald-100 text-[#166534] font-extrabold text-[10px] uppercase">
-                CERTIFIED TRADE REPORT
+                {t('modal.certifiedReport')}
               </span>
               <p className="font-mono font-bold text-gray-900 text-sm mt-1">{reportId}</p>
-              <p className="text-gray-500 text-[11px]">Generated: {genDate}</p>
-              <p className="text-gray-500 text-[11px]">Records: {filteredTxns.length} consignments</p>
+              <p className="text-gray-500 text-[11px]">{t('modal.generated')}: {genDate}</p>
+              <p className="text-gray-500 text-[11px]">{t('wallet.records')}: {filteredTxns.length}</p>
             </div>
           </div>
 
           {/* Key Summary KPI Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
-              <p className="text-[10px] uppercase font-bold text-gray-400">Total Turnover</p>
+              <p className="text-[10px] uppercase font-bold text-gray-400">{t('modal.totalTurnover')}</p>
               <p className="text-lg font-extrabold text-[#166534] mt-0.5">
                 ₹{totalTurnover.toLocaleString('en-IN')}
               </p>
             </div>
             <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
-              <p className="text-[10px] uppercase font-bold text-gray-400">Total Traded Volume</p>
-              <p className="text-lg font-extrabold text-gray-900 mt-0.5">{totalVolume} qtl</p>
+              <p className="text-[10px] uppercase font-bold text-gray-400">{t('modal.tradedVolume')}</p>
+              <p className="text-lg font-extrabold text-gray-900 mt-0.5">{totalVolume} {t('common.qtl')}</p>
             </div>
             <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
-              <p className="text-[10px] uppercase font-bold text-gray-400">Average Realized Rate</p>
-              <p className="text-lg font-extrabold text-gray-900 mt-0.5">₹{avgRate.toLocaleString('en-IN')}/qtl</p>
+              <p className="text-[10px] uppercase font-bold text-gray-400">{t('modal.avgRate')}</p>
+              <p className="text-lg font-extrabold text-gray-900 mt-0.5">₹{avgRate.toLocaleString('en-IN')}/{t('common.qtl')}</p>
             </div>
             <div className="p-3.5 rounded-xl bg-gray-50 border border-gray-200">
-              <p className="text-[10px] uppercase font-bold text-gray-400">Completed Trades</p>
+              <p className="text-[10px] uppercase font-bold text-gray-400">{t('modal.completedTrades')}</p>
               <p className="text-lg font-extrabold text-emerald-700 mt-0.5">
                 {completedCount} / {filteredTxns.length}
               </p>
@@ -196,13 +195,13 @@ export default function TransactionReportModal({ transactions = [], userRole = '
             <table className="w-full text-left text-xs">
               <thead className="bg-gray-100 text-gray-700 font-bold uppercase tracking-wider text-[10px] border-b border-gray-200">
                 <tr>
-                  <th className="p-3">Trade Ref</th>
-                  <th className="p-3">Commodity</th>
-                  <th className="p-3 text-right">Qty</th>
-                  <th className="p-3 text-right">Agreed Rate</th>
-                  <th className="p-3 text-right">Settlement Total</th>
-                  <th className="p-3">Counterparty</th>
-                  <th className="p-3">Status</th>
+                  <th className="p-3">{t('modal.tradeRef')}</th>
+                  <th className="p-3">{t('common.crop')}</th>
+                  <th className="p-3 text-right">{t('common.quantity')}</th>
+                  <th className="p-3 text-right">{t('modal.rate')}</th>
+                  <th className="p-3 text-right">{t('common.amount')}</th>
+                  <th className="p-3">{t('modal.counterparty')}</th>
+                  <th className="p-3">{t('common.status')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">

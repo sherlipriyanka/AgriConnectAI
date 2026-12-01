@@ -7,6 +7,7 @@ import {
   ShieldCheck,
   BarChart3,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 
 const MANDI_DATA = {
   Punjab: {
@@ -55,6 +56,7 @@ const MANDI_DATA = {
 };
 
 export default function MarketInsights() {
+  const { t } = useTranslation();
   const [selectedState, setSelectedState] = useState('Punjab');
   const [compareCrop, setCompareCrop] = useState('Pusa 1121 Organic Basmati Rice');
   const [farmerAskPrice, setFarmerAskPrice] = useState('3650');
@@ -89,13 +91,13 @@ export default function MarketInsights() {
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-50 border border-green-200/60 text-xs font-bold text-[#166534] mb-2">
             <TrendingUp className="w-3.5 h-3.5" />
-            <span>Agmarknet & eNAM Benchmark Engine</span>
+            <span>{t('insights.badge')}</span>
           </div>
           <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">
-            APMC Mandi Market Intelligence
+            {t('insights.title')}
           </h1>
           <p className="text-xs sm:text-sm text-gray-600 mt-1 max-w-2xl">
-            Live commodity price discovery, wholesale arrivals, and real-time arbitrage analysis across Indian mandis.
+            {t('insights.subtitle')}
           </p>
         </div>
 
@@ -120,14 +122,14 @@ export default function MarketInsights() {
       {/* Active Mandi Notice */}
       <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="space-y-1">
-          <span className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">Monitored APMC Hub</span>
+          <span className="text-[10px] text-gray-400 uppercase font-bold tracking-wider">{t('insights.monitoredHub')}</span>
           <h3 className="text-lg font-extrabold text-[#166534]">{stateData.mandi}</h3>
-          <p className="text-xs text-gray-500">Benchmark source aligned with Agmarknet official trade returns</p>
+          <p className="text-xs text-gray-500">{t('insights.benchmarkNote')}</p>
         </div>
         <div className="flex gap-2">
           <span className="px-3 py-1.5 rounded-xl bg-green-50 text-[#166534] font-bold text-xs flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-[#22C55E]" />
-            Official Benchmark Data
+            {t('insights.officialData')}
           </span>
         </div>
       </div>
@@ -135,20 +137,20 @@ export default function MarketInsights() {
       {/* Commodity Rates Table */}
       <div className="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-xs">
         <div className="p-6 border-b border-gray-100 flex items-center justify-between">
-          <h3 className="text-base font-extrabold text-gray-900">Today's Modal Mandi Prices ({selectedState})</h3>
-          <span className="text-xs text-gray-400">Values in ₹ / Quintal</span>
+          <h3 className="text-base font-extrabold text-gray-900">{t('insights.todayPrices')} ({selectedState})</h3>
+          <span className="text-xs text-gray-400">{t('insights.valuesPerQtl')}</span>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider text-[11px] border-b border-gray-100">
               <tr>
-                <th className="p-4">Commodity & Variety</th>
-                <th className="p-4">Modal Price (₹/qtl)</th>
-                <th className="p-4">Min Price</th>
-                <th className="p-4">Max Price</th>
-                <th className="p-4">Daily Arrivals</th>
-                <th className="p-4">7-Day Trend</th>
+                <th className="p-4">{t('insights.colCommodity')}</th>
+                <th className="p-4">{t('insights.colModal')}</th>
+                <th className="p-4">{t('insights.colMin')}</th>
+                <th className="p-4">{t('insights.colMax')}</th>
+                <th className="p-4">{t('insights.colArrivals')}</th>
+                <th className="p-4">{t('insights.colTrend')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
@@ -189,16 +191,16 @@ export default function MarketInsights() {
           <div>
             <h3 className="text-base font-extrabold text-gray-900 flex items-center gap-2">
               <BarChart3 className="w-5 h-5 text-[#166534]" />
-              Price Arbitrage & Profit Margin Calculator
+              {t('insights.calcTitle')}
             </h3>
             <p className="text-xs text-gray-500 mt-1">
-              Compare your harvest asking price against local mandi modal rates to identify profit spread.
+              {t('insights.calcSub')}
             </p>
           </div>
 
           <form onSubmit={handleArbitrageCalculate} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">Crop Variety</label>
+              <label className="block text-xs font-bold text-gray-700 mb-1">{t('insights.cropVariety')}</label>
               <input
                 type="text"
                 required
@@ -209,7 +211,7 @@ export default function MarketInsights() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">Your Direct Asking Price (₹/Quintal)</label>
+              <label className="block text-xs font-bold text-gray-700 mb-1">{t('insights.directAskLabel')}</label>
               <input
                 type="number"
                 min="100"
@@ -224,22 +226,22 @@ export default function MarketInsights() {
               type="submit"
               className="w-full py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold shadow-sm transition-all"
             >
-              Analyze Arbitrage & Profit Spread
+              {t('insights.analyzeBtn')}
             </button>
           </form>
 
           {arbitrageResult && (
             <div className="p-4 rounded-2xl bg-gray-50 border border-gray-200 space-y-2 text-xs">
               <div className="flex justify-between items-center">
-                <span className="font-bold text-gray-700">Modal Benchmark:</span>
-                <span className="font-extrabold text-gray-900">₹{arbitrageResult.modal}/qtl</span>
+                <span className="font-bold text-gray-700">{t('insights.modalBenchmark')}:</span>
+                <span className="font-extrabold text-gray-900">₹{arbitrageResult.modal}/{t('common.qtl')}</span>
               </div>
               <div className="flex justify-between items-center">
-                <span className="font-bold text-gray-700">Your Direct Price:</span>
-                <span className="font-extrabold text-[#166534]">₹{arbitrageResult.ask}/qtl</span>
+                <span className="font-bold text-gray-700">{t('insights.yourDirectPrice')}:</span>
+                <span className="font-extrabold text-[#166534]">₹{arbitrageResult.ask}/{t('common.qtl')}</span>
               </div>
               <div className="flex justify-between items-center pt-2 border-t border-gray-200">
-                <span className="font-bold text-gray-700">Profit Arbitrage Spread:</span>
+                <span className="font-bold text-gray-700">{t('insights.profitSpread')}:</span>
                 <span
                   className={`font-extrabold ${
                     arbitrageResult.diff >= 0 ? 'text-[#166534]' : 'text-amber-700'
@@ -261,12 +263,12 @@ export default function MarketInsights() {
             <div>
               <h3 className="text-base font-extrabold text-gray-900 flex items-center gap-2">
                 <TrendingUp className="w-5 h-5 text-emerald-600" />
-                6-Month Predictive Price Curve
+                {t('insights.curveTitle')}
               </h3>
-              <p className="text-xs text-gray-500">Historical & AI projected trajectory</p>
+              <p className="text-xs text-gray-500">{t('insights.curveSub')}</p>
             </div>
             <span className="px-2.5 py-1 rounded-md bg-green-50 text-[10px] font-bold text-[#166534]">
-              High Confidence
+              {t('insights.highConfidence')}
             </span>
           </div>
 
@@ -309,7 +311,7 @@ export default function MarketInsights() {
           </div>
 
           <p className="text-[11px] text-gray-500 text-center">
-            *Dashed golden segment denotes next-month AI projection based on national mill demand signals.
+            {t('insights.curveNote')}
           </p>
         </div>
       </div>

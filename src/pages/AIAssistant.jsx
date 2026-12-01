@@ -11,13 +11,21 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { aiApi } from '../api/client';
-import { LANGUAGE_OPTIONS, setAppLanguage } from '../i18n';
+import { LANGUAGE_OPTIONS, getLanguageCode, setAppLanguage } from '../i18n';
 import { getAiPack, getLocalizedAiReply } from '../utils/aiLanguages';
 
+let nextMsgId = 1;
+const getNextMsgId = (prefix) => {
+  nextMsgId += 1;
+  return `${prefix}-${nextMsgId}`;
+};
+
 export default function AIAssistant() {
+  const { t, i18n } = useTranslation();
   const [searchParams] = useSearchParams();
-  const [selectedLang, setSelectedLang] = useState(() => localStorage.getItem('agri_lang') || 'en');
+  const selectedLang = getLanguageCode(i18n.resolvedLanguage || i18n.language);
   const [showAllLanguages, setShowAllLanguages] = useState(false);
 
   const langPack = getAiPack(selectedLang);
@@ -41,13 +49,12 @@ export default function AIAssistant() {
   const suggestedQuestions = langPack.suggestions;
 
   const handleLanguageChange = (newLang) => {
-    setSelectedLang(newLang);
     setAppLanguage(newLang);
     const nextPack = getAiPack(newLang);
     setMessages((prev) => [
       ...prev,
       {
-        id: `lang-${Date.now()}`,
+        id: getNextMsgId('lang'),
         sender: 'bot',
         text: nextPack.greeting,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -71,7 +78,7 @@ export default function AIAssistant() {
     if (!text.trim() || loading) return;
 
     const userMsg = {
-      id: `usr-${Date.now()}`,
+      id: getNextMsgId('usr'),
       sender: 'user',
       text,
       time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
@@ -213,13 +220,13 @@ export default function AIAssistant() {
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-green-50 border border-green-200 text-xs font-bold text-[#166534] mb-1">
             <Sparkles className="w-3.5 h-3.5 text-[#22C55E]" />
-            <span>Multilingual AI · 22 Scheduled Indian Languages</span>
+            <span>{t('ai.badge')}</span>
           </div>
           <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight">
-            AgriBot Agricultural Assistant
+            {t('ai.title')}
           </h1>
           <p className="text-xs text-gray-500">
-            Ask in English or any of the 22 Indian languages about Mandi rates, crop care, and buyer offers.
+            {t('ai.subtitle')}
           </p>
         </div>
 
@@ -242,7 +249,7 @@ export default function AIAssistant() {
             onClick={() => setShowAllLanguages(!showAllLanguages)}
             className="px-2.5 py-1.5 rounded-xl border border-green-200 bg-green-50 text-[#166534] text-xs font-bold hover:bg-green-100 shrink-0"
           >
-            {showAllLanguages ? 'Hide 22 Languages' : 'All 22 Languages'}
+            {showAllLanguages ? t('ai.hideLanguages') : t('ai.allLanguages')}
           </button>
         </div>
       </div>
@@ -251,9 +258,9 @@ export default function AIAssistant() {
       <div className="bg-white rounded-2xl p-3 border border-gray-100 shadow-2xs space-y-2">
         <div className="flex items-center justify-between text-[11px]">
           <span className="font-bold text-gray-600">
-            Active Language: <strong className="text-[#166534]">{selectedLangObj.nativeName} ({selectedLangObj.label})</strong>
+            {t('ai.activeLanguage')} <strong className="text-[#166534]">{selectedLangObj.nativeName} ({selectedLangObj.label})</strong>
           </span>
-          <span className="text-gray-400">22 Scheduled Indian Languages + English</span>
+          <span className="text-gray-400">{t('ai.supportedLabel')}</span>
         </div>
         <div className="flex flex-wrap gap-1.5">
           {(showAllLanguages ? LANGUAGE_OPTIONS : LANGUAGE_OPTIONS.slice(0, 9)).map((l) => (
@@ -276,7 +283,7 @@ export default function AIAssistant() {
               onClick={() => setShowAllLanguages(true)}
               className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-[#166534] bg-green-50 hover:bg-green-100"
             >
-              +{LANGUAGE_OPTIONS.length - 9} more languages
+              +{LANGUAGE_OPTIONS.length - 9} {t('ai.moreLanguages')}
             </button>
           )}
         </div>
@@ -285,7 +292,7 @@ export default function AIAssistant() {
       {/* Suggested Quick Questions */}
       <div className="space-y-2">
         <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-          Suggested Inquiries
+          {t('ai.suggestedTitle')}
         </span>
         <div className="flex flex-wrap gap-2">
           {suggestedQuestions.map((q) => (
@@ -374,7 +381,7 @@ export default function AIAssistant() {
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-bounce" />
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-bounce [animation-delay:0.2s]" />
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-bounce [animation-delay:0.4s]" />
-                <span className="text-[11px] text-gray-400 ml-1">Analyzing Agmarknet & agronomy models...</span>
+                <span className="text-[11px] text-gray-400 ml-1">{t('ai.analyzing')}</span>
               </div>
             </div>
           )}
@@ -385,7 +392,7 @@ export default function AIAssistant() {
         {isRecording && (
           <div className="p-2.5 bg-red-50 text-red-700 text-xs font-bold text-center flex items-center justify-center gap-2 border-t border-red-100 animate-pulse">
             <span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping" />
-            <span>Listening... Speak your crop question in your local language</span>
+            <span>{t('ai.listening')}</span>
           </div>
         )}
 

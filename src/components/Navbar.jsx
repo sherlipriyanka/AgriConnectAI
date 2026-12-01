@@ -252,7 +252,7 @@ export default function Navbar() {
                             className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-green-50 hover:text-[#166534]"
                           >
                             <FileText className="w-4 h-4 text-[#166534]" />
-                            Invoices & Reports
+                            {t('common.invoicesReports')}
                           </Link>
                           {user.role === 'farmer' && (
                             <Link
@@ -425,7 +425,7 @@ export default function Navbar() {
                   onClick={() => setMobileMenuOpen(false)}
                   className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
                 >
-                  📄 Tax Invoices & Reports
+                  📄 {t('common.invoicesReports')}
                 </Link>
                 <button
                   type="button"

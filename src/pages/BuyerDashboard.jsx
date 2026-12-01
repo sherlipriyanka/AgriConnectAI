@@ -16,6 +16,7 @@ import {
   FileText,
   Printer,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import {
   bidsApi,
   walletApi,
@@ -30,6 +31,7 @@ import InvoiceModal from '../components/InvoiceModal';
 import TransactionReportModal from '../components/TransactionReportModal';
 
 export default function BuyerDashboard() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const user = getStoredUser();
@@ -152,14 +154,14 @@ export default function BuyerDashboard() {
   };
 
   const sidebarItems = [
-    { id: 'overview', label: 'Overview', icon: <LayoutDashboard className="w-4 h-4" /> },
-    { id: 'bidding', label: 'Live Bidding', icon: <Gavel className="w-4 h-4 text-amber-500" /> },
-    { id: 'marketplace', label: 'Browse Crops', icon: <ShoppingBag className="w-4 h-4" /> },
-    { id: 'my-bids', label: 'My Offers', icon: <Gavel className="w-4 h-4" />, count: myBids.length },
-    { id: 'purchases', label: 'Purchases', icon: <Package className="w-4 h-4" />, count: transactions.length },
-    { id: 'wallet', label: 'Wallet', icon: <Wallet className="w-4 h-4 text-emerald-600" /> },
-    { id: 'market-prices', label: 'Mandi Prices', icon: <TrendingUp className="w-4 h-4" /> },
-    { id: 'profile', label: 'Profile', icon: <User className="w-4 h-4" /> },
+    { id: 'overview', label: t('buyer.overview'), icon: <LayoutDashboard className="w-4 h-4" /> },
+    { id: 'bidding', label: t('nav.bidding'), icon: <Gavel className="w-4 h-4 text-amber-500" /> },
+    { id: 'marketplace', label: t('nav.browseCrops'), icon: <ShoppingBag className="w-4 h-4" /> },
+    { id: 'my-bids', label: t('buyer.myOffers'), icon: <Gavel className="w-4 h-4" />, count: myBids.length },
+    { id: 'purchases', label: t('buyer.purchases'), icon: <Package className="w-4 h-4" />, count: transactions.length },
+    { id: 'wallet', label: t('nav.wallet'), icon: <Wallet className="w-4 h-4 text-emerald-600" /> },
+    { id: 'market-prices', label: t('nav.insights'), icon: <TrendingUp className="w-4 h-4" /> },
+    { id: 'profile', label: t('common.profile'), icon: <User className="w-4 h-4" /> },
   ];
 
   return (
@@ -177,13 +179,13 @@ export default function BuyerDashboard() {
               </h3>
               <p className="text-[11px] text-[#166534] font-semibold flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#22C55E]" />
-                Verified Commercial Buyer
+                {t('buyer.verifiedBuyer')}
               </p>
             </div>
           </div>
 
           <div className="mt-3 p-3 rounded-xl bg-green-50/80 border border-green-100 space-y-1">
-            <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">Escrow Wallet</span>
+            <span className="text-[10px] text-gray-500 font-bold uppercase tracking-wider">{t('buyer.escrowWallet')}</span>
             <p className="text-lg font-extrabold text-[#166534]">
               ₹{(wallet.balance || 350000).toLocaleString('en-IN')}
             </p>
@@ -231,7 +233,7 @@ export default function BuyerDashboard() {
             className="w-full flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-red-600 hover:bg-red-50 transition-colors"
           >
             <LogOut className="w-4 h-4" />
-            <span>Sign Out</span>
+            <span>{t('buyer.signOut')}</span>
           </button>
         </div>
       </aside>
@@ -284,14 +286,13 @@ export default function BuyerDashboard() {
             <div className="bg-gradient-to-r from-[#14532d] via-[#166534] to-[#15803d] rounded-3xl p-6 sm:p-8 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-md">
               <div className="space-y-1">
                 <span className="text-xs font-bold text-emerald-200 uppercase tracking-widest">
-                  Commercial Procurement Portal
+                  {t('buyer.portalLabel')}
                 </span>
                 <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                  Welcome, {user?.business_name || user?.full_name || 'Procurement Desk'} 🛒
+                  {t('buyer.welcome')}, {user?.business_name || user?.full_name || t('common.buyer')} 🛒
                 </h1>
                 <p className="text-xs sm:text-sm text-emerald-100 max-w-xl">
-                  Inspect origin-verified crop listings with high-resolution photos, place live counter-bids,
-                  and execute instant escrow trade settlements.
+                  {t('buyer.welcomeSub')}
                 </p>
               </div>
 
@@ -302,13 +303,13 @@ export default function BuyerDashboard() {
                   className="px-4 py-2.5 rounded-xl bg-white text-[#166534] hover:bg-emerald-50 font-bold text-xs shadow-sm flex items-center gap-1.5 transition-transform hover:scale-103"
                 >
                   <PlusCircle className="w-4 h-4" />
-                  <span>Add Money</span>
+                  <span>{t('buyer.addMoney')}</span>
                 </button>
                 <Link
                   to="/market"
                   className="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-xs border border-white/20 transition-colors"
                 >
-                  Browse Crops
+                  {t('nav.browseCrops')}
                 </Link>
               </div>
             </div>
@@ -317,40 +318,40 @@ export default function BuyerDashboard() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
               <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs">
                 <div className="flex items-center justify-between text-gray-500 mb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider">Wallet Balance</span>
+                  <span className="text-xs font-bold uppercase tracking-wider">{t('buyer.walletBalance')}</span>
                   <Wallet className="w-4 h-4 text-emerald-600" />
                 </div>
                 <p className="text-2xl sm:text-3xl font-extrabold text-[#166534]">
                   ₹{(wallet.balance || 350000).toLocaleString('en-IN')}
                 </p>
-                <p className="text-[11px] text-emerald-600 font-semibold mt-1">✓ Escrow Verified</p>
+                <p className="text-[11px] text-emerald-600 font-semibold mt-1">{t('buyer.escrowVerified')}</p>
               </div>
 
               <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs">
                 <div className="flex items-center justify-between text-gray-500 mb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider">Active Bids</span>
+                  <span className="text-xs font-bold uppercase tracking-wider">{t('buyer.activeBids')}</span>
                   <Gavel className="w-4 h-4 text-amber-500" />
                 </div>
                 <p className="text-3xl font-extrabold text-gray-900">{myBids.length}</p>
-                <p className="text-[11px] text-gray-500 mt-1">In order book</p>
+                <p className="text-[11px] text-gray-500 mt-1">{t('buyer.inOrderBook')}</p>
               </div>
 
               <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs">
                 <div className="flex items-center justify-between text-gray-500 mb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider">Won Trades</span>
+                  <span className="text-xs font-bold uppercase tracking-wider">{t('buyer.wonTrades')}</span>
                   <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                 </div>
                 <p className="text-3xl font-extrabold text-gray-900">{transactions.length}</p>
-                <p className="text-[11px] text-gray-500 mt-1">Consignments locked</p>
+                <p className="text-[11px] text-gray-500 mt-1">{t('buyer.consignmentsLocked')}</p>
               </div>
 
               <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs">
                 <div className="flex items-center justify-between text-gray-500 mb-2">
-                  <span className="text-xs font-bold uppercase tracking-wider">Available Crops</span>
+                  <span className="text-xs font-bold uppercase tracking-wider">{t('buyer.availableCrops')}</span>
                   <ShoppingBag className="w-4 h-4 text-[#166534]" />
                 </div>
                 <p className="text-3xl font-extrabold text-gray-900">{openCrops.length}</p>
-                <p className="text-[11px] text-gray-500 mt-1">Ready for bidding</p>
+                <p className="text-[11px] text-gray-500 mt-1">{t('buyer.readyForBidding')}</p>
               </div>
             </div>
 
@@ -358,11 +359,11 @@ export default function BuyerDashboard() {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h3 className="text-base font-extrabold text-gray-900">Direct Farmgate Auctions</h3>
-                  <p className="text-xs text-gray-500">Live harvests ready for counter-offers</p>
+                  <h3 className="text-base font-extrabold text-gray-900">{t('buyer.directAuctions')}</h3>
+                  <p className="text-xs text-gray-500">{t('buyer.directAuctionsSub')}</p>
                 </div>
                 <Link to="/market" className="text-xs font-bold text-[#166534] hover:underline">
-                  View Full Marketplace →
+                  {t('buyer.viewFullMarket')}
                 </Link>
               </div>
 
@@ -388,7 +389,7 @@ export default function BuyerDashboard() {
                           {crop.quality_grade || crop.quality || 'Grade A'}
                         </span>
                         <span className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-[#166534] text-white text-[10px] font-bold">
-                          LIVE
+                          {t('common.live')}
                         </span>
                       </div>
 
@@ -396,19 +397,19 @@ export default function BuyerDashboard() {
                         <div>
                           <h4 className="font-bold text-sm text-gray-900 truncate">{title}</h4>
                           <p className="text-xs text-gray-500">
-                            📍 {crop.district || 'Mandya'}, {crop.state || 'Karnataka'} · {crop.quantity} qtl
+                            📍 {crop.district || 'Mandya'}, {crop.state || 'Karnataka'} · {crop.quantity} {t('common.qtl')}
                           </p>
                         </div>
 
                         <div className="flex justify-between items-baseline pt-2 border-t border-gray-100">
-                          <span className="text-xs text-gray-500">Reserve</span>
-                          <span className="text-sm font-extrabold text-[#166534]">₹{Number(price).toLocaleString('en-IN')}/qtl</span>
+                          <span className="text-xs text-gray-500">{t('buyer.reserve')}</span>
+                          <span className="text-sm font-extrabold text-[#166534]">₹{Number(price).toLocaleString('en-IN')}/{t('common.qtl')}</span>
                         </div>
 
                         <div className="flex gap-2">
                           <input
                             type="number"
-                            placeholder="Your bid ₹/qtl"
+                            placeholder={t('buyer.bidPlaceholder')}
                             value={bidInputs[crop.id] || ''}
                             onChange={(e) => setBidInputs({ ...bidInputs, [crop.id]: e.target.value })}
                             className="flex-1 px-3 py-1.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
@@ -418,7 +419,7 @@ export default function BuyerDashboard() {
                             onClick={() => handlePlaceBid(crop)}
                             className="px-4 py-1.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white font-bold text-xs"
                           >
-                            Bid
+                            {t('buyer.bidBtn')}
                           </button>
                         </div>
                       </div>
@@ -434,22 +435,22 @@ export default function BuyerDashboard() {
         {activeTab === 'my-bids' && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-xl font-extrabold text-gray-900">My Active Bids & Counter-Offers</h2>
-              <p className="text-xs text-gray-500">Track your proposals in real time as farmers review your offers.</p>
+              <h2 className="text-xl font-extrabold text-gray-900">{t('buyer.myBidsTitle')}</h2>
+              <p className="text-xs text-gray-500">{t('buyer.myBidsSub')}</p>
             </div>
 
             {myBids.length === 0 ? (
               <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 space-y-3">
                 <Gavel className="w-10 h-10 text-amber-500 mx-auto opacity-50" />
-                <h3 className="font-bold text-gray-900">You haven't placed any bids yet</h3>
+                <h3 className="font-bold text-gray-900">{t('buyer.noBidsPlaced')}</h3>
                 <p className="text-xs text-gray-500 max-w-sm mx-auto">
-                  Browse the crop marketplace to find fresh harvest lots and submit your competitive offers.
+                  {t('buyer.noBidsPlacedHint')}
                 </p>
                 <Link
                   to="/market"
                   className="inline-block px-5 py-2.5 rounded-xl bg-[#166534] text-white text-xs font-bold"
                 >
-                  Browse Marketplace
+                  {t('buyer.browseMarket')}
                 </Link>
               </div>
             ) : (
@@ -474,26 +475,26 @@ export default function BuyerDashboard() {
                                 : 'bg-amber-100 text-amber-800'
                             }`}
                           >
-                            {b.status || 'Pending'}
+                            {t(`common.${b.status || 'pending'}`, { defaultValue: b.status || 'Pending' })}
                           </span>
-                          <span className="text-xs text-gray-400">· Placed {b.created_at || 'Recently'}</span>
+                          <span className="text-xs text-gray-400">· {b.created_at || 'Recently'}</span>
                         </div>
                         <h4 className="text-base font-bold text-gray-900">
                           {b.crop?.crop_name || b.cropName || 'Farm Crop'}
                         </h4>
                         <p className="text-xs text-gray-500">
-                          Quantity Requested: <strong>{b.quantity || b.quantity_requested || 50} quintals</strong>
+                          {t('common.quantity')}: <strong>{b.quantity || b.quantity_requested || 50} {t('common.quintals')}</strong>
                         </p>
                       </div>
 
                       <div className="text-right">
-                        <span className="text-xs text-gray-500">Your Offer</span>
+                        <span className="text-xs text-gray-500">{t('buyer.yourOffer')}</span>
                         <p className="text-2xl font-extrabold text-[#166534]">
                           ₹{(b.bid_price_per_unit || b.price_per_unit || b.price || 0).toLocaleString('en-IN')}{' '}
-                          <span className="text-xs font-normal text-gray-500">/ qtl</span>
+                          <span className="text-xs font-normal text-gray-500">{t('common.perQtl')}</span>
                         </p>
                         <p className="text-xs text-gray-600 font-semibold">
-                          Total Value: ₹{((b.bid_price_per_unit || b.price_per_unit || b.price || 0) * (b.quantity || b.quantity_requested || 50)).toLocaleString('en-IN')}
+                          {t('buyer.totalValue')}: ₹{((b.bid_price_per_unit || b.price_per_unit || b.price || 0) * (b.quantity || b.quantity_requested || 50)).toLocaleString('en-IN')}
                         </p>
                       </div>
                     </div>
@@ -509,9 +510,9 @@ export default function BuyerDashboard() {
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-xl font-extrabold text-gray-900">Won Consignments & Delivery Milestones</h2>
+                <h2 className="text-xl font-extrabold text-gray-900">{t('buyer.wonConsignments')}</h2>
                 <p className="text-xs text-gray-500">
-                  Escrow receipts, dispatch tracking, and automated APMC tax invoicing.
+                  {t('buyer.wonConsignmentsSub')}
                 </p>
               </div>
 
@@ -522,7 +523,7 @@ export default function BuyerDashboard() {
                   className="px-3.5 py-2 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
                 >
                   <FileText className="w-4 h-4" />
-                  <span>Procurement Ledger Report</span>
+                  <span>{t('buyer.ledgerReport')}</span>
                 </button>
               )}
             </div>
@@ -530,62 +531,62 @@ export default function BuyerDashboard() {
             {transactions.length === 0 ? (
               <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 space-y-3">
                 <Package className="w-10 h-10 text-gray-400 mx-auto" />
-                <h3 className="font-bold text-gray-900">No closed consignments yet</h3>
-                <p className="text-xs text-gray-500">When a farmer accepts your bid, it will appear here.</p>
+                <h3 className="font-bold text-gray-900">{t('buyer.noClosedTrades')}</h3>
+                <p className="text-xs text-gray-500">{t('buyer.noClosedTradesHint')}</p>
               </div>
             ) : (
               <div className="space-y-4">
-                {transactions.map((t) => (
-                  <div key={t.id} className="bg-white rounded-3xl p-6 border border-gray-100 shadow-xs space-y-4">
+                {transactions.map((txn) => (
+                  <div key={txn.id} className="bg-white rounded-3xl p-6 border border-gray-100 shadow-xs space-y-4">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-gray-100 pb-4 gap-2">
                       <div>
                         <span className="font-mono text-xs font-bold text-gray-500">
-                          {t.transaction_reference || t.reference_code || `TXN-${String(t.id).slice(0, 8)}`}
+                          {txn.transaction_reference || txn.reference_code || `TXN-${String(txn.id).slice(0, 8)}`}
                         </span>
                         <h4 className="text-base font-extrabold text-gray-900">
-                          {t.crop_name || t.crop?.crop_name || 'Farm Crop'} ({t.quantity} {t.unit || 'qtl'})
+                          {txn.crop_name || txn.crop?.crop_name || 'Farm Crop'} ({txn.quantity} {txn.unit || t('common.qtl')})
                         </h4>
                       </div>
                       <div className="flex items-center gap-4">
                         <div className="text-right">
-                          <span className="text-xs text-gray-500">Settled Amount</span>
+                          <span className="text-xs text-gray-500">{t('buyer.settledAmount')}</span>
                           <p className="text-xl font-extrabold text-[#166534]">
-                            ₹{Number(t.total_amount || 0).toLocaleString('en-IN')}
+                            ₹{Number(txn.total_amount || 0).toLocaleString('en-IN')}
                           </p>
                         </div>
                         <button
                           type="button"
-                          onClick={() => setSelectedInvoiceTx(t)}
+                          onClick={() => setSelectedInvoiceTx(txn)}
                           className="px-3 py-1.5 rounded-lg border border-gray-200 hover:border-emerald-600 hover:text-[#166534] text-gray-700 text-xs font-bold flex items-center gap-1.5 transition-colors"
                         >
                           <Printer className="w-3.5 h-3.5" />
-                          <span>Tax Invoice</span>
+                          <span>{t('buyer.taxInvoice')}</span>
                         </button>
                       </div>
                     </div>
 
                     <div className="grid sm:grid-cols-3 gap-4 text-xs">
                       <div>
-                        <span className="text-gray-400 font-semibold uppercase text-[10px]">Farmer Partner</span>
-                        <p className="font-bold text-gray-900 mt-0.5">{t.farmer?.full_name || 'Balwinder Singh'}</p>
-                        <p className="text-gray-500 text-[11px]">{t.farmer?.district || 'Ludhiana'}, {t.farmer?.state || 'Punjab'}</p>
+                        <span className="text-gray-400 font-semibold uppercase text-[10px]">{t('buyer.farmerPartner')}</span>
+                        <p className="font-bold text-gray-900 mt-0.5">{txn.farmer?.full_name || 'Balwinder Singh'}</p>
+                        <p className="text-gray-500 text-[11px]">{txn.farmer?.district || 'Ludhiana'}, {txn.farmer?.state || 'Punjab'}</p>
                       </div>
 
                       <div>
-                        <span className="text-gray-400 font-semibold uppercase text-[10px]">Delivery Milestone</span>
+                        <span className="text-gray-400 font-semibold uppercase text-[10px]">{t('farmer.deliveryMilestone')}</span>
                         <div className="flex items-center gap-2 mt-1">
                           <Truck className="w-4 h-4 text-blue-600" />
                           <span className="font-bold text-blue-700 uppercase text-[11px]">
-                            {t.delivery_status || 'In Transit'}
+                            {txn.delivery_status || t('admin.inTransit')}
                           </span>
                         </div>
                       </div>
 
                       <div>
-                        <span className="text-gray-400 font-semibold uppercase text-[10px]">Escrow Status</span>
+                        <span className="text-gray-400 font-semibold uppercase text-[10px]">{t('buyer.escrowStatus')}</span>
                         <p className="font-bold text-[#166534] mt-0.5 flex items-center gap-1">
                           <CheckCircle2 className="w-3.5 h-3.5" />
-                          Pre-locked & Guaranteed
+                          {t('buyer.preLocked')}
                         </p>
                       </div>
                     </div>
@@ -601,8 +602,8 @@ export default function BuyerDashboard() {
           <div className="max-w-3xl mx-auto space-y-6">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-extrabold text-gray-900">Buyer Prepaid Digital Wallet</h2>
-                <p className="text-xs text-gray-500">Advance funds ensure zero-default trade closure on accepted bids.</p>
+                <h2 className="text-xl font-extrabold text-gray-900">{t('buyer.digitalWalletTitle')}</h2>
+                <p className="text-xs text-gray-500">{t('buyer.digitalWalletSub')}</p>
               </div>
               <button
                 type="button"
@@ -610,7 +611,7 @@ export default function BuyerDashboard() {
                 className="px-4 py-2 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold flex items-center gap-1.5"
               >
                 <PlusCircle className="w-4 h-4" />
-                <span>Add Funds</span>
+                <span>{t('buyer.addFunds')}</span>
               </button>
             </div>
 
@@ -618,18 +619,17 @@ export default function BuyerDashboard() {
             <div className="bg-gradient-to-br from-[#14532d] via-[#166534] to-[#15803d] rounded-3xl p-8 text-white shadow-lg space-y-4">
               <div className="flex justify-between items-start">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-200">Available Procurement Escrow</span>
+                  <span className="text-xs font-bold uppercase tracking-wider text-emerald-200">{t('buyer.availableEscrow')}</span>
                   <p className="text-4xl sm:text-5xl font-extrabold mt-1">
                     ₹{(wallet.balance || 350000).toLocaleString('en-IN')}
                   </p>
                 </div>
                 <span className="px-3 py-1 rounded-full bg-white/15 text-xs font-bold border border-white/20">
-                  KYC Verified Account
+                  {t('buyer.kycAccount')}
                 </span>
               </div>
               <p className="text-xs text-emerald-100 max-w-md">
-                Funds are held in high-security escrow. When you place a bid and a farmer accepts,
-                funds are automatically reserved without third-party delay.
+                {t('buyer.walletDesc')}
               </p>
             </div>
 
@@ -637,10 +637,10 @@ export default function BuyerDashboard() {
             <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 space-y-1">
               <p className="font-bold flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-[#166534]" />
-                Escrow Settlement Account
+                {t('buyer.escrowAccount')}
               </p>
               <p className="text-emerald-800 text-[11px]">
-                Procurement balances are earmarked in digital escrow and automatically released upon electronic weighbridge confirmation.
+                {t('buyer.escrowAccountDesc')}
               </p>
             </div>
           </div>
@@ -650,8 +650,8 @@ export default function BuyerDashboard() {
         {activeTab === 'profile' && (
           <div className="max-w-2xl mx-auto space-y-6">
             <div>
-              <h2 className="text-xl font-extrabold text-gray-900">Corporate Procurement Profile</h2>
-              <p className="text-xs text-gray-500">Your commercial credentials verified on AgriConnect AI.</p>
+              <h2 className="text-xl font-extrabold text-gray-900">{t('buyer.profileTitle')}</h2>
+              <p className="text-xs text-gray-500">{t('buyer.profileSub')}</p>
             </div>
 
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-xs space-y-5 text-xs">
@@ -663,17 +663,17 @@ export default function BuyerDashboard() {
                   <h3 className="text-base font-bold text-gray-900">
                     {user?.business_name || user?.full_name || 'BigBasket Sourcing Hub'}
                   </h3>
-                  <p className="text-gray-500">{user?.email || 'procurement@bigbasket.com'} · Corporate Buyer</p>
+                  <p className="text-gray-500">{user?.email || 'procurement@bigbasket.com'} · {t('common.buyer')}</p>
                   <span className="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full bg-green-100 text-[#166534] text-[10px] font-bold">
                     <ShieldCheck className="w-3 h-3" />
-                    GSTIN & FSSAI License Verified
+                    {t('buyer.gstinVerified')}
                   </span>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <span className="text-gray-400 font-semibold uppercase text-[10px]">Business Type</span>
+                  <span className="text-gray-400 font-semibold uppercase text-[10px]">{t('buyer.businessType')}</span>
                   <p className="font-bold text-gray-900 text-sm mt-0.5">E-Commerce Retail & Supermarket Chain</p>
                 </div>
                 <div>
@@ -681,11 +681,11 @@ export default function BuyerDashboard() {
                   <p className="font-bold text-gray-900 text-sm mt-0.5">29AAAAA0000A1Z5</p>
                 </div>
                 <div>
-                  <span className="text-gray-400 font-semibold uppercase text-[10px]">Procurement Hub</span>
+                  <span className="text-gray-400 font-semibold uppercase text-[10px]">{t('buyer.procurementHub')}</span>
                   <p className="font-bold text-gray-900 text-sm mt-0.5">Whitefield, Bengaluru, Karnataka</p>
                 </div>
                 <div>
-                  <span className="text-gray-400 font-semibold uppercase text-[10px]">Target Commodities</span>
+                  <span className="text-gray-400 font-semibold uppercase text-[10px]">{t('buyer.targetCommodities')}</span>
                   <p className="font-bold text-gray-900 text-sm mt-0.5">Basmati Rice, Wheat, Onions, Cherry Tomatoes</p>
                 </div>
               </div>
@@ -700,8 +700,8 @@ export default function BuyerDashboard() {
           <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-6 shadow-2xl animate-in zoom-in-95 duration-150">
             <div className="flex justify-between items-center border-b border-gray-100 pb-3">
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Add Sandbox Funds</h3>
-                <p className="text-xs text-gray-500">Instant test wallet top-up</p>
+                <h3 className="text-lg font-bold text-gray-900">{t('buyer.addSandboxFunds')}</h3>
+                <p className="text-xs text-gray-500">{t('buyer.instantTopUp')}</p>
               </div>
               <button
                 type="button"
@@ -714,7 +714,7 @@ export default function BuyerDashboard() {
 
             <form onSubmit={handleDepositSubmit} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-2">Preset Quick Top-Ups</label>
+                <label className="block text-xs font-bold text-gray-700 mb-2">{t('buyer.presetAmounts')}</label>
                 <div className="grid grid-cols-2 gap-2">
                   {[25000, 50000, 100000, 250000].map((amt) => (
                     <button
@@ -734,7 +734,7 @@ export default function BuyerDashboard() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Custom Amount (₹)</label>
+                <label className="block text-xs font-bold text-gray-700 mb-1">{t('buyer.customAmount')}</label>
                 <input
                   type="number"
                   min="1000"
@@ -746,15 +746,15 @@ export default function BuyerDashboard() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Simulated Method</label>
+                <label className="block text-xs font-bold text-gray-700 mb-1">{t('buyer.simulatedMethod')}</label>
                 <select
                   value={paymentMethod}
                   onChange={(e) => setPaymentMethod(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
                 >
-                  <option value="UPI">UPI (Instant Simulation)</option>
-                  <option value="NetBanking">Corporate NetBanking</option>
-                  <option value="Card">Corporate Debit Card</option>
+                  <option value="UPI">UPI</option>
+                  <option value="NetBanking">NetBanking</option>
+                  <option value="Card">Debit Card</option>
                 </select>
               </div>
 
@@ -764,7 +764,7 @@ export default function BuyerDashboard() {
                   disabled={depositLoading}
                   className="w-full py-3 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold shadow transition-all disabled:opacity-60"
                 >
-                  {depositLoading ? 'Simulating Settlement...' : `Top-Up ₹${Number(depositAmount).toLocaleString('en-IN')}`}
+                  {depositLoading ? t('buyer.simulating') : `${t('buyer.topUp')} ₹${Number(depositAmount).toLocaleString('en-IN')}`}
                 </button>
               </div>
             </form>

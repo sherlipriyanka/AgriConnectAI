@@ -22,6 +22,7 @@ import {
   UserPlus,
   RefreshCw,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import {
   authApi,
   cropsApi,
@@ -37,6 +38,7 @@ import {
 import InvoiceModal from '../components/InvoiceModal';
 
 export default function Admin() {
+  const { t } = useTranslation();
   const [adminUser, setAdminUser] = useState(() => (isAuthenticated() ? getStoredUser() : null));
   const [adminEmail, setAdminEmail] = useState('');
   const [adminPassword, setAdminPassword] = useState('');
@@ -221,24 +223,24 @@ export default function Admin() {
             <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center mx-auto">
               <ShieldCheck className="w-7 h-7 text-[#86efac]" />
             </div>
-            <h1 className="text-xl font-extrabold tracking-tight">AgriConnect AI Admin Portal</h1>
-            <p className="text-xs text-emerald-100">Separate Administrator Oversight & Control Console</p>
+            <h1 className="text-xl font-extrabold tracking-tight">{t('admin.portalTitle')}</h1>
+            <p className="text-xs text-emerald-100">{t('admin.portalSub')}</p>
           </div>
 
           <div className="p-6 sm:p-8 space-y-5">
             {adminUser && adminUser.role !== 'admin' && (
               <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
                 <p className="font-bold">
-                  Signed in as {adminUser.full_name || adminUser.name} ({adminUser.role}).
+                  {t('admin.signedInAs')} {adminUser.full_name || adminUser.name} ({adminUser.role}).
                 </p>
                 <p className="text-[11px]">
-                  This Admin Portal is separate from Farmer and Buyer accounts. Sign in with an administrator account below, or return to your portal.
+                  {t('admin.separateNote')}
                 </p>
                 <Link
                   to={adminUser.role === 'buyer' ? '/buyer' : '/farmer'}
                   className="inline-block px-3 py-1.5 rounded-lg bg-[#166534] text-white font-bold text-[11px]"
                 >
-                  Return to {adminUser.role === 'buyer' ? 'Buyer' : 'Farmer'} Portal
+                  {t('admin.returnPortal')}
                 </Link>
               </div>
             )}
@@ -252,7 +254,7 @@ export default function Admin() {
 
             <form onSubmit={handleAdminLogin} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Administrator Email</label>
+                <label className="block text-xs font-bold text-gray-700 mb-1">{t('admin.adminEmail')}</label>
                 <div className="relative">
                   <Mail className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
                   <input
@@ -267,7 +269,7 @@ export default function Admin() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Password</label>
+                <label className="block text-xs font-bold text-gray-700 mb-1">{t('common.password')}</label>
                 <div className="relative">
                   <Lock className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
                   <input
@@ -293,7 +295,7 @@ export default function Admin() {
                 disabled={authLoading}
                 className="w-full py-3 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white font-bold text-xs shadow-sm transition-colors disabled:opacity-60"
               >
-                {authLoading ? 'Signing in...' : 'Sign In to Admin Portal'}
+                {authLoading ? t('admin.signingIn') : t('admin.signInBtn')}
               </button>
             </form>
           </div>
@@ -467,11 +469,11 @@ export default function Admin() {
   const totalFinancialClearing = transactions.reduce((sum, t) => sum + Number(t.total_amount || 0), 0);
 
   const navItems = [
-    { id: 'overview', label: 'Overview', icon: <TrendingUp className="w-4 h-4" /> },
-    { id: 'users', label: 'Control Farmers & Buyers', icon: <Users className="w-4 h-4" />, count: activeUsers.length },
-    { id: 'listings', label: 'Manage Crops', icon: <Sprout className="w-4 h-4" />, count: listings.length },
-    { id: 'bids', label: 'Monitor Bids', icon: <Gavel className="w-4 h-4" />, count: bids.length },
-    { id: 'transactions', label: 'Sales & Delivery Control', icon: <History className="w-4 h-4" />, count: transactions.length },
+    { id: 'overview', label: t('admin.tabOverview'), icon: <TrendingUp className="w-4 h-4" /> },
+    { id: 'users', label: t('admin.tabUsers'), icon: <Users className="w-4 h-4" />, count: activeUsers.length },
+    { id: 'listings', label: t('admin.tabListings'), icon: <Sprout className="w-4 h-4" />, count: listings.length },
+    { id: 'bids', label: t('admin.tabBids'), icon: <Gavel className="w-4 h-4" />, count: bids.length },
+    { id: 'transactions', label: t('admin.tabSales'), icon: <History className="w-4 h-4" />, count: transactions.length },
   ];
 
   return (
@@ -481,13 +483,13 @@ export default function Admin() {
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-[#166534] text-xs font-bold mb-1">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>Administrator Control Portal</span>
+            <span>{t('admin.consoleBadge')}</span>
           </div>
           <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight">
-            AgriConnect AI Admin Desk
+            {t('admin.deskTitle')}
           </h1>
           <p className="text-xs text-gray-500">
-            Verify, suspend, or add Farmers and Buyers, moderate crop listings, and control trade deliveries.
+            {t('admin.deskSub')}
           </p>
         </div>
 
@@ -497,7 +499,7 @@ export default function Admin() {
             <Search className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
             <input
               type="text"
-              placeholder="Search farmers, buyers, crops..."
+              placeholder={t('admin.searchPlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
@@ -507,10 +509,10 @@ export default function Admin() {
             type="button"
             onClick={loadAdminData}
             className="px-3 py-2.5 rounded-xl border border-gray-200 bg-white hover:bg-gray-50 text-gray-700 text-xs font-bold flex items-center gap-1.5 shrink-0"
-            title="Refresh live data"
+            title={t('admin.sync')}
           >
             <RefreshCw className={`w-4 h-4 ${syncing ? 'animate-spin text-[#166534]' : ''}`} />
-            <span className="hidden md:inline">Sync</span>
+            <span className="hidden md:inline">{t('admin.sync')}</span>
           </button>
           <button
             type="button"
@@ -518,7 +520,7 @@ export default function Admin() {
             className="px-3.5 py-2.5 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-600 text-xs font-bold flex items-center gap-1.5 shrink-0"
           >
             <LogOut className="w-4 h-4" />
-            <span>Log Out</span>
+            <span>{t('nav.logout')}</span>
           </button>
         </div>
       </div>
@@ -581,9 +583,9 @@ export default function Admin() {
                 }}
                 className="text-left bg-white p-5 rounded-2xl border border-gray-200 hover:border-[#166534] shadow-xs transition-colors"
               >
-                <span className="text-[10px] uppercase font-bold text-gray-400">Registered Farmers</span>
+                <span className="text-[10px] uppercase font-bold text-gray-400">{t('admin.regFarmers')}</span>
                 <p className="text-2xl font-extrabold text-[#166534] mt-1">{farmerCount}</p>
-                <p className="text-[11px] text-gray-500 mt-0.5">Click to control farmers →</p>
+                <p className="text-[11px] text-gray-500 mt-0.5">{t('admin.clickFarmers')}</p>
               </button>
 
               <button
@@ -594,9 +596,9 @@ export default function Admin() {
                 }}
                 className="text-left bg-white p-5 rounded-2xl border border-gray-200 hover:border-amber-400 shadow-xs transition-colors"
               >
-                <span className="text-[10px] uppercase font-bold text-gray-400">Registered Buyers</span>
+                <span className="text-[10px] uppercase font-bold text-gray-400">{t('admin.regBuyers')}</span>
                 <p className="text-2xl font-extrabold text-amber-700 mt-1">{buyerCount}</p>
-                <p className="text-[11px] text-gray-500 mt-0.5">Click to control buyers →</p>
+                <p className="text-[11px] text-gray-500 mt-0.5">{t('admin.clickBuyers')}</p>
               </button>
 
               <button
@@ -604,10 +606,10 @@ export default function Admin() {
                 onClick={() => setActiveTab('listings')}
                 className="text-left bg-white p-5 rounded-2xl border border-gray-200 hover:border-[#166534] shadow-xs transition-colors"
               >
-                <span className="text-[10px] uppercase font-bold text-gray-400">Crop Listings</span>
-                <p className="text-2xl font-extrabold text-gray-900 mt-1">{listings.length} Lots</p>
+                <span className="text-[10px] uppercase font-bold text-gray-400">{t('admin.cropListings')}</span>
+                <p className="text-2xl font-extrabold text-gray-900 mt-1">{listings.length} {t('admin.lots')}</p>
                 <p className="text-[11px] text-emerald-700 font-semibold mt-0.5">
-                  {listings.filter((l) => l.status !== 'sold').length} currently open
+                  {listings.filter((l) => l.status !== 'sold').length} {t('admin.currentlyOpen')}
                 </p>
               </button>
 
@@ -616,11 +618,11 @@ export default function Admin() {
                 onClick={() => setActiveTab('transactions')}
                 className="text-left bg-white p-5 rounded-2xl border border-gray-200 hover:border-[#166534] shadow-xs transition-colors"
               >
-                <span className="text-[10px] uppercase font-bold text-gray-400">Completed Sales</span>
+                <span className="text-[10px] uppercase font-bold text-gray-400">{t('admin.completedSales')}</span>
                 <p className="text-2xl font-extrabold text-[#166534] mt-1">
                   ₹{totalFinancialClearing.toLocaleString('en-IN')}
                 </p>
-                <p className="text-[11px] text-gray-500 mt-0.5">{totalVolumeTraded} qtl settled</p>
+                <p className="text-[11px] text-gray-500 mt-0.5">{totalVolumeTraded} {t('admin.settled')}</p>
               </button>
             </div>
 
@@ -628,9 +630,9 @@ export default function Admin() {
             <div className="p-6 rounded-3xl bg-white border border-gray-200 shadow-xs space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-extrabold text-sm text-gray-900">Quick Farmer & Buyer Controls</h3>
+                  <h3 className="font-extrabold text-sm text-gray-900">{t('admin.quickControls')}</h3>
                   <p className="text-xs text-gray-500">
-                    Manage participant verification, account access, crop visibility, and trade fulfillment.
+                    {t('admin.quickControlsSub')}
                   </p>
                 </div>
                 <button
@@ -639,26 +641,26 @@ export default function Admin() {
                   className="px-4 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold flex items-center gap-1.5 self-start"
                 >
                   <UserPlus className="w-4 h-4" />
-                  <span>+ Add Farmer or Buyer</span>
+                  <span>{t('admin.addParticipantBtn')}</span>
                 </button>
               </div>
               <div className="grid sm:grid-cols-3 gap-4 text-xs">
                 <div className="p-4 rounded-xl bg-gray-50 border border-gray-100">
-                  <p className="font-bold text-gray-900">Account Access Control</p>
+                  <p className="font-bold text-gray-900">{t('admin.ctrlAccessTitle')}</p>
                   <p className="text-gray-500 text-[11px] mt-1">
-                    Verify KYC badges or suspend non-compliant Farmers and Buyers immediately.
+                    {t('admin.ctrlAccessDesc')}
                   </p>
                 </div>
                 <div className="p-4 rounded-xl bg-gray-50 border border-gray-100">
-                  <p className="font-bold text-gray-900">Listing Moderation</p>
+                  <p className="font-bold text-gray-900">{t('admin.ctrlModTitle')}</p>
                   <p className="text-gray-500 text-[11px] mt-1">
-                    Hide or restore any crop listing across the Buyer Marketplace.
+                    {t('admin.ctrlModDesc')}
                   </p>
                 </div>
                 <div className="p-4 rounded-xl bg-gray-50 border border-gray-100">
-                  <p className="font-bold text-gray-900">Delivery & Invoice Oversight</p>
+                  <p className="font-bold text-gray-900">{t('admin.ctrlDeliveryTitle')}</p>
                   <p className="text-gray-500 text-[11px] mt-1">
-                    Update transaction delivery status (Pending, In Transit, Delivered) and audit bills.
+                    {t('admin.ctrlDeliveryDesc')}
                   </p>
                 </div>
               </div>
@@ -672,9 +674,9 @@ export default function Admin() {
             <div className="p-5 border-b border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2">
                 {[
-                  { id: 'all', label: `All (${activeUsers.length})` },
-                  { id: 'farmer', label: `🌾 Farmers (${farmerCount})` },
-                  { id: 'buyer', label: `🛒 Buyers (${buyerCount})` },
+                  { id: 'all', label: `${t('common.all')} (${activeUsers.length})` },
+                  { id: 'farmer', label: `🌾 ${t('admin.farmersLabel')} (${farmerCount})` },
+                  { id: 'buyer', label: `🛒 ${t('admin.buyersLabel')} (${buyerCount})` },
                 ].map((f) => (
                   <button
                     key={f.id}
@@ -697,7 +699,7 @@ export default function Admin() {
                 className="px-4 py-2 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold flex items-center gap-1.5 self-start sm:self-auto"
               >
                 <UserPlus className="w-4 h-4" />
-                <span>Add Farmer / Buyer</span>
+                <span>{t('admin.addUserBtn')}</span>
               </button>
             </div>
 
@@ -705,20 +707,20 @@ export default function Admin() {
               <table className="w-full text-left text-xs">
                 <thead className="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider text-[10px] border-b border-gray-100">
                   <tr>
-                    <th className="p-4">Name & Entity</th>
-                    <th className="p-4">Role</th>
-                    <th className="p-4">Phone / Contact</th>
-                    <th className="p-4">Location</th>
-                    <th className="p-4">KYC Verification</th>
-                    <th className="p-4">Account Access</th>
-                    <th className="p-4 text-right">Controls</th>
+                    <th className="p-4">{t('admin.colNameEntity')}</th>
+                    <th className="p-4">{t('admin.colRole')}</th>
+                    <th className="p-4">{t('admin.colContact')}</th>
+                    <th className="p-4">{t('common.location')}</th>
+                    <th className="p-4">{t('admin.colKyc')}</th>
+                    <th className="p-4">{t('admin.colAccess')}</th>
+                    <th className="p-4 text-right">{t('admin.colControls')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {filteredUsers.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="p-8 text-center text-gray-500">
-                        No matching farmers or buyers found.
+                        {t('admin.noUsers')}
                       </td>
                     </tr>
                   ) : (
@@ -742,7 +744,7 @@ export default function Admin() {
                                   : 'bg-amber-100 text-amber-900'
                               }`}
                             >
-                              {u.role === 'farmer' ? '🌾 Farmer' : '🛒 Buyer'}
+                              {u.role === 'farmer' ? `🌾 ${t('common.farmer')}` : `🛒 ${t('common.buyer')}`}
                             </span>
                           </td>
                           <td className="p-4 font-mono text-gray-700">{u.phone}</td>
@@ -758,7 +760,7 @@ export default function Admin() {
                               }`}
                             >
                               {verified ? <CheckCircle2 className="w-3 h-3 text-emerald-600" /> : <XCircle className="w-3 h-3" />}
-                              {verified ? 'Verified' : 'Unverified'}
+                              {verified ? t('common.verified') : t('common.unverified')}
                             </button>
                           </td>
                           <td className="p-4">
@@ -767,7 +769,7 @@ export default function Admin() {
                                 blocked ? 'bg-red-100 text-red-700' : 'bg-green-50 text-[#166534]'
                               }`}
                             >
-                              {blocked ? 'Suspended' : 'Active'}
+                              {blocked ? t('common.suspended') : t('common.active')}
                             </span>
                           </td>
                           <td className="p-4 text-right space-x-1.5 whitespace-nowrap">
@@ -776,7 +778,7 @@ export default function Admin() {
                               onClick={() => setSelectedParticipant(u)}
                               className="px-2.5 py-1 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-700 text-[11px] font-bold"
                             >
-                              Details
+                              {t('common.details')}
                             </button>
                             <button
                               type="button"
@@ -788,7 +790,7 @@ export default function Admin() {
                               }`}
                             >
                               <Ban className="w-3 h-3" />
-                              <span>{blocked ? 'Activate' : 'Suspend'}</span>
+                              <span>{blocked ? t('admin.activate') : t('admin.suspend')}</span>
                             </button>
                             <button
                               type="button"
@@ -813,20 +815,20 @@ export default function Admin() {
         {activeTab === 'listings' && (
           <div className="bg-white rounded-3xl overflow-hidden border border-gray-200 shadow-xs">
             <div className="p-5 border-b border-gray-100 flex justify-between items-center">
-              <h3 className="font-extrabold text-sm text-gray-900">Moderate Farmer Crop Listings</h3>
-              <span className="text-xs text-gray-500">{filteredListings.length} lots</span>
+              <h3 className="font-extrabold text-sm text-gray-900">{t('admin.moderateTitle')}</h3>
+              <span className="text-xs text-gray-500">{filteredListings.length} {t('admin.lots')}</span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider text-[10px] border-b border-gray-100">
                   <tr>
-                    <th className="p-4">Crop Name</th>
-                    <th className="p-4">Farmer</th>
-                    <th className="p-4">Location</th>
-                    <th className="p-4 text-right">Quantity</th>
-                    <th className="p-4 text-right">Asking Price</th>
-                    <th className="p-4">Status</th>
-                    <th className="p-4 text-right">Control</th>
+                    <th className="p-4">{t('farmer.cropName')}</th>
+                    <th className="p-4">{t('common.farmer')}</th>
+                    <th className="p-4">{t('common.location')}</th>
+                    <th className="p-4 text-right">{t('common.quantity')}</th>
+                    <th className="p-4 text-right">{t('farmer.askingPrice')}</th>
+                    <th className="p-4">{t('common.status')}</th>
+                    <th className="p-4 text-right">{t('common.actions')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
@@ -835,15 +837,15 @@ export default function Admin() {
                     return (
                       <tr key={l.id} className={`transition-colors ${hidden ? 'bg-red-50/40 opacity-75' : 'hover:bg-gray-50/60'}`}>
                         <td className="p-4 font-bold text-gray-900">{l.crop_name}</td>
-                        <td className="p-4 text-gray-700">{l.farmer?.full_name || l.farmer_name || 'Farmer'}</td>
+                        <td className="p-4 text-gray-700">{l.farmer?.full_name || l.farmer_name || t('common.farmer')}</td>
                         <td className="p-4 text-gray-600">{l.district}, {l.state}</td>
-                        <td className="p-4 text-right font-semibold">{l.quantity} {l.unit || 'qtl'}</td>
+                        <td className="p-4 text-right font-semibold">{l.quantity} {l.unit || t('common.qtl')}</td>
                         <td className="p-4 text-right font-extrabold text-[#166534]">
-                          ₹{Number(l.expected_price_per_unit || 0).toLocaleString('en-IN')}/qtl
+                          ₹{Number(l.expected_price_per_unit || 0).toLocaleString('en-IN')}/{t('common.qtl')}
                         </td>
                         <td className="p-4">
                           <span className={`px-2 py-0.5 rounded font-bold text-[10px] uppercase ${hidden ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-800'}`}>
-                            {hidden ? 'Hidden by Admin' : l.status || 'available'}
+                            {hidden ? t('admin.hiddenByAdmin') : l.status || t('common.active')}
                           </span>
                         </td>
                         <td className="p-4 text-right">
@@ -856,7 +858,7 @@ export default function Admin() {
                                 : 'border border-rose-200 text-rose-600 hover:bg-rose-50'
                             }`}
                           >
-                            {hidden ? 'Restore' : 'Hide Lot'}
+                            {hidden ? t('admin.restore') : t('admin.hideLot')}
                           </button>
                         </td>
                       </tr>
@@ -872,39 +874,39 @@ export default function Admin() {
         {activeTab === 'bids' && (
           <div className="bg-white rounded-3xl overflow-hidden border border-gray-200 shadow-xs">
             <div className="p-5 border-b border-gray-100 flex justify-between items-center">
-              <h3 className="font-extrabold text-sm text-gray-900">Buyer Bids Across Platform</h3>
-              <span className="text-xs text-gray-500">{filteredBids.length} bids</span>
+              <h3 className="font-extrabold text-sm text-gray-900">{t('admin.bidsPlatformTitle')}</h3>
+              <span className="text-xs text-gray-500">{filteredBids.length}</span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider text-[10px] border-b border-gray-100">
                   <tr>
-                    <th className="p-4">Crop</th>
-                    <th className="p-4">Buyer</th>
-                    <th className="p-4 text-right">Offered Price</th>
-                    <th className="p-4 text-right">Quantity</th>
-                    <th className="p-4">Notes</th>
-                    <th className="p-4">Status</th>
+                    <th className="p-4">{t('common.crop')}</th>
+                    <th className="p-4">{t('common.buyer')}</th>
+                    <th className="p-4 text-right">{t('farmer.offeredPrice')}</th>
+                    <th className="p-4 text-right">{t('common.quantity')}</th>
+                    <th className="p-4">{t('common.location')}</th>
+                    <th className="p-4">{t('common.status')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {filteredBids.length === 0 ? (
                     <tr>
                       <td colSpan={6} className="p-8 text-center text-gray-500">
-                        No buyer bids recorded yet.
+                        {t('admin.noBids')}
                       </td>
                     </tr>
                   ) : (
                     filteredBids.map((b) => (
                       <tr key={b.id} className="hover:bg-gray-50/60 transition-colors">
-                        <td className="p-4 font-bold text-gray-900">{b.crop?.crop_name || b.crop_name || 'Crop'}</td>
+                        <td className="p-4 font-bold text-gray-900">{b.crop?.crop_name || b.crop_name || t('common.crop')}</td>
                         <td className="p-4 text-gray-800 font-medium">
-                          {b.buyer?.business_name || b.buyer?.full_name || b.buyer_name || 'Buyer'}
+                          {b.buyer?.business_name || b.buyer?.full_name || b.buyer_name || t('common.buyer')}
                         </td>
                         <td className="p-4 text-right font-extrabold text-[#166534]">
-                          ₹{Number(b.bid_price_per_unit ?? b.price_offered ?? 0).toLocaleString('en-IN')}/qtl
+                          ₹{Number(b.bid_price_per_unit ?? b.price_offered ?? 0).toLocaleString('en-IN')}/{t('common.qtl')}
                         </td>
-                        <td className="p-4 text-right font-semibold">{b.quantity ?? b.quantity_requested ?? 0} qtl</td>
+                        <td className="p-4 text-right font-semibold">{b.quantity ?? b.quantity_requested ?? 0} {t('common.qtl')}</td>
                         <td className="p-4 text-gray-600">{b.delivery_requirements || b.delivery_location || '—'}</td>
                         <td className="p-4">
                           <span
@@ -916,7 +918,7 @@ export default function Admin() {
                                 : 'bg-amber-100 text-amber-900'
                             }`}
                           >
-                            {b.status}
+                            {t(`common.${b.status || 'pending'}`, { defaultValue: b.status })}
                           </span>
                         </td>
                       </tr>
@@ -932,27 +934,27 @@ export default function Admin() {
         {activeTab === 'transactions' && (
           <div className="bg-white rounded-3xl overflow-hidden border border-gray-200 shadow-xs">
             <div className="p-5 border-b border-gray-100 flex justify-between items-center">
-              <h3 className="font-extrabold text-sm text-gray-900">Sales, Delivery Control & Invoices</h3>
-              <span className="text-xs text-gray-500">{filteredTransactions.length} executed trades</span>
+              <h3 className="font-extrabold text-sm text-gray-900">{t('admin.salesDeliveryTitle')}</h3>
+              <span className="text-xs text-gray-500">{filteredTransactions.length}</span>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead className="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider text-[10px] border-b border-gray-100">
                   <tr>
-                    <th className="p-4">Reference</th>
-                    <th className="p-4">Commodity</th>
-                    <th className="p-4">Farmer</th>
-                    <th className="p-4">Buyer</th>
-                    <th className="p-4 text-right">Amount</th>
-                    <th className="p-4">Delivery Control</th>
-                    <th className="p-4 text-right">Invoice</th>
+                    <th className="p-4">{t('common.reference')}</th>
+                    <th className="p-4">{t('common.crop')}</th>
+                    <th className="p-4">{t('common.farmer')}</th>
+                    <th className="p-4">{t('common.buyer')}</th>
+                    <th className="p-4 text-right">{t('common.amount')}</th>
+                    <th className="p-4">{t('farmer.deliveryMilestone')}</th>
+                    <th className="p-4 text-right">{t('farmer.invoice')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
                   {filteredTransactions.length === 0 ? (
                     <tr>
                       <td colSpan={7} className="p-8 text-center text-gray-500">
-                        No completed sales yet.
+                        {t('admin.noSales')}
                       </td>
                     </tr>
                   ) : (
@@ -962,11 +964,11 @@ export default function Admin() {
                           {tx.transaction_reference || `TXN-${tx.id}`}
                         </td>
                         <td className="p-4 font-bold text-gray-900">
-                          {tx.crop_name} ({tx.quantity} {tx.unit || 'qtl'})
+                          {tx.crop_name} ({tx.quantity} {tx.unit || t('common.qtl')})
                         </td>
-                        <td className="p-4 text-gray-700">{tx.farmer?.full_name || tx.farmerName || 'Farmer'}</td>
+                        <td className="p-4 text-gray-700">{tx.farmer?.full_name || tx.farmerName || t('common.farmer')}</td>
                         <td className="p-4 text-gray-700">
-                          {tx.buyer?.business_name || tx.buyer?.full_name || tx.buyerName || 'Buyer'}
+                          {tx.buyer?.business_name || tx.buyer?.full_name || tx.buyerName || t('common.buyer')}
                         </td>
                         <td className="p-4 text-right font-extrabold text-[#166534]">
                           ₹{Number(tx.total_amount || 0).toLocaleString('en-IN')}
@@ -977,10 +979,10 @@ export default function Admin() {
                             onChange={(e) => handleDeliveryUpdate(tx.id, e.target.value)}
                             className="px-2.5 py-1 rounded-lg border border-gray-200 bg-white text-xs font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#166534]"
                           >
-                            <option value="pending">Pending Pickup</option>
-                            <option value="in_transit">In Transit</option>
-                            <option value="delivered">Delivered</option>
-                            <option value="cancelled">Cancelled</option>
+                            <option value="pending">{t('admin.pendingPickup')}</option>
+                            <option value="in_transit">{t('admin.inTransit')}</option>
+                            <option value="delivered">{t('admin.delivered')}</option>
+                            <option value="cancelled">{t('admin.cancelled')}</option>
                           </select>
                         </td>
                         <td className="p-4 text-right">
@@ -990,7 +992,7 @@ export default function Admin() {
                             className="px-2.5 py-1 rounded-lg border border-gray-200 text-gray-700 hover:border-[#166534] hover:text-[#166534] text-xs font-bold inline-flex items-center gap-1 transition-colors"
                           >
                             <FileText className="w-3.5 h-3.5" />
-                            <span>Invoice</span>
+                            <span>{t('farmer.invoice')}</span>
                           </button>
                         </td>
                       </tr>
@@ -1008,7 +1010,7 @@ export default function Admin() {
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 space-y-5 shadow-2xl">
             <div className="flex justify-between items-center border-b border-gray-100 pb-3">
-              <h3 className="font-extrabold text-base text-gray-900">Add New Farmer or Buyer</h3>
+              <h3 className="font-extrabold text-base text-gray-900">{t('admin.modalAddTitle')}</h3>
               <button type="button" onClick={() => setCreateOpen(false)} className="text-gray-400 hover:text-gray-600 font-bold">
                 ✕
               </button>
@@ -1016,19 +1018,19 @@ export default function Admin() {
 
             <form onSubmit={handleCreateAccount} className="space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Account Role</label>
+                <label className="block font-bold text-gray-700 mb-1">{t('admin.accountRole')}</label>
                 <select
                   value={newAccount.role}
                   onChange={(e) => setNewAccount({ ...newAccount, role: e.target.value })}
                   className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-white font-bold"
                 >
-                  <option value="farmer">🌾 Farmer (Producer)</option>
-                  <option value="buyer">🛒 Buyer (Commercial Purchaser)</option>
+                  <option value="farmer">🌾 {t('common.farmer')}</option>
+                  <option value="buyer">🛒 {t('common.buyer')}</option>
                 </select>
               </div>
 
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Full Name</label>
+                <label className="block font-bold text-gray-700 mb-1">{t('common.fullName')}</label>
                 <input
                   type="text"
                   required
@@ -1040,7 +1042,7 @@ export default function Admin() {
 
               {newAccount.role === 'buyer' && (
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Business Name</label>
+                  <label className="block font-bold text-gray-700 mb-1">{t('admin.businessName')}</label>
                   <input
                     type="text"
                     value={newAccount.business_name}
@@ -1052,7 +1054,7 @@ export default function Admin() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Email</label>
+                  <label className="block font-bold text-gray-700 mb-1">{t('common.email')}</label>
                   <input
                     type="email"
                     required
@@ -1062,7 +1064,7 @@ export default function Admin() {
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">Phone (10 digits)</label>
+                  <label className="block font-bold text-gray-700 mb-1">{t('common.phone')}</label>
                   <input
                     type="tel"
                     required
@@ -1075,7 +1077,7 @@ export default function Admin() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">State</label>
+                  <label className="block font-bold text-gray-700 mb-1">{t('common.state')}</label>
                   <input
                     type="text"
                     value={newAccount.state}
@@ -1084,7 +1086,7 @@ export default function Admin() {
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-gray-700 mb-1">District</label>
+                  <label className="block font-bold text-gray-700 mb-1">{t('common.district')}</label>
                   <input
                     type="text"
                     value={newAccount.district}
@@ -1095,7 +1097,7 @@ export default function Admin() {
               </div>
 
               <div>
-                <label className="block font-bold text-gray-700 mb-1">Password</label>
+                <label className="block font-bold text-gray-700 mb-1">{t('common.password')}</label>
                 <input
                   type="text"
                   required
@@ -1108,10 +1110,10 @@ export default function Admin() {
 
               <div className="flex justify-end gap-2 pt-2">
                 <button type="button" onClick={() => setCreateOpen(false)} className="px-4 py-2 rounded-xl border border-gray-200 font-bold">
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button type="submit" disabled={createLoading} className="px-5 py-2 rounded-xl bg-[#166534] text-white font-bold">
-                  {createLoading ? 'Creating...' : 'Create Account'}
+                  {createLoading ? t('admin.creating') : t('admin.createAccount')}
                 </button>
               </div>
             </form>
@@ -1126,7 +1128,7 @@ export default function Admin() {
             <div className="flex justify-between items-start border-b border-gray-100 pb-3">
               <div>
                 <span className="px-2 py-0.5 rounded bg-green-100 text-[#166534] font-bold uppercase text-[10px]">
-                  {selectedParticipant.role}
+                  {selectedParticipant.role === 'farmer' ? t('common.farmer') : t('common.buyer')}
                 </span>
                 <h3 className="text-lg font-extrabold text-gray-900 mt-1">{selectedParticipant.full_name}</h3>
                 <p className="text-gray-500">
@@ -1141,15 +1143,15 @@ export default function Admin() {
             {selectedParticipant.role === 'farmer' ? (
               <div className="space-y-2">
                 <p className="font-bold text-gray-800">
-                  Crops Listed ({listings.filter((l) => String(l.farmer_id || l.farmer?.id) === String(selectedParticipant.id)).length})
+                  {t('admin.cropsListedCount')} ({listings.filter((l) => String(l.farmer_id || l.farmer?.id) === String(selectedParticipant.id)).length})
                 </p>
                 <div className="max-h-40 overflow-y-auto space-y-1.5">
                   {listings
                     .filter((l) => String(l.farmer_id || l.farmer?.id) === String(selectedParticipant.id))
                     .map((l) => (
                       <div key={l.id} className="p-2.5 rounded-xl bg-gray-50 flex justify-between">
-                        <span className="font-bold">{l.crop_name} ({l.quantity} qtl)</span>
-                        <span className="text-[#166534] font-bold">₹{l.expected_price_per_unit}/qtl · {l.status}</span>
+                        <span className="font-bold">{l.crop_name} ({l.quantity} {t('common.qtl')})</span>
+                        <span className="text-[#166534] font-bold">₹{l.expected_price_per_unit}/{t('common.qtl')} · {l.status}</span>
                       </div>
                     ))}
                 </div>
@@ -1157,15 +1159,15 @@ export default function Admin() {
             ) : (
               <div className="space-y-2">
                 <p className="font-bold text-gray-800">
-                  Bids Placed ({bids.filter((b) => String(b.buyer_id || b.buyer?.id) === String(selectedParticipant.id)).length})
+                  {t('admin.bidsPlacedCount')} ({bids.filter((b) => String(b.buyer_id || b.buyer?.id) === String(selectedParticipant.id)).length})
                 </p>
                 <div className="max-h-40 overflow-y-auto space-y-1.5">
                   {bids
                     .filter((b) => String(b.buyer_id || b.buyer?.id) === String(selectedParticipant.id))
                     .map((b) => (
                       <div key={b.id} className="p-2.5 rounded-xl bg-gray-50 flex justify-between">
-                        <span className="font-bold">{b.crop?.crop_name || 'Crop'} ({b.quantity} qtl)</span>
-                        <span className="text-[#166534] font-bold">₹{b.bid_price_per_unit}/qtl · {b.status}</span>
+                        <span className="font-bold">{b.crop?.crop_name || t('common.crop')} ({b.quantity} {t('common.qtl')})</span>
+                        <span className="text-[#166534] font-bold">₹{b.bid_price_per_unit}/{t('common.qtl')} · {b.status}</span>
                       </div>
                     ))}
                 </div>
@@ -1181,7 +1183,7 @@ export default function Admin() {
                 }}
                 className="px-3.5 py-2 rounded-xl border border-emerald-200 text-[#166534] font-bold"
               >
-                {isUserVerified(selectedParticipant) ? 'Revoke KYC' : 'Verify KYC'}
+                {isUserVerified(selectedParticipant) ? t('admin.revokeKyc') : t('admin.verifyKyc')}
               </button>
               <button
                 type="button"
@@ -1191,7 +1193,7 @@ export default function Admin() {
                 }}
                 className="px-3.5 py-2 rounded-xl bg-amber-500 text-white font-bold"
               >
-                {isUserBlocked(selectedParticipant) ? 'Activate Account' : 'Suspend Account'}
+                {isUserBlocked(selectedParticipant) ? t('admin.activateAccount') : t('admin.suspendAccount')}
               </button>
             </div>
           </div>

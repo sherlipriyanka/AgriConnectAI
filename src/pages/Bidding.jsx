@@ -10,10 +10,12 @@ import {
   RefreshCw,
   CheckCircle2,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { bidsApi, cropsApi, getStoredUser, isListingRemoved } from '../api/client';
 import { getCropImage, getCropTitle, handleCropImageError } from '../utils/cropImages';
 
 export default function Bidding() {
+  const { t } = useTranslation();
   const user = getStoredUser();
   const [lastUpdated, setLastUpdated] = useState('Live');
   const [refreshing, setRefreshing] = useState(false);
@@ -285,22 +287,22 @@ export default function Bidding() {
         <div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-xs font-extrabold text-amber-900 mb-1">
             <span className="w-2 h-2 rounded-full bg-emerald-600 animate-ping" />
-            <span className="uppercase tracking-wider">Live Commodity Bidding Floor</span>
+            <span className="uppercase tracking-wider">{t('bidding.floorBadge')}</span>
           </div>
           <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2.5">
             <Gavel className="w-7 h-7 text-[#166534]" />
-            Live Bidding Room
+            {t('bidding.roomTitle')}
           </h1>
           <p className="text-xs text-gray-500 mt-1">
-            Real-time crop bidding board (auto-updates every 5 seconds · last synced {lastUpdated}).
+            {t('bidding.roomSub', { time: lastUpdated })}
           </p>
         </div>
 
         {/* Live Liquidity KPI */}
         <div className="flex items-center gap-4 bg-white p-3.5 rounded-2xl border border-gray-200 shadow-2xs">
           <div>
-            <span className="text-[10px] uppercase font-bold text-gray-400">Active Crop Lots</span>
-            <p className="text-lg font-extrabold text-gray-900">{activeAuctionLots.length} Live</p>
+            <span className="text-[10px] uppercase font-bold text-gray-400">{t('bidding.activeLots')}</span>
+            <p className="text-lg font-extrabold text-gray-900">{activeAuctionLots.length} {t('common.live')}</p>
           </div>
           <div className="h-8 w-px bg-gray-200" />
           <button
@@ -309,7 +311,7 @@ export default function Bidding() {
             className="px-3 py-2 rounded-xl bg-green-50 hover:bg-green-100 text-[#166534] text-xs font-bold flex items-center gap-1.5"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
-            <span>Refresh Live</span>
+            <span>{t('bidding.refreshLive')}</span>
           </button>
         </div>
       </div>
@@ -320,9 +322,9 @@ export default function Bidding() {
         <div className="lg:col-span-4 space-y-3">
           <div className="flex items-center justify-between px-1">
             <span className="text-xs font-extrabold uppercase tracking-wider text-gray-500">
-              Active Auction Lots ({activeAuctionLots.length})
+              {t('bidding.activeLotsHeading')} ({activeAuctionLots.length})
             </span>
-            <span className="text-[11px] font-bold text-[#166534]">Sorted by Bidding Activity</span>
+            <span className="text-[11px] font-bold text-[#166534]">{t('bidding.sortedByActivity')}</span>
           </div>
 
           <div className="space-y-3">
@@ -360,26 +362,26 @@ export default function Bidding() {
                           }`}
                         >
                           {user?.role === 'farmer' && String(lot.farmer_id) === String(user.id)
-                            ? 'Your Crop'
+                            ? t('bidding.yourCrop')
                             : lot.time_left}
                         </span>
                       </div>
 
                       <p className="text-[11px] text-gray-500 flex items-center gap-1">
                         <MapPin className="w-3 h-3 text-[#166534]" />
-                        {lot.district}, {lot.state} · {lot.quantity} qtl
+                        {lot.district}, {lot.state} · {lot.quantity} {t('common.qtl')}
                       </p>
 
                       <div className="pt-1 flex justify-between items-baseline">
                         <div>
-                          <span className="text-[9px] text-gray-400 uppercase font-bold">Top Bid</span>
+                          <span className="text-[9px] text-gray-400 uppercase font-bold">{t('bidding.topBid')}</span>
                           <p className="font-extrabold text-sm text-[#166534]">
                             ₹{lot.current_highest_bid.toLocaleString('en-IN')}{' '}
-                            <span className="text-[10px] font-normal text-gray-500">/ qtl</span>
+                            <span className="text-[10px] font-normal text-gray-500">{t('common.perQtl')}</span>
                           </p>
                         </div>
                         <span className="text-[10px] font-extrabold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded">
-                          +{premium}% Over Reserve
+                          +{premium}% {t('bidding.overReserve')}
                         </span>
                       </div>
                     </div>
@@ -408,25 +410,25 @@ export default function Bidding() {
                     </span>
                     <span className="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 font-bold text-[10px] flex items-center gap-1">
                       <Clock className="w-3 h-3" />
-                      Closes in {currentLot.time_left}
+                      {t('bidding.closesIn')} {currentLot.time_left}
                     </span>
                   </div>
                   <h2 className="text-xl font-extrabold text-gray-900 mt-1">{currentLot.crop_name}</h2>
                   <p className="text-xs text-gray-500 mt-0.5">
-                    Producer: <span className="font-semibold text-gray-800">{currentLot.farmer_name}</span> · {currentLot.district}, {currentLot.state}
+                    {t('bidding.producer')}: <span className="font-semibold text-gray-800">{currentLot.farmer_name}</span> · {currentLot.district}, {currentLot.state}
                   </p>
                 </div>
               </div>
 
               {/* Price Discovery Spread Card */}
               <div className="text-right sm:border-l sm:border-gray-100 sm:pl-6 space-y-1">
-                <span className="text-[10px] uppercase font-bold text-gray-400">Current Highest Bid</span>
+                <span className="text-[10px] uppercase font-bold text-gray-400">{t('bidding.currentHighestBid')}</span>
                 <p className="text-2xl font-extrabold text-[#166534]">
                   ₹{currentLot.current_highest_bid.toLocaleString('en-IN')}{' '}
-                  <span className="text-xs font-normal text-gray-500">/ qtl</span>
+                  <span className="text-xs font-normal text-gray-500">{t('common.perQtl')}</span>
                 </p>
                 <p className="text-[11px] text-gray-500">
-                  Farmer Reserve: <span className="font-bold">₹{currentLot.expected_price_per_unit}</span> · <span className="text-emerald-700 font-bold">+{pricePremiumPct}% Spread</span>
+                  {t('bidding.farmerReserve')}: <span className="font-bold">₹{currentLot.expected_price_per_unit}</span> · <span className="text-emerald-700 font-bold">+{pricePremiumPct}% {t('bidding.spread')}</span>
                 </p>
               </div>
             </div>
@@ -436,28 +438,28 @@ export default function Bidding() {
               <div className="flex justify-between items-center">
                 <h3 className="font-extrabold text-xs uppercase tracking-wider text-gray-900 flex items-center gap-1.5">
                   <TrendingUp className="w-4 h-4 text-[#166534]" />
-                  Order Book Market Depth (Live Competing Bids)
+                  {t('bidding.orderBookTitle')}
                 </h3>
-                <span className="text-xs text-gray-500">{currentLot.bids.length} competing offers</span>
+                <span className="text-xs text-gray-500">{currentLot.bids.length} {t('bidding.competingOffers')}</span>
               </div>
 
               <div className="overflow-x-auto border border-gray-200 rounded-2xl">
                 <table className="w-full text-left text-xs">
                   <thead className="bg-gray-50 text-gray-600 font-bold uppercase tracking-wider text-[10px] border-b border-gray-200">
                     <tr>
-                      <th className="p-3">Rank / Counterparty</th>
-                      <th className="p-3 text-right">Offered Price</th>
-                      <th className="p-3 text-right">Quantity</th>
-                      <th className="p-3 text-right">Total Outlay</th>
-                      <th className="p-3">Placed</th>
-                      <th className="p-3 text-right">Status</th>
+                      <th className="p-3">{t('bidding.rankCounterparty')}</th>
+                      <th className="p-3 text-right">{t('farmer.offeredPrice')}</th>
+                      <th className="p-3 text-right">{t('common.quantity')}</th>
+                      <th className="p-3 text-right">{t('bidding.totalOutlay')}</th>
+                      <th className="p-3">{t('bidding.placed')}</th>
+                      <th className="p-3 text-right">{t('common.status')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
                     {currentLot.bids.length === 0 ? (
                       <tr>
                         <td colSpan={6} className="p-6 text-center text-gray-500">
-                          No offers placed on this crop yet. Be the first buyer to send an offer below!
+                          {t('bidding.noOffersYet')}
                         </td>
                       </tr>
                     ) : currentLot.bids.map((b, idx) => {
@@ -480,9 +482,9 @@ export default function Bidding() {
                             <span className="text-gray-900">{b.bidder_name}</span>
                           </td>
                           <td className="p-3 text-right font-mono font-extrabold text-[#166534]">
-                            ₹{b.price.toLocaleString('en-IN')}/qtl
+                            ₹{b.price.toLocaleString('en-IN')}/{t('common.qtl')}
                           </td>
-                          <td className="p-3 text-right text-gray-700">{b.quantity} qtl</td>
+                          <td className="p-3 text-right text-gray-700">{b.quantity} {t('common.qtl')}</td>
                           <td className="p-3 text-right font-extrabold text-gray-900">
                             ₹{totalVal.toLocaleString('en-IN')}
                           </td>
@@ -493,7 +495,7 @@ export default function Bidding() {
                                 isLeading ? 'bg-emerald-100 text-[#166534]' : 'bg-gray-100 text-gray-500'
                               }`}
                             >
-                              {isLeading ? '★ Leading' : 'Outbid'}
+                              {isLeading ? t('bidding.leading') : t('bidding.outbid')}
                             </span>
                           </td>
                         </tr>
@@ -521,16 +523,13 @@ export default function Bidding() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                       <span className="px-2 py-0.5 rounded bg-[#166534] text-white text-[10px] font-bold uppercase">
-                        Your Crop Lot
+                        {t('bidding.yourCropLot')}
                       </span>
                       <h4 className="font-extrabold text-sm text-gray-900 mt-1">
                         {currentLot.bids.length > 0
-                          ? `Top live offer: ₹${currentLot.current_highest_bid.toLocaleString('en-IN')}/qtl`
-                          : 'Waiting for buyer bids (updates automatically every 5 seconds)'}
+                          ? `${t('bidding.topBid')}: ₹${currentLot.current_highest_bid.toLocaleString('en-IN')}/${t('common.qtl')}`
+                          : t('bidding.noOffersYet')}
                       </h4>
-                      <p className="text-xs text-gray-600">
-                        You can accept the leading bid right here or manage all offers in My Farm Portal.
-                      </p>
                     </div>
                     {currentLot.bids.length > 0 && currentLot.bids[0].status_raw === 'pending' && (
                       <button
@@ -540,7 +539,7 @@ export default function Bidding() {
                         className="px-5 py-3 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-extrabold flex items-center gap-1.5 shadow-sm shrink-0 disabled:opacity-60"
                       >
                         <CheckCircle2 className="w-4 h-4" />
-                        <span>Accept Top Bid (₹{currentLot.bids[0].price.toLocaleString('en-IN')}/qtl)</span>
+                        <span>{t('bidding.acceptTopBid')} (₹{currentLot.bids[0].price.toLocaleString('en-IN')}/{t('common.qtl')})</span>
                       </button>
                     )}
                   </div>
@@ -548,17 +547,14 @@ export default function Bidding() {
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div>
                       <h4 className="font-bold text-xs text-gray-900">
-                        Viewing crop listed by {currentLot.farmer_name}
+                        {t('bidding.producer')}: {currentLot.farmer_name}
                       </h4>
-                      <p className="text-xs text-gray-600">
-                        Select one of your own crop lots on the left to accept live buyer bids, or manage all offers in your portal.
-                      </p>
                     </div>
                     <Link
                       to="/farmer?tab=bids-received"
                       className="px-4 py-2.5 rounded-xl bg-[#166534] text-white text-xs font-bold shrink-0"
                     >
-                      Go to My Offers
+                      {t('bidding.goToMyOffers')}
                     </Link>
                   </div>
                 )}
@@ -569,17 +565,15 @@ export default function Bidding() {
                 <div>
                   <h4 className="font-extrabold text-sm text-gray-900 flex items-center gap-1.5">
                     <Zap className="w-4 h-4 text-amber-500" />
-                    Place Your Bid
+                    {t('bidding.placeYourBid')}
                   </h4>
                   <p className="text-[11px] text-gray-500">
-                    {currentLot.bids.length > 0
-                      ? `Offer above current top bid of ₹${currentLot.current_highest_bid}/qtl.`
-                      : `Farmer asking price starts at ₹${currentLot.expected_price_per_unit}/qtl.`}
+                    ₹{currentLot.bids.length > 0 ? currentLot.current_highest_bid : currentLot.expected_price_per_unit}/{t('common.qtl')}
                   </p>
                 </div>
                 {/* Quick Increment Buttons */}
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[11px] font-bold text-gray-500">Quick Increment:</span>
+                  <span className="text-[11px] font-bold text-gray-500">{t('bidding.quickIncrement')}</span>
                   <button
                     type="button"
                     onClick={() => applyQuickIncrement(25)}
@@ -617,7 +611,7 @@ export default function Bidding() {
               <form onSubmit={handlePlaceBid} className="grid sm:grid-cols-3 gap-4 text-xs">
                 <div>
                   <label className="block font-bold text-gray-700 mb-1">
-                    Your Bid Price (₹/quintal)
+                    {t('bidding.yourBidPrice')}
                   </label>
                   <div className="relative">
                     <span className="absolute left-3 top-2.5 font-bold text-gray-400">₹</span>
@@ -633,7 +627,7 @@ export default function Bidding() {
 
                 <div>
                   <label className="block font-bold text-gray-700 mb-1">
-                    Quantity (Quintals, Max {currentLot.quantity})
+                    {t('bidding.qtyMax', { max: currentLot.quantity })}
                   </label>
                   <input
                     type="number"
@@ -652,16 +646,16 @@ export default function Bidding() {
                     className="w-full py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-1.5 disabled:opacity-50"
                   >
                     <Gavel className="w-4 h-4" />
-                    <span>{submitting ? 'Submitting Bid...' : 'Send Bid'}</span>
+                    <span>{submitting ? t('bidding.submittingBid') : t('bidding.sendBid')}</span>
                   </button>
                 </div>
               </form>
 
               <div className="flex items-center justify-between text-[11px] text-gray-500 pt-1">
-                <span>Total Offer: ₹{(Number(bidIncrement || 0) * Number(bidQty || 0)).toLocaleString('en-IN')}</span>
+                <span>{t('bidding.totalOffer')}: ₹{(Number(bidIncrement || 0) * Number(bidQty || 0)).toLocaleString('en-IN')}</span>
                 <span className="flex items-center gap-1 text-emerald-700 font-semibold">
                   <ShieldCheck className="w-3.5 h-3.5" />
-                  Pre-authorized from your wallet
+                  {t('bidding.preAuthorized')}
                 </span>
               </div>
               </div>

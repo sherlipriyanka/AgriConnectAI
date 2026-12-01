@@ -10,6 +10,7 @@ import {
   X,
   FileText,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { getStoredUser } from '../api/client';
 
 const STORE_PRODUCTS = [
@@ -130,6 +131,7 @@ const STORE_PRODUCTS = [
 ];
 
 export default function Store() {
+  const { t } = useTranslation();
   const user = getStoredUser();
 
   const [activeCategory, setActiveCategory] = useState('All');
@@ -224,31 +226,30 @@ export default function Store() {
           <div className="space-y-2 text-center md:text-left">
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 border border-white/20 text-xs font-bold text-amber-300">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Company-Sponsored Agricultural Inputs & Equipment Hub</span>
+              <span>{t('store.badge')}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-              Essential Farming Equipment, Seeds & Nutrients
+              {t('store.heroTitle')}
             </h1>
             <p className="text-xs sm:text-sm text-emerald-100 max-w-2xl leading-relaxed">
-              Exclusive registered farmer discounts with direct government subsidy facilitation.
-              Redeem trade loyalty points earned from selling harvests on AgriConnect AI!
+              {t('store.heroSub')}
             </p>
           </div>
 
           {/* Farmer Rewards Badge */}
           <div className="bg-white/10 backdrop-blur-xs border border-white/20 p-4 rounded-2xl text-center shrink-0 min-w-[200px]">
-            <span className="text-[10px] uppercase font-bold text-emerald-200">Your Trade Loyalty Points</span>
+            <span className="text-[10px] uppercase font-bold text-emerald-200">{t('store.yourPoints')}</span>
             <p className="text-2xl font-extrabold text-amber-300 mt-0.5">
-              ⭐ {userRewardPoints} Points
+              ⭐ {userRewardPoints} {t('farmer.points')}
             </p>
-            <p className="text-[10px] text-emerald-100 mt-1">1 Point = ₹1 Instant Discount</p>
+            <p className="text-[10px] text-emerald-100 mt-1">{t('store.pointRule')}</p>
           </div>
         </div>
 
         {/* Corporate Sponsors Ticker Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 p-4 rounded-2xl bg-white border border-gray-100 text-xs shadow-2xs">
           <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400">
-            Official Equipment & Input Partners:
+            {t('store.partnersLabel')}
           </span>
           <div className="flex flex-wrap items-center gap-4 text-xs font-extrabold text-gray-700">
             <span className="px-2.5 py-1 rounded-md bg-gray-50 border border-gray-200">🚜 Mahindra Agri</span>
@@ -270,7 +271,7 @@ export default function Store() {
               <Search className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
               <input
                 type="text"
-                placeholder="Search tractors, seeds, urea, sprayers..."
+                placeholder={t('store.searchPlaceholder')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
@@ -290,7 +291,7 @@ export default function Store() {
                       : 'bg-gray-50 text-gray-600 hover:bg-gray-100'
                   }`}
                 >
-                  {cat}
+                  {cat === 'All' ? t('common.all') : cat}
                 </button>
               ))}
             </div>
@@ -325,7 +326,7 @@ export default function Store() {
 
                     <div className="flex items-center gap-1.5 text-xs text-gray-600">
                       <span className="text-amber-500 font-bold">★ {p.rating}</span>
-                      <span className="text-gray-400">({p.reviews} reviews)</span>
+                      <span className="text-gray-400">({p.reviews} {t('store.reviews')})</span>
                     </div>
                   </div>
 
@@ -341,7 +342,7 @@ export default function Store() {
                           </span>
                         </div>
                         <span className="text-[10px] font-bold text-emerald-700">
-                          Save {discountPct}% (Farmer Subsidized)
+                          -{discountPct}% ({t('store.farmerSubsidized')})
                         </span>
                       </div>
                     </div>
@@ -352,7 +353,7 @@ export default function Store() {
                         onClick={() => setSelectedProduct(p)}
                         className="py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 text-center transition-colors"
                       >
-                        Specifications
+                        {t('store.specsBtn')}
                       </button>
 
                       {inCartQty > 0 ? (
@@ -379,7 +380,7 @@ export default function Store() {
                           onClick={() => addToCart(p.id)}
                           className="py-2 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold text-center transition-colors shadow-2xs"
                         >
-                          Add to Cart
+                          {t('store.addToCart')}
                         </button>
                       )}
                     </div>
@@ -397,18 +398,18 @@ export default function Store() {
             <div className="flex items-center justify-between border-b border-gray-100 pb-3">
               <div className="flex items-center gap-2">
                 <ShoppingCart className="w-5 h-5 text-[#166534]" />
-                <h3 className="font-extrabold text-sm text-gray-900">Farmer Supply Cart</h3>
+                <h3 className="font-extrabold text-sm text-gray-900">{t('store.cartTitle')}</h3>
               </div>
               <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-[#166534] font-bold text-xs">
-                {cartItems.reduce((sum, i) => sum + i.qty, 0)} items
+                {cartItems.reduce((sum, i) => sum + i.qty, 0)} {t('store.items')}
               </span>
             </div>
 
             {cartItems.length === 0 ? (
               <div className="text-center py-8 space-y-2 text-gray-400">
                 <Package className="w-8 h-8 mx-auto stroke-1" />
-                <p className="text-xs">Your equipment cart is empty.</p>
-                <p className="text-[11px] text-gray-400">Add subsidized machinery or seeds to proceed.</p>
+                <p className="text-xs">{t('store.emptyCart')}</p>
+                <p className="text-[11px] text-gray-400">{t('store.emptyCartHint')}</p>
               </div>
             ) : (
               <div className="space-y-4">
@@ -434,7 +435,7 @@ export default function Store() {
                     <label className="flex items-center justify-between cursor-pointer text-xs font-bold text-amber-900">
                       <span className="flex items-center gap-1.5">
                         <Award className="w-4 h-4 text-amber-600" />
-                        Redeem Loyalty Points
+                        {t('store.redeemPoints')}
                       </span>
                       <input
                         type="checkbox"
@@ -444,7 +445,7 @@ export default function Store() {
                       />
                     </label>
                     <p className="text-[10px] text-amber-700">
-                      Apply up to ₹{maxPointsApplicable} discount from your {userRewardPoints} points balance.
+                      -₹{maxPointsApplicable} ({userRewardPoints} {t('farmer.points')})
                     </p>
                   </div>
                 )}
@@ -452,21 +453,21 @@ export default function Store() {
                 {/* Financial Summary */}
                 <div className="space-y-1.5 pt-2 border-t border-gray-100 text-xs">
                   <div className="flex justify-between text-gray-600">
-                    <span>Subtotal:</span>
+                    <span>{t('store.subtotal')}:</span>
                     <span className="font-semibold text-gray-900">₹{cartSubtotal.toLocaleString('en-IN')}</span>
                   </div>
                   {useRewardPoints && pointsDiscount > 0 && (
                     <div className="flex justify-between text-emerald-700 font-semibold">
-                      <span>Points Discount:</span>
+                      <span>{t('store.pointsDiscount')}:</span>
                       <span>-₹{pointsDiscount.toLocaleString('en-IN')}</span>
                     </div>
                   )}
                   <div className="flex justify-between text-gray-600">
-                    <span>Delivery & Subsidy Paperwork:</span>
-                    <span className="text-emerald-700 font-bold">FREE</span>
+                    <span>{t('store.deliveryLabel')}:</span>
+                    <span className="text-emerald-700 font-bold">{t('store.free')}</span>
                   </div>
                   <div className="pt-2 border-t border-gray-200 flex justify-between font-extrabold text-base text-[#166534]">
-                    <span>Payable Total:</span>
+                    <span>{t('store.payableTotal')}:</span>
                     <span>₹{cartTotal.toLocaleString('en-IN')}</span>
                   </div>
                 </div>
@@ -476,7 +477,7 @@ export default function Store() {
                   onClick={handleCheckout}
                   className="w-full py-3 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold shadow-md transition-all"
                 >
-                  Confirm & Place Order
+                  {t('store.confirmOrder')}
                 </button>
               </div>
             )}
@@ -486,7 +487,7 @@ export default function Store() {
           <div className="bg-white rounded-3xl p-6 border border-gray-200 shadow-xs space-y-4">
             <h4 className="font-extrabold text-xs text-gray-900 uppercase tracking-wider flex items-center gap-1.5">
               <FileText className="w-4 h-4 text-[#166534]" />
-              Order History & Tracking
+              {t('store.orderHistory')}
             </h4>
 
             <div className="space-y-3">
@@ -537,22 +538,22 @@ export default function Store() {
               </div>
 
               <div className="space-y-2 pt-2">
-                <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">Technical Specifications</h4>
+                <h4 className="font-bold text-gray-900 text-xs uppercase tracking-wider">{t('store.techSpecs')}</h4>
                 <div className="grid grid-cols-2 gap-2 text-xs">
                   <div className="p-2.5 rounded-lg bg-gray-50 border border-gray-100">
-                    <span className="text-gray-400 text-[10px] font-bold uppercase">Rating / Capacity</span>
+                    <span className="text-gray-400 text-[10px] font-bold uppercase">{t('store.ratingCapacity')}</span>
                     <p className="font-bold text-gray-900 mt-0.5">{selectedProduct.specs.power}</p>
                   </div>
                   <div className="p-2.5 rounded-lg bg-gray-50 border border-gray-100">
-                    <span className="text-gray-400 text-[10px] font-bold uppercase">Warranty</span>
+                    <span className="text-gray-400 text-[10px] font-bold uppercase">{t('store.warranty')}</span>
                     <p className="font-bold text-gray-900 mt-0.5">{selectedProduct.specs.warranty}</p>
                   </div>
                   <div className="p-2.5 rounded-lg bg-gray-50 border border-gray-100">
-                    <span className="text-gray-400 text-[10px] font-bold uppercase">Quality Standard</span>
+                    <span className="text-gray-400 text-[10px] font-bold uppercase">{t('store.qualityStandard')}</span>
                     <p className="font-bold text-gray-900 mt-0.5">{selectedProduct.specs.certification}</p>
                   </div>
                   <div className="p-2.5 rounded-lg bg-gray-50 border border-gray-100">
-                    <span className="text-gray-400 text-[10px] font-bold uppercase">Subsidy Scheme</span>
+                    <span className="text-gray-400 text-[10px] font-bold uppercase">{t('store.subsidyScheme')}</span>
                     <p className="font-bold text-gray-900 mt-0.5">{selectedProduct.specs.subsidy}</p>
                   </div>
                 </div>
@@ -568,7 +569,7 @@ export default function Store() {
                 }}
                 className="w-full py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold transition-colors"
               >
-                Add to Cart (₹{selectedProduct.price.toLocaleString('en-IN')})
+                {t('store.addToCart')} (₹{selectedProduct.price.toLocaleString('en-IN')})
               </button>
             </div>
           </div>
@@ -583,20 +584,20 @@ export default function Store() {
               <CheckCircle2 className="w-6 h-6" />
             </div>
             <div>
-              <h3 className="font-extrabold text-gray-900 text-lg">Order Confirmed!</h3>
+              <h3 className="font-extrabold text-gray-900 text-lg">{t('store.orderConfirmed')}</h3>
               <p className="text-xs text-gray-500 mt-1">
-                Reference: <span className="font-mono font-bold text-gray-800">{orderConfirmed.orderId}</span>
+                {t('common.reference')}: <span className="font-mono font-bold text-gray-800">{orderConfirmed.orderId}</span>
               </p>
             </div>
             <p className="text-xs text-gray-600">
-              Your equipment order has been registered with the manufacturer dealer network. Dispatch tracking will update in your order history.
+              {t('store.orderConfirmedMsg')}
             </p>
             <button
               type="button"
               onClick={() => setOrderConfirmed(null)}
               className="w-full py-2.5 rounded-xl bg-[#166534] text-white text-xs font-bold"
             >
-              Done
+              {t('common.done')}
             </button>
           </div>
         </div>

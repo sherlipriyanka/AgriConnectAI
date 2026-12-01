@@ -9,10 +9,12 @@ import {
   TrendingUp,
   ShieldCheck,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { cropsApi, bidsApi, getStoredUser, isListingRemoved } from '../api/client';
 import { getCropImage, getCropTitle, handleCropImageError } from '../utils/cropImages';
 
 export default function Marketplace({ mode = 'market' }) {
+  const { t } = useTranslation();
   const [searchParams] = useSearchParams();
   const user = getStoredUser();
 
@@ -265,13 +267,13 @@ export default function Marketplace({ mode = 'market' }) {
           <div>
             <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-green-50 border border-green-200/60 text-xs font-bold text-[#166534] mb-2">
               <Sprout className="w-3.5 h-3.5" />
-              <span>{mode === 'bidding' ? 'Competitive Live Auctions' : 'Direct Farmgate Marketplace'}</span>
+              <span>{mode === 'bidding' ? t('market.badgeAuctions') : t('market.badgeDirect')}</span>
             </div>
             <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">
-              {mode === 'bidding' ? 'Live Bidding & Order Book Depth' : 'Crop Marketplace'}
+              {mode === 'bidding' ? t('market.titleAuctions') : t('market.titleDirect')}
             </h1>
             <p className="text-xs sm:text-sm text-gray-600 mt-1 max-w-2xl">
-              Inspect origin-certified harvest lots from verified Indian farmers. No intermediary commission deductions.
+              {t('market.subtitle')}
             </p>
           </div>
 
@@ -281,14 +283,14 @@ export default function Marketplace({ mode = 'market' }) {
               className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-xs font-bold text-gray-700 hover:bg-gray-50 flex items-center gap-1.5"
             >
               <TrendingUp className="w-4 h-4 text-[#166534]" />
-              <span>Mandi Price Benchmarks</span>
+              <span>{t('market.benchmarksBtn')}</span>
             </Link>
             {user?.role === 'farmer' && (
               <Link
                 to="/farmer?tab=add-crop"
                 className="px-4 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm"
               >
-                <span>+ List Crop</span>
+                <span>{t('market.listCropBtn')}</span>
               </Link>
             )}
           </div>
@@ -302,7 +304,7 @@ export default function Marketplace({ mode = 'market' }) {
               <Search className="w-4 h-4 text-gray-400 absolute left-3.5 top-3.5" />
               <input
                 type="text"
-                placeholder="Search crops by name, variety, or district (e.g. Basmati, Wheat, Nashik)..."
+                placeholder={t('market.searchPlaceholder')}
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 className="w-full pl-10 pr-4 py-3 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
@@ -317,7 +319,7 @@ export default function Marketplace({ mode = 'market' }) {
                 className="px-3 py-2 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
               >
                 {categories.map((c) => (
-                  <option key={c} value={c}>{c === 'All' ? 'All Categories' : c}</option>
+                  <option key={c} value={c}>{c === 'All' ? t('market.allCategories') : t(`home.categories.${c}`, { defaultValue: c })}</option>
                 ))}
               </select>
 
@@ -327,7 +329,7 @@ export default function Marketplace({ mode = 'market' }) {
                 className="px-3 py-2 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
               >
                 {states.map((s) => (
-                  <option key={s} value={s}>{s === 'All' ? 'All States' : s}</option>
+                  <option key={s} value={s}>{s === 'All' ? t('market.allStates') : s}</option>
                 ))}
               </select>
 
@@ -337,7 +339,7 @@ export default function Marketplace({ mode = 'market' }) {
                 className="px-3 py-2 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
               >
                 {qualities.map((q) => (
-                  <option key={q} value={q}>{q === 'All' ? 'All Qualities' : q}</option>
+                  <option key={q} value={q}>{q === 'All' ? t('market.allQualities') : q}</option>
                 ))}
               </select>
 
@@ -346,9 +348,9 @@ export default function Marketplace({ mode = 'market' }) {
                 onChange={(e) => setSortBy(e.target.value)}
                 className="px-3 py-2 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
               >
-                <option value="newest">Sort: Newest</option>
-                <option value="price-low">Price: Low to High</option>
-                <option value="price-high">Price: High to Low</option>
+                <option value="newest">{t('market.sortNewest')}</option>
+                <option value="price-low">{t('market.sortPriceLow')}</option>
+                <option value="price-high">{t('market.sortPriceHigh')}</option>
               </select>
             </div>
           </div>
@@ -357,9 +359,9 @@ export default function Marketplace({ mode = 'market' }) {
           <div className="flex items-center justify-between pt-2 border-t border-gray-100 text-xs">
             <div className="flex gap-2">
               {[
-                { id: 'all', label: 'All Lots' },
-                { id: 'open', label: '🟢 Open for Bidding' },
-                { id: 'sold', label: '✅ Sold / Closed' },
+                { id: 'all', label: t('market.allLots') },
+                { id: 'open', label: t('market.openForBidding') },
+                { id: 'sold', label: t('market.soldClosed') },
               ].map((st) => (
                 <button
                   key={st.id}
@@ -377,7 +379,7 @@ export default function Marketplace({ mode = 'market' }) {
             </div>
 
             <span className="text-gray-400 font-medium">
-              Showing {sortedCrops.length} {sortedCrops.length === 1 ? 'harvest' : 'harvests'}
+              {t('market.showing')} {sortedCrops.length} {t('market.harvests')}
             </span>
           </div>
         </div>
@@ -396,9 +398,9 @@ export default function Marketplace({ mode = 'market' }) {
         ) : sortedCrops.length === 0 ? (
           <div className="bg-white rounded-3xl p-16 text-center border border-gray-100 space-y-3">
             <Sprout className="w-12 h-12 text-[#166534] mx-auto opacity-40" />
-            <h3 className="font-extrabold text-gray-900 text-lg">No crops match your filters</h3>
+            <h3 className="font-extrabold text-gray-900 text-lg">{t('market.noMatchTitle')}</h3>
             <p className="text-xs text-gray-500 max-w-sm mx-auto">
-              Try adjusting your search keywords, location filters, or quality selection.
+              {t('market.noMatchHint')}
             </p>
             <button
               type="button"
@@ -411,7 +413,7 @@ export default function Marketplace({ mode = 'market' }) {
               }}
               className="px-4 py-2 rounded-xl bg-green-50 text-[#166534] font-bold text-xs"
             >
-              Reset Filters
+              {t('market.resetFilters')}
             </button>
           </div>
         ) : (
@@ -448,7 +450,7 @@ export default function Marketplace({ mode = 'market' }) {
                         isSold ? 'bg-red-600 text-white' : 'bg-[#166534] text-white'
                       }`}
                     >
-                      {isSold ? 'SOLD' : 'LIVE'}
+                      {isSold ? t('common.sold') : t('common.live')}
                     </span>
                   </div>
 
@@ -458,28 +460,28 @@ export default function Marketplace({ mode = 'market' }) {
                       <h3 className="font-extrabold text-sm text-gray-900 line-clamp-1">{title}</h3>
                       <p className="text-xs text-gray-500 flex items-center gap-1 mt-1">
                         <MapPin className="w-3.5 h-3.5 text-[#166534] shrink-0" />
-                        <span>{crop.district || 'District'}, {crop.state || 'State'}</span>
+                        <span>{crop.district || t('common.district')}, {crop.state || t('common.state')}</span>
                       </p>
                       <p className="text-xs text-gray-600 font-medium mt-1">
-                        Farmer: <strong>{crop.farmer?.full_name || crop.farmerName || 'Verified Producer'}</strong>
+                        {t('common.farmer')}: <strong>{crop.farmer?.full_name || crop.farmerName || t('common.verified')}</strong>
                       </p>
                     </div>
 
                     <div className="pt-2 border-t border-gray-100 space-y-1">
                       <div className="flex justify-between items-baseline">
-                        <span className="text-[10px] text-gray-400 uppercase font-semibold">Asking Price</span>
+                        <span className="text-[10px] text-gray-400 uppercase font-semibold">{t('farmer.askingPrice')}</span>
                         <p className="text-base font-extrabold text-[#166534]">
                           ₹{Number(price).toLocaleString('en-IN')}{' '}
-                          <span className="text-xs font-normal text-gray-500">/ qtl</span>
+                          <span className="text-xs font-normal text-gray-500">{t('common.perQtl')}</span>
                         </p>
                       </div>
 
                       <div className="flex justify-between items-center text-xs text-gray-500">
-                        <span>Available: <strong>{crop.quantity} qtl</strong></span>
+                        <span>{t('farmer.available')}: <strong>{crop.quantity} {t('common.qtl')}</strong></span>
                         {topBid ? (
-                          <span className="text-emerald-700 font-bold">Top Offer: ₹{topBid}</span>
+                          <span className="text-emerald-700 font-bold">{t('market.topOffer')}: ₹{topBid}</span>
                         ) : (
-                          <span>{bidCount} {bidCount === 1 ? 'offer' : 'offers'}</span>
+                          <span>{bidCount} {bidCount === 1 ? t('farmer.offerSingular') : t('farmer.offerPlural')}</span>
                         )}
                       </div>
                     </div>
@@ -491,7 +493,7 @@ export default function Marketplace({ mode = 'market' }) {
                       className="w-full py-2.5 rounded-xl bg-green-50 hover:bg-[#166534] hover:text-white text-[#166534] text-xs font-bold transition-colors flex items-center justify-center gap-1.5"
                     >
                       <Eye className="w-4 h-4" />
-                      <span>{isSold ? 'View Details' : 'View & Make Offer'}</span>
+                      <span>{isSold ? t('market.viewDetails') : t('market.viewMakeOffer')}</span>
                     </button>
                   </div>
                 </div>
@@ -509,14 +511,14 @@ export default function Marketplace({ mode = 'market' }) {
             <div className="flex justify-between items-start border-b border-gray-100 pb-4">
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#166534] bg-green-50 px-2.5 py-0.5 rounded-md">
-                  {selectedCrop.category || 'Agricultural Produce'} · {selectedCrop.quality_grade || selectedCrop.quality || 'Grade A'}
+                  {selectedCrop.category || t('common.crop')} · {selectedCrop.quality_grade || selectedCrop.quality || 'Grade A'}
                 </span>
                 <h3 className="text-xl font-extrabold text-gray-900 mt-1">
                   {getCropTitle(selectedCrop)}
                 </h3>
                 <p className="text-xs text-gray-500 flex items-center gap-1 mt-0.5">
                   <MapPin className="w-3.5 h-3.5 text-[#166534]" />
-                  {selectedCrop.district}, {selectedCrop.state} · Harvest Date: {selectedCrop.harvest_date || selectedCrop.harvestDate || 'Fresh'}
+                  {selectedCrop.district}, {selectedCrop.state} · {t('market.harvestDate')}: {selectedCrop.harvest_date || selectedCrop.harvestDate || t('common.live')}
                 </p>
               </div>
               <button
@@ -541,25 +543,25 @@ export default function Marketplace({ mode = 'market' }) {
 
               <div className="space-y-3 text-xs">
                 <div className="p-3.5 rounded-xl bg-gray-50 space-y-1">
-                  <span className="text-gray-400 font-semibold uppercase text-[10px]">Farmer Producer</span>
+                  <span className="text-gray-400 font-semibold uppercase text-[10px]">{t('market.farmerProducer')}</span>
                   <p className="font-extrabold text-gray-900 text-sm">
-                    {selectedCrop.farmer?.full_name || selectedCrop.farmerName || 'Verified Producer'}
+                    {selectedCrop.farmer?.full_name || selectedCrop.farmerName || t('common.farmer')}
                   </p>
                   <p className="text-[11px] text-[#166534] font-semibold flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5" />
-                    Government KYC Verified
+                    {t('market.govKyc')}
                   </p>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div className="p-2.5 rounded-xl border border-gray-100">
-                    <span className="text-gray-400 uppercase text-[10px]">Available Quantity</span>
-                    <p className="font-bold text-gray-900">{selectedCrop.quantity} Quintals</p>
+                    <span className="text-gray-400 uppercase text-[10px]">{t('market.availableQty')}</span>
+                    <p className="font-bold text-gray-900">{selectedCrop.quantity} {t('common.quintals')}</p>
                   </div>
                   <div className="p-2.5 rounded-xl border border-gray-100">
-                    <span className="text-gray-400 uppercase text-[10px]">Asking Price</span>
+                    <span className="text-gray-400 uppercase text-[10px]">{t('farmer.askingPrice')}</span>
                     <p className="font-extrabold text-[#166534]">
-                      ₹{(selectedCrop.expected_price_per_unit || selectedCrop.price || selectedCrop.basePrice || 0).toLocaleString('en-IN')}/qtl
+                      ₹{(selectedCrop.expected_price_per_unit || selectedCrop.price || selectedCrop.basePrice || 0).toLocaleString('en-IN')}/{t('common.qtl')}
                     </p>
                   </div>
                 </div>
@@ -577,27 +579,27 @@ export default function Marketplace({ mode = 'market' }) {
               <div className="flex justify-between items-center text-xs">
                 <h4 className="font-bold text-gray-900 flex items-center gap-1.5">
                   <Gavel className="w-4 h-4 text-amber-500" />
-                  Current Offers ({orderBookBids.length})
+                  {t('market.currentOffers')} ({orderBookBids.length})
                 </h4>
-                <span className="text-gray-400 text-[11px]">Highest offer shown first</span>
+                <span className="text-gray-400 text-[11px]">{t('market.highestFirst')}</span>
               </div>
 
               {bidsLoading ? (
-                <p className="text-xs text-gray-400 py-2">Loading offers...</p>
+                <p className="text-xs text-gray-400 py-2">{t('common.loading')}</p>
               ) : orderBookBids.length === 0 ? (
                 <div className="p-3 rounded-xl bg-gray-50 text-center text-xs text-gray-500">
-                  No offers yet. Be the first buyer to make an offer!
+                  {t('market.noOffersFirst')}
                 </div>
               ) : (
                 <div className="max-h-36 overflow-y-auto divide-y divide-gray-100 text-xs">
                   {orderBookBids.map((b, idx) => (
                     <div key={b.id} className="py-2 flex items-center justify-between">
                       <span className="font-medium text-gray-800">
-                        {idx === 0 ? '🏆 Top: ' : ''}
-                        {b.buyer?.business_name || b.buyer?.full_name || b.bidder_name || b.buyerName || 'Verified Buyer'}
+                        {idx === 0 ? '🏆 ' : ''}
+                        {b.buyer?.business_name || b.buyer?.full_name || b.bidder_name || b.buyerName || t('common.buyer')}
                       </span>
                       <span className="font-extrabold text-[#166534]">
-                        ₹{(b.bid_price_per_unit || b.price_per_unit || b.price || 0).toLocaleString('en-IN')}/qtl ({b.quantity || b.quantity_requested || 50} qtl)
+                        ₹{(b.bid_price_per_unit || b.price_per_unit || b.price || 0).toLocaleString('en-IN')}/{t('common.qtl')} ({b.quantity || b.quantity_requested || 50} {t('common.qtl')})
                       </span>
                     </div>
                   ))}
@@ -608,11 +610,11 @@ export default function Marketplace({ mode = 'market' }) {
             {/* Bid Placement Form */}
             {selectedCrop.status === 'sold' ? (
               <div className="p-4 rounded-2xl bg-red-50 text-red-700 text-xs font-bold text-center">
-                This crop harvest has already been sold.
+                {t('market.alreadySold')}
               </div>
             ) : user?.role === 'buyer' ? (
               <form onSubmit={handleModalBidSubmit} className="border-t border-gray-100 pt-4 space-y-4">
-                <h4 className="font-bold text-xs text-gray-900">Make an Offer</h4>
+                <h4 className="font-bold text-xs text-gray-900">{t('market.makeOfferTitle')}</h4>
 
                 {bidFeedback && (
                   <div
@@ -628,7 +630,7 @@ export default function Marketplace({ mode = 'market' }) {
 
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">Your Offer Price (₹/Quintal)</label>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">{t('market.offerPriceLabel')}</label>
                     <input
                       type="number"
                       required
@@ -640,7 +642,7 @@ export default function Marketplace({ mode = 'market' }) {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-gray-700 mb-1">Quantity Needed (qtl)</label>
+                    <label className="block text-xs font-bold text-gray-700 mb-1">{t('market.qtyNeededLabel')}</label>
                     <input
                       type="number"
                       required
@@ -656,7 +658,7 @@ export default function Marketplace({ mode = 'market' }) {
                 <div>
                   <input
                     type="text"
-                    placeholder="Delivery notes (e.g. Pickup from farm or deliver to Bengaluru within 48h)"
+                    placeholder={t('market.deliveryNotesPlaceholder')}
                     value={bidNotes}
                     onChange={(e) => setBidNotes(e.target.value)}
                     className="w-full px-3 py-2 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
@@ -665,7 +667,7 @@ export default function Marketplace({ mode = 'market' }) {
 
                 <div className="flex items-center justify-between pt-2">
                   <span className="text-xs text-gray-500">
-                    Total Offer: <strong>₹{(Number(bidPrice || 0) * Number(bidQty || 0)).toLocaleString('en-IN')}</strong>
+                    {t('bidding.totalOffer')}: <strong>₹{(Number(bidPrice || 0) * Number(bidQty || 0)).toLocaleString('en-IN')}</strong>
                   </span>
 
                   <button
@@ -673,21 +675,21 @@ export default function Marketplace({ mode = 'market' }) {
                     disabled={bidSubmitting}
                     className="px-6 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold shadow transition-all disabled:opacity-60"
                   >
-                    {bidSubmitting ? 'Sending...' : 'Send Offer'}
+                    {bidSubmitting ? t('market.sending') : t('market.sendOffer')}
                   </button>
                 </div>
               </form>
             ) : (
               <div className="border-t border-gray-100 pt-4 p-4 rounded-2xl bg-amber-50/70 border border-amber-200/60 text-xs text-amber-900 flex items-center justify-between">
                 <div>
-                  <p className="font-bold">Log in as a Commercial Buyer to place bids</p>
-                  <p className="text-[11px] text-amber-800">Farmers can review incoming bids in the Farmer Dashboard.</p>
+                  <p className="font-bold">{t('market.loginAsBuyer')}</p>
+                  <p className="text-[11px] text-amber-800">{t('market.loginAsBuyerSub')}</p>
                 </div>
                 <Link
                   to="/login?role=buyer"
                   className="px-4 py-2 rounded-xl bg-[#166534] text-white font-bold text-xs shrink-0"
                 >
-                  Buyer Login
+                  {t('market.buyerLogin')}
                 </Link>
               </div>
             )}

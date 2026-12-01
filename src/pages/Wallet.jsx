@@ -9,9 +9,11 @@ import {
   History,
   CheckCircle2,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import { walletApi, getStoredUser } from '../api/client';
 
 export default function Wallet() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const user = getStoredUser();
 
@@ -97,10 +99,10 @@ export default function Wallet() {
         <div>
           <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight flex items-center gap-2">
             <WalletIcon className="w-7 h-7 text-[#166534]" />
-            Digital Prepaid Escrow Wallet
+            {t('wallet.title')}
           </h1>
           <p className="text-xs text-gray-500 mt-1">
-            Zero-default automated settlement engine for direct crop trade closure
+            {t('wallet.subtitle')}
           </p>
         </div>
 
@@ -110,7 +112,7 @@ export default function Wallet() {
           className="px-5 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold flex items-center gap-2 shadow-sm transition-all hover:scale-103"
         >
           <PlusCircle className="w-4 h-4" />
-          <span>Add Sandbox Funds</span>
+          <span>{t('buyer.addSandboxFunds')}</span>
         </button>
       </div>
 
@@ -127,7 +129,7 @@ export default function Wallet() {
           <div className="flex justify-between items-start">
             <div>
               <span className="text-xs font-bold uppercase tracking-wider text-emerald-200">
-                Available Procurement Balance
+                {t('wallet.availableBalance')}
               </span>
               <p className="text-4xl sm:text-5xl font-extrabold tracking-tight mt-1">
                 ₹{(wallet.balance || 350000).toLocaleString('en-IN')}
@@ -135,24 +137,24 @@ export default function Wallet() {
             </div>
             <span className="px-3 py-1 rounded-full bg-white/15 border border-white/20 text-xs font-bold backdrop-blur-md flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-[#22C55E]" />
-              Escrow Guaranteed
+              {t('wallet.escrowGuaranteed')}
             </span>
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 border-t border-white/15 text-xs">
             <div>
-              <span className="text-emerald-200 text-[11px]">Account Holder</span>
+              <span className="text-emerald-200 text-[11px]">{t('wallet.accountHolder')}</span>
               <p className="font-bold text-white mt-0.5">{user?.business_name || user?.full_name || 'Commercial Procurement'}</p>
             </div>
             <div>
-              <span className="text-emerald-200 text-[11px]">Account Type</span>
-              <p className="font-bold text-white mt-0.5 capitalize">{user?.role || 'Buyer'} Prepaid Escrow</p>
+              <span className="text-emerald-200 text-[11px]">{t('wallet.accountType')}</span>
+              <p className="font-bold text-white mt-0.5 capitalize">{user?.role || t('common.buyer')}</p>
             </div>
             <div>
-              <span className="text-emerald-200 text-[11px]">KYC Status</span>
+              <span className="text-emerald-200 text-[11px]">{t('wallet.kycStatus')}</span>
               <p className="font-bold text-[#86efac] mt-0.5 flex items-center gap-1">
                 <CheckCircle2 className="w-3.5 h-3.5" />
-                Verified
+                {t('common.verified')}
               </p>
             </div>
           </div>
@@ -163,9 +165,9 @@ export default function Wallet() {
       <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 flex items-start gap-3">
         <ShieldCheck className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
         <div>
-          <span className="font-bold text-[#166534]">Prepaid Escrow Settlement Account:</span>
+          <span className="font-bold text-[#166534]">{t('wallet.noticeTitle')}</span>
           <p className="text-emerald-800 text-[11px] mt-0.5">
-            Pre-locked funds ensure guaranteed payment disbursements upon delivery inspection at destination mandis and warehouses.
+            {t('wallet.noticeDesc')}
           </p>
         </div>
       </div>
@@ -175,14 +177,14 @@ export default function Wallet() {
         <div className="flex items-center justify-between border-b border-gray-100 pb-3">
           <h3 className="font-extrabold text-base text-gray-900 flex items-center gap-2">
             <History className="w-5 h-5 text-[#166534]" />
-            Transaction Statement & Ledger
+            {t('wallet.ledgerTitle')}
           </h3>
-          <span className="text-xs text-gray-400">{transactions.length} Records</span>
+          <span className="text-xs text-gray-400">{transactions.length} {t('wallet.records')}</span>
         </div>
 
         {transactions.length === 0 ? (
           <div className="text-center py-8 text-xs text-gray-400">
-            No wallet transactions recorded yet.
+            {t('wallet.noTxns')}
           </div>
         ) : (
           <div className="divide-y divide-gray-100">
@@ -229,8 +231,8 @@ export default function Wallet() {
           <div className="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 space-y-6 shadow-2xl animate-in zoom-in-95 duration-150">
             <div className="flex justify-between items-center border-b border-gray-100 pb-3">
               <div>
-                <h3 className="text-lg font-bold text-gray-900">Add Sandbox Funds</h3>
-                <p className="text-xs text-gray-500">Test procurement balance deposit</p>
+                <h3 className="text-lg font-bold text-gray-900">{t('buyer.addSandboxFunds')}</h3>
+                <p className="text-xs text-gray-500">{t('buyer.instantTopUp')}</p>
               </div>
               <button
                 type="button"
@@ -243,7 +245,7 @@ export default function Wallet() {
 
             <form onSubmit={handleDeposit} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-2">Preset Quick Amounts</label>
+                <label className="block text-xs font-bold text-gray-700 mb-2">{t('buyer.presetAmounts')}</label>
                 <div className="grid grid-cols-2 gap-2">
                   {[25000, 50000, 100000, 250000].map((preset) => (
                     <button
@@ -263,7 +265,7 @@ export default function Wallet() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Custom Amount (₹)</label>
+                <label className="block text-xs font-bold text-gray-700 mb-1">{t('buyer.customAmount')}</label>
                 <input
                   type="number"
                   min="1000"
@@ -275,15 +277,15 @@ export default function Wallet() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Simulated Channel</label>
+                <label className="block text-xs font-bold text-gray-700 mb-1">{t('buyer.simulatedMethod')}</label>
                 <select
                   value={method}
                   onChange={(e) => setMethod(e.target.value)}
                   className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
                 >
-                  <option value="UPI">UPI (Instant Simulation)</option>
-                  <option value="NetBanking">Corporate NetBanking</option>
-                  <option value="Card">Corporate Debit Card</option>
+                  <option value="UPI">UPI</option>
+                  <option value="NetBanking">NetBanking</option>
+                  <option value="Card">Debit Card</option>
                 </select>
               </div>
 
@@ -293,7 +295,7 @@ export default function Wallet() {
                   disabled={submitting}
                   className="w-full py-3 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold shadow transition-all disabled:opacity-60"
                 >
-                  {submitting ? 'Simulating Top-Up...' : `Deposit ₹${Number(amount).toLocaleString('en-IN')}`}
+                  {submitting ? t('buyer.simulating') : `${t('wallet.depositBtn')} ₹${Number(amount).toLocaleString('en-IN')}`}
                 </button>
               </div>
             </form>

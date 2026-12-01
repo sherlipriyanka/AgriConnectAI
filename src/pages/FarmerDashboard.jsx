@@ -17,6 +17,7 @@ import {
   Wrench,
   ArrowLeft,
 } from 'lucide-react';
+import { useTranslation } from 'react-i18next';
 import {
   cropsApi,
   bidsApi,
@@ -32,6 +33,7 @@ import InvoiceModal from '../components/InvoiceModal';
 import TransactionReportModal from '../components/TransactionReportModal';
 
 export default function FarmerDashboard() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const user = getStoredUser();
@@ -136,7 +138,7 @@ export default function FarmerDashboard() {
     setActionMsg('');
     try {
       const res = await bidsApi.accept(bidId);
-      setActionMsg('✅ Offer accepted! Sale recorded and tax invoice generated.');
+      setActionMsg(t('farmer.offerAcceptedMsg'));
       await loadDashboardData();
       if (res?.transaction) {
         setSelectedInvoiceTx(res.transaction);
@@ -151,7 +153,7 @@ export default function FarmerDashboard() {
     setActionMsg('');
     try {
       await bidsApi.reject(bidId, 'Offer price below farmer reserve benchmark.');
-      setActionMsg('Bid offer rejected.');
+      setActionMsg(t('farmer.offerRejectedMsg'));
       loadDashboardData();
     } catch (err) {
       setActionMsg(`❌ ${err.message || 'Could not reject bid'}`);
@@ -218,11 +220,11 @@ export default function FarmerDashboard() {
   ];
 
   const topTabs = [
-    { id: 'overview', label: 'Home', icon: <HomeIcon className="w-4 h-4" /> },
-    { id: 'add-crop', label: 'Sell Crop', icon: <PlusCircle className="w-4 h-4" /> },
-    { id: 'my-crops', label: 'My Crops', icon: <Sprout className="w-4 h-4" />, count: myCrops.length },
-    { id: 'bids-received', label: 'Buyer Offers', icon: <Gavel className="w-4 h-4" />, count: pendingCount || incomingBids.length, highlight: pendingCount > 0 },
-    { id: 'transactions', label: 'Sales & Bills', icon: <FileText className="w-4 h-4" />, count: transactions.length },
+    { id: 'overview', label: t('farmer.tabHome'), icon: <HomeIcon className="w-4 h-4" /> },
+    { id: 'add-crop', label: t('farmer.tabSell'), icon: <PlusCircle className="w-4 h-4" /> },
+    { id: 'my-crops', label: t('farmer.tabMyCrops'), icon: <Sprout className="w-4 h-4" />, count: myCrops.length },
+    { id: 'bids-received', label: t('farmer.tabOffers'), icon: <Gavel className="w-4 h-4" />, count: pendingCount || incomingBids.length, highlight: pendingCount > 0 },
+    { id: 'transactions', label: t('farmer.tabSales'), icon: <FileText className="w-4 h-4" />, count: transactions.length },
   ];
 
   return (
@@ -271,7 +273,7 @@ export default function FarmerDashboard() {
                 className="px-3 py-2 rounded-xl border border-gray-200 text-xs font-bold text-gray-700 hover:bg-gray-50 flex items-center gap-1.5"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Home</span>
+                <span>{t('farmer.tabHome')}</span>
               </button>
             )}
             <button
@@ -284,7 +286,7 @@ export default function FarmerDashboard() {
               }`}
             >
               <User className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">My Profile</span>
+              <span className="hidden sm:inline">{t('farmer.myProfile')}</span>
             </button>
           </div>
         </div>
@@ -315,10 +317,10 @@ export default function FarmerDashboard() {
                   📍 {user?.district || 'Ludhiana'}, {user?.state || 'Punjab'}
                 </p>
                 <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-                  Namaste, {user?.full_name || user?.name || 'Farmer'} 🌾
+                  {t('farmer.greeting')}, {user?.full_name || user?.name || t('common.farmer')} 🌾
                 </h1>
                 <p className="text-sm text-emerald-100/95 max-w-lg">
-                  Post your harvest below, check offers from buyers, and print your bill once sold.
+                  {t('farmer.greetingSub')}
                 </p>
               </div>
 
@@ -328,7 +330,7 @@ export default function FarmerDashboard() {
                 className="px-6 py-4 rounded-2xl bg-white text-[#166534] hover:bg-emerald-50 font-extrabold text-sm shadow-md flex items-center justify-center gap-2 shrink-0 transition-transform hover:scale-102"
               >
                 <PlusCircle className="w-5 h-5" />
-                <span>+ Sell a Crop</span>
+                <span>{t('farmer.sellCropBtn')}</span>
               </button>
             </div>
 
@@ -340,10 +342,10 @@ export default function FarmerDashboard() {
                   </div>
                   <div>
                     <p className="text-base font-extrabold text-amber-950">
-                      You have {pendingCount} new buyer {pendingCount === 1 ? 'offer' : 'offers'}!
+                      {pendingCount} {t('farmer.newOfferTitle')}
                     </p>
                     <p className="text-xs sm:text-sm text-amber-800">
-                      Review the price and click <strong>Accept Offer</strong> to finalize your sale.
+                      {t('farmer.newOfferSub')}
                     </p>
                   </div>
                 </div>
@@ -352,7 +354,7 @@ export default function FarmerDashboard() {
                   onClick={() => switchTab('bids-received')}
                   className="px-5 py-3 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-sm font-bold shrink-0 shadow-sm"
                 >
-                  See Offers & Accept
+                  {t('farmer.seeOffersAccept')}
                 </button>
               </div>
             )}
@@ -367,8 +369,8 @@ export default function FarmerDashboard() {
                 <div className="w-11 h-11 rounded-2xl bg-green-100 text-[#166534] flex items-center justify-center">
                   <PlusCircle className="w-6 h-6" />
                 </div>
-                <h3 className="text-base font-extrabold text-gray-900">Sell a Crop</h3>
-                <p className="text-xs text-gray-500">Post your harvest for buyers in 1 minute</p>
+                <h3 className="text-base font-extrabold text-gray-900">{t('farmer.cardSellTitle')}</h3>
+                <p className="text-xs text-gray-500">{t('farmer.cardSellDesc')}</p>
               </button>
 
               <button
@@ -382,9 +384,9 @@ export default function FarmerDashboard() {
                   </div>
                   <span className="text-2xl font-extrabold text-[#166534]">{incomingBids.length}</span>
                 </div>
-                <h3 className="text-base font-extrabold text-gray-900">Buyer Offers</h3>
+                <h3 className="text-base font-extrabold text-gray-900">{t('farmer.cardOffersTitle')}</h3>
                 <p className="text-xs text-amber-700 font-semibold">
-                  {pendingCount > 0 ? `${pendingCount} waiting for approval` : 'Check & accept offers'}
+                  {pendingCount > 0 ? `${pendingCount} ${t('farmer.cardOffersWaiting')}` : t('farmer.cardOffersCheck')}
                 </p>
               </button>
 
@@ -399,9 +401,9 @@ export default function FarmerDashboard() {
                   </div>
                   <span className="text-2xl font-extrabold text-gray-900">{myCrops.length}</span>
                 </div>
-                <h3 className="text-base font-extrabold text-gray-900">My Crops</h3>
+                <h3 className="text-base font-extrabold text-gray-900">{t('farmer.cardCropsTitle')}</h3>
                 <p className="text-xs text-gray-500">
-                  {myCrops.filter((c) => c.status !== 'sold').length} active for buyers
+                  {myCrops.filter((c) => c.status !== 'sold').length} {t('farmer.cardCropsActive')}
                 </p>
               </button>
 
@@ -416,8 +418,8 @@ export default function FarmerDashboard() {
                   </div>
                   <span className="text-2xl font-extrabold text-gray-900">{transactions.length}</span>
                 </div>
-                <h3 className="text-base font-extrabold text-gray-900">Sales & Bills</h3>
-                <p className="text-xs text-[#166534] font-semibold">View money earned & print bill</p>
+                <h3 className="text-base font-extrabold text-gray-900">{t('farmer.cardSalesTitle')}</h3>
+                <p className="text-xs text-[#166534] font-semibold">{t('farmer.cardSalesDesc')}</p>
               </button>
             </div>
 
@@ -429,8 +431,8 @@ export default function FarmerDashboard() {
               >
                 <Gavel className="w-5 h-5 text-amber-500 shrink-0" />
                 <div>
-                  <p className="text-xs sm:text-sm font-bold text-gray-900">Live Bidding</p>
-                  <p className="text-[11px] text-amber-700 font-semibold">Watch live offers</p>
+                  <p className="text-xs sm:text-sm font-bold text-gray-900">{t('nav.bidding')}</p>
+                  <p className="text-[11px] text-amber-700 font-semibold">{t('farmer.toolBiddingSub')}</p>
                 </div>
               </Link>
 
@@ -440,8 +442,8 @@ export default function FarmerDashboard() {
               >
                 <TrendingUp className="w-5 h-5 text-[#166534] shrink-0" />
                 <div>
-                  <p className="text-xs sm:text-sm font-bold text-gray-900">Mandi Prices</p>
-                  <p className="text-[11px] text-gray-500">Check today's rates</p>
+                  <p className="text-xs sm:text-sm font-bold text-gray-900">{t('nav.insights')}</p>
+                  <p className="text-[11px] text-gray-500">{t('farmer.toolMandiSub')}</p>
                 </div>
               </Link>
 
@@ -451,8 +453,8 @@ export default function FarmerDashboard() {
               >
                 <Sparkles className="w-5 h-5 text-[#22C55E] shrink-0" />
                 <div>
-                  <p className="text-xs sm:text-sm font-bold text-gray-900">AI Voice Help</p>
-                  <p className="text-[11px] text-gray-500">22 Indian languages</p>
+                  <p className="text-xs sm:text-sm font-bold text-gray-900">{t('farmer.toolAiTitle')}</p>
+                  <p className="text-[11px] text-gray-500">{t('farmer.toolAiSub')}</p>
                 </div>
               </Link>
 
@@ -462,8 +464,8 @@ export default function FarmerDashboard() {
               >
                 <Wrench className="w-5 h-5 text-emerald-600 shrink-0" />
                 <div>
-                  <p className="text-xs sm:text-sm font-bold text-gray-900">Farm Store</p>
-                  <p className="text-[11px] text-gray-500">Seeds & equipment</p>
+                  <p className="text-xs sm:text-sm font-bold text-gray-900">{t('nav.store')}</p>
+                  <p className="text-[11px] text-gray-500">{t('farmer.toolStoreSub')}</p>
                 </div>
               </Link>
 
@@ -474,8 +476,8 @@ export default function FarmerDashboard() {
               >
                 <Award className="w-5 h-5 text-amber-500 shrink-0" />
                 <div>
-                  <p className="text-xs sm:text-sm font-bold text-gray-900">Rewards</p>
-                  <p className="text-[11px] text-amber-700 font-bold">⭐ {rewards.total_points || 240} points</p>
+                  <p className="text-xs sm:text-sm font-bold text-gray-900">{t('farmer.toolRewardsTitle')}</p>
+                  <p className="text-[11px] text-amber-700 font-bold">⭐ {rewards.total_points || 240} {t('farmer.points')}</p>
                 </div>
               </button>
             </div>
@@ -487,21 +489,21 @@ export default function FarmerDashboard() {
                 <div className="flex items-center justify-between">
                   <h3 className="font-extrabold text-base text-gray-900 flex items-center gap-2">
                     <Gavel className="w-5 h-5 text-amber-500" />
-                    Incoming Bids to Review
+                    {t('farmer.incomingBidsTitle')}
                   </h3>
                   <button
                     type="button"
                     onClick={() => switchTab('bids-received')}
                     className="text-xs font-bold text-[#166534] hover:underline"
                   >
-                    View All ({incomingBids.length})
+                    {t('common.viewAll')} ({incomingBids.length})
                   </button>
                 </div>
 
                 {incomingBids.length === 0 ? (
                   <div className="text-center py-8 text-gray-400 text-xs">
                     <Gavel className="w-8 h-8 mx-auto mb-2 opacity-40" />
-                    No bids yet. Ensure your crop prices match local APMC benchmarks!
+                    {t('farmer.noBidsYet')}
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -512,10 +514,10 @@ export default function FarmerDashboard() {
                       >
                         <div>
                           <p className="font-bold text-gray-900">
-                            {bid.buyer?.business_name || bid.buyer?.full_name || bid.buyerName || 'Buyer'}
+                            {bid.buyer?.business_name || bid.buyer?.full_name || bid.buyerName || t('common.buyer')}
                           </p>
                           <p className="text-gray-500 text-[11px]">
-                            Offered: <strong className="text-[#166534] font-extrabold">₹{(bid.bid_price_per_unit || bid.price_per_unit || bid.price || 0).toLocaleString('en-IN')}/qtl</strong> for {bid.quantity || bid.quantity_requested || 50} qtl
+                            {t('farmer.offered')}: <strong className="text-[#166534] font-extrabold">₹{(bid.bid_price_per_unit || bid.price_per_unit || bid.price || 0).toLocaleString('en-IN')}/{t('common.qtl')}</strong> · {bid.quantity || bid.quantity_requested || 50} {t('common.qtl')}
                           </p>
                         </div>
                         {bid.status === 'accepted' || bid.status === 'rejected' ? (
@@ -524,7 +526,7 @@ export default function FarmerDashboard() {
                               bid.status === 'accepted' ? 'bg-green-100 text-[#166534]' : 'bg-red-100 text-red-700'
                             }`}
                           >
-                            {bid.status}
+                            {t(`common.${bid.status}`, { defaultValue: bid.status })}
                           </span>
                         ) : (
                           <div className="flex gap-2">
@@ -533,14 +535,14 @@ export default function FarmerDashboard() {
                               onClick={() => handleAcceptBid(bid.id)}
                               className="px-3 py-1.5 rounded-lg bg-[#166534] hover:bg-[#14532d] text-white font-bold"
                             >
-                              Accept
+                              {t('common.accept')}
                             </button>
                             <button
                               type="button"
                               onClick={() => handleRejectBid(bid.id)}
                               className="px-2 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100"
                             >
-                              Reject
+                              {t('common.reject')}
                             </button>
                           </div>
                         )}
@@ -555,21 +557,21 @@ export default function FarmerDashboard() {
                 <div className="flex items-center justify-between">
                   <h3 className="font-extrabold text-base text-gray-900 flex items-center gap-2">
                     <Sprout className="w-5 h-5 text-[#166534]" />
-                    My Active Harvests
+                    {t('farmer.myActiveHarvests')}
                   </h3>
                   <button
                     type="button"
                     onClick={() => switchTab('my-crops')}
                     className="text-xs font-bold text-[#166534] hover:underline"
                   >
-                    View All ({myCrops.length})
+                    {t('common.viewAll')} ({myCrops.length})
                   </button>
                 </div>
 
                 {myCrops.length === 0 ? (
                   <div className="text-center py-8 text-gray-400 text-xs">
                     <Sprout className="w-8 h-8 mx-auto mb-2 opacity-40" />
-                    You haven't listed any crops yet. Click "List New Crop" above!
+                    {t('farmer.noCropsYet')}
                   </div>
                 ) : (
                   <div className="space-y-3">
@@ -587,11 +589,11 @@ export default function FarmerDashboard() {
                         <div className="flex-1 min-w-0">
                           <h4 className="font-bold text-gray-900 truncate">{getCropTitle(crop)}</h4>
                           <p className="text-gray-500 text-[11px]">
-                            {crop.quantity} quintals available · Expected: ₹{crop.expected_price_per_unit || crop.price || crop.basePrice}/qtl
+                            {crop.quantity} {t('common.quintals')} {t('farmer.available')} · {t('farmer.expected')}: ₹{crop.expected_price_per_unit || crop.price || crop.basePrice}/{t('common.qtl')}
                           </p>
                         </div>
                         <span className="px-2 py-0.5 rounded-md text-[10px] font-bold uppercase bg-green-100 text-[#166534]">
-                          {crop.status || 'Live'}
+                          {crop.status === 'sold' ? t('common.sold') : t('common.live')}
                         </span>
                       </div>
                     ))}
@@ -607,8 +609,8 @@ export default function FarmerDashboard() {
           <div className="space-y-6">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="text-xl font-extrabold text-gray-900">My Crop Listings</h2>
-                <p className="text-xs text-gray-500">Manage your active harvest inventory and lot status</p>
+                <h2 className="text-xl font-extrabold text-gray-900">{t('farmer.myListingsTitle')}</h2>
+                <p className="text-xs text-gray-500">{t('farmer.myListingsSub')}</p>
               </div>
               <button
                 type="button"
@@ -616,23 +618,23 @@ export default function FarmerDashboard() {
                 className="px-4 py-2 rounded-xl bg-[#166534] text-white text-xs font-bold flex items-center gap-1.5"
               >
                 <PlusCircle className="w-4 h-4" />
-                <span>Add Crop</span>
+                <span>{t('farmer.addCrop')}</span>
               </button>
             </div>
 
             {myCrops.length === 0 ? (
               <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 space-y-4">
                 <Sprout className="w-12 h-12 text-[#166534] mx-auto opacity-40" />
-                <h3 className="font-bold text-gray-900">No crop listings found</h3>
+                <h3 className="font-bold text-gray-900">{t('farmer.noListingsFound')}</h3>
                 <p className="text-xs text-gray-500 max-w-sm mx-auto">
-                  Create your first crop listing to start receiving live bids from commercial buyers.
+                  {t('farmer.noListingsHint')}
                 </p>
                 <button
                   type="button"
                   onClick={() => switchTab('add-crop')}
                   className="px-5 py-2.5 rounded-xl bg-[#166534] text-white text-xs font-bold"
                 >
-                  List Crop Now (+20 Reward Points)
+                  {t('farmer.listCropNow')}
                 </button>
               </div>
             ) : (
@@ -673,17 +675,17 @@ export default function FarmerDashboard() {
                             📍 {crop.district || user?.district || 'Ludhiana'}, {crop.state || user?.state || 'Punjab'}
                           </p>
                           <p className="text-xs text-gray-500 mt-0.5">
-                            Available: <strong>{crop.quantity} quintals</strong>
+                            {t('farmer.available')}: <strong>{crop.quantity} {t('common.quintals')}</strong>
                           </p>
                         </div>
 
                         <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
                           <div>
-                            <span className="text-[10px] text-gray-400 uppercase font-semibold">Asking Price</span>
-                            <p className="text-base font-extrabold text-[#166534]">₹{Number(price).toLocaleString('en-IN')}/qtl</p>
+                            <span className="text-[10px] text-gray-400 uppercase font-semibold">{t('farmer.askingPrice')}</span>
+                            <p className="text-base font-extrabold text-[#166534]">₹{Number(price).toLocaleString('en-IN')}/{t('common.qtl')}</p>
                           </div>
                           <span className="text-xs font-semibold px-2 py-1 rounded-md bg-amber-50 text-amber-700">
-                            {totalBids} {totalBids === 1 ? 'Offer' : 'Offers'}
+                            {totalBids} {totalBids === 1 ? t('farmer.offerSingular') : t('farmer.offerPlural')}
                           </span>
                         </div>
 
@@ -696,7 +698,7 @@ export default function FarmerDashboard() {
                               : 'bg-green-50 hover:bg-green-100 text-[#166534]'
                           }`}
                         >
-                          {pendingBids > 0 ? `Review & Accept Offer (${pendingBids})` : `View Offers (${totalBids})`}
+                          {pendingBids > 0 ? `${t('farmer.reviewAcceptOffer')} (${pendingBids})` : `${t('farmer.viewOffers')} (${totalBids})`}
                         </button>
                       </div>
                     </div>
@@ -711,9 +713,9 @@ export default function FarmerDashboard() {
         {activeTab === 'add-crop' && (
           <div className="max-w-2xl mx-auto space-y-5">
             <div>
-              <h2 className="text-2xl font-extrabold text-gray-900">Sell Your Crop</h2>
+              <h2 className="text-2xl font-extrabold text-gray-900">{t('farmer.sellFormTitle')}</h2>
               <p className="text-sm text-gray-500">
-                Choose your crop, enter how much you want to sell, and set your asking price.
+                {t('farmer.sellFormSub')}
               </p>
             </div>
 
@@ -727,7 +729,7 @@ export default function FarmerDashboard() {
             {formSuccess && (
               <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-sm font-bold text-[#166534] flex items-center gap-2">
                 <CheckCircle2 className="w-5 h-5 text-[#22C55E]" />
-                <span>Crop listed successfully! Opening My Crops...</span>
+                <span>{t('farmer.cropListedSuccess')}</span>
               </div>
             )}
 
@@ -738,7 +740,7 @@ export default function FarmerDashboard() {
               {/* Quick-tap Crop Chips */}
               <div className="space-y-2.5">
                 <label className="block text-sm font-extrabold text-gray-800">
-                  1. Pick a Crop (or type your own below)
+                  {t('farmer.stepPickCrop')}
                 </label>
                 <div className="flex flex-wrap gap-2">
                   {quickCropPresets.map((preset) => (
@@ -768,7 +770,7 @@ export default function FarmerDashboard() {
 
               <div className="grid sm:grid-cols-2 gap-4 items-center">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Crop Name</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">{t('farmer.cropName')}</label>
                   <input
                     type="text"
                     required
@@ -787,15 +789,15 @@ export default function FarmerDashboard() {
                     className="w-16 h-14 rounded-xl object-cover border border-gray-200 shrink-0"
                   />
                   <div className="text-xs">
-                    <p className="font-bold text-gray-800">{form.category || 'Farm Produce'}</p>
-                    <p className="text-gray-500 text-[11px]">Auto-matched photo for buyers</p>
+                    <p className="font-bold text-gray-800">{form.category || t('common.crop')}</p>
+                    <p className="text-gray-500 text-[11px]">{t('farmer.autoMatchedPhoto')}</p>
                   </div>
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">How much? (Quintals)</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">{t('farmer.howMuch')}</label>
                   <input
                     type="number"
                     min="1"
@@ -808,7 +810,7 @@ export default function FarmerDashboard() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Your Price (₹ per Quintal)</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">{t('farmer.yourPrice')}</label>
                   <input
                     type="number"
                     min="1"
@@ -821,23 +823,23 @@ export default function FarmerDashboard() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Quality</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">{t('farmer.quality')}</label>
                   <select
                     value={form.quality_grade}
                     onChange={(e) => setForm({ ...form, quality_grade: e.target.value })}
                     className="w-full px-3 py-3 rounded-xl border border-gray-200 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
                   >
-                    <option value="Grade A Premium">Grade A (Best Quality)</option>
-                    <option value="Certified Organic">Organic</option>
-                    <option value="Export Grade">Export Quality</option>
-                    <option value="Standard Grade B">Standard</option>
+                    <option value="Grade A Premium">{t('farmer.gradeAPremium')}</option>
+                    <option value="Certified Organic">{t('farmer.certifiedOrganic')}</option>
+                    <option value="Export Grade">{t('farmer.exportGrade')}</option>
+                    <option value="Standard Grade B">{t('farmer.standardGrade')}</option>
                   </select>
                 </div>
               </div>
 
               {Number(form.quantity) > 0 && Number(form.expected_price_per_unit) > 0 && (
                 <div className="p-3.5 rounded-2xl bg-green-50 border border-green-200 flex items-center justify-between text-sm">
-                  <span className="font-semibold text-gray-700">Estimated Total Earnings:</span>
+                  <span className="font-semibold text-gray-700">{t('farmer.estEarnings')}</span>
                   <span className="font-extrabold text-[#166534] text-base">
                     ₹{(Number(form.quantity) * Number(form.expected_price_per_unit)).toLocaleString('en-IN')}
                   </span>
@@ -846,7 +848,7 @@ export default function FarmerDashboard() {
 
               <div className="grid sm:grid-cols-3 gap-4">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Harvest Date (Optional)</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">{t('farmer.harvestDate')}</label>
                   <input
                     type="date"
                     value={form.harvest_date}
@@ -856,7 +858,7 @@ export default function FarmerDashboard() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">State</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">{t('common.state')}</label>
                   <input
                     type="text"
                     required
@@ -867,7 +869,7 @@ export default function FarmerDashboard() {
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">District / Village</label>
+                  <label className="block text-xs font-bold text-gray-700 mb-1">{t('farmer.districtVillage')}</label>
                   <input
                     type="text"
                     required
@@ -879,7 +881,7 @@ export default function FarmerDashboard() {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Short Note for Buyers (Optional)</label>
+                <label className="block text-xs font-bold text-gray-700 mb-1">{t('farmer.shortNote')}</label>
                 <input
                   type="text"
                   placeholder="e.g. Clean, sun-dried grain packed in 50kg bags"
@@ -895,14 +897,14 @@ export default function FarmerDashboard() {
                   onClick={() => switchTab('overview')}
                   className="px-5 py-3 rounded-xl border border-gray-200 text-gray-700 text-xs sm:text-sm font-bold hover:bg-gray-50"
                 >
-                  Cancel
+                  {t('common.cancel')}
                 </button>
                 <button
                   type="submit"
                   disabled={formSubmitting}
                   className="px-7 py-3 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs sm:text-sm font-extrabold shadow-sm transition-all disabled:opacity-60"
                 >
-                  {formSubmitting ? 'Posting...' : 'Publish Crop Now'}
+                  {formSubmitting ? t('farmer.posting') : t('farmer.publishCrop')}
                 </button>
               </div>
             </form>
@@ -913,24 +915,24 @@ export default function FarmerDashboard() {
         {activeTab === 'bids-received' && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-2xl font-extrabold text-gray-900">Buyer Offers for Your Crops</h2>
+              <h2 className="text-2xl font-extrabold text-gray-900">{t('farmer.buyerOffersTitle')}</h2>
               <p className="text-sm text-gray-500">
-                Check each buyer's price below and click <strong>Accept Offer</strong> to confirm the sale.
+                {t('farmer.buyerOffersSub')}
               </p>
             </div>
 
             {incomingBids.length === 0 ? (
               <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 space-y-3">
                 <Gavel className="w-10 h-10 text-amber-500 mx-auto opacity-50" />
-                <h3 className="font-bold text-gray-900">No buyer offers yet</h3>
+                <h3 className="font-bold text-gray-900">{t('farmer.noBuyerOffers')}</h3>
                 <p className="text-xs text-gray-500 max-w-sm mx-auto">
-                  When buyers send offers for your crops, they will show up here with an Accept button.
+                  {t('farmer.noBuyerOffersHint')}
                 </p>
               </div>
             ) : (
               <div className="space-y-4">
                 {incomingBids.map((bid) => {
-                  const buyerName = bid.buyer?.business_name || bid.buyer?.full_name || bid.buyerName || 'Buyer';
+                  const buyerName = bid.buyer?.business_name || bid.buyer?.full_name || bid.buyerName || t('common.buyer');
                   const isAccepted = bid.status === 'accepted';
                   const isRejected = bid.status === 'rejected';
 
@@ -950,34 +952,34 @@ export default function FarmerDashboard() {
                                 : 'bg-amber-100 text-amber-800'
                             }`}
                           >
-                            {bid.status || 'Pending'}
+                            {t(`common.${bid.status || 'pending'}`, { defaultValue: bid.status || 'Pending' })}
                           </span>
                           <span className="text-xs text-gray-400">· {bid.created_at || 'Just now'}</span>
                         </div>
 
                         <h4 className="text-base font-extrabold text-gray-900">{buyerName}</h4>
                         <p className="text-xs text-gray-600">
-                          Crop:{' '}
+                          {t('common.crop')}:{' '}
                           <strong className="text-gray-900">
                             {bid.crop?.crop_name || bid.cropName || 'Farm Crop'}
                           </strong>
                         </p>
                         <p className="text-xs text-gray-500">
-                          Quantity Requested: <strong>{bid.quantity || bid.quantity_requested || 50} quintals</strong>
+                          {t('farmer.qtyRequested')}: <strong>{bid.quantity || bid.quantity_requested || 50} {t('common.quintals')}</strong>
                         </p>
                         {(bid.delivery_requirements || bid.delivery_notes) && (
-                          <p className="text-xs text-gray-500 italic">"Note: {bid.delivery_requirements || bid.delivery_notes}"</p>
+                          <p className="text-xs text-gray-500 italic">"{bid.delivery_requirements || bid.delivery_notes}"</p>
                         )}
                       </div>
 
                       <div className="flex md:flex-col items-baseline md:items-end justify-between md:justify-center border-t md:border-t-0 pt-4 md:pt-0 border-gray-100">
-                        <span className="text-xs text-gray-500">Offered Price</span>
+                        <span className="text-xs text-gray-500">{t('farmer.offeredPrice')}</span>
                         <p className="text-2xl font-extrabold text-[#166534]">
                           ₹{(bid.bid_price_per_unit || bid.price_per_unit || bid.price || 0).toLocaleString('en-IN')}{' '}
-                          <span className="text-xs font-normal text-gray-500">/ qtl</span>
+                          <span className="text-xs font-normal text-gray-500">{t('common.perQtl')}</span>
                         </p>
                         <p className="text-xs font-semibold text-gray-700 mt-0.5">
-                          Total: ₹{((bid.bid_price_per_unit || bid.price_per_unit || bid.price || 0) * (bid.quantity || bid.quantity_requested || 50)).toLocaleString('en-IN')}
+                          {t('farmer.total')}: ₹{((bid.bid_price_per_unit || bid.price_per_unit || bid.price || 0) * (bid.quantity || bid.quantity_requested || 50)).toLocaleString('en-IN')}
                         </p>
                       </div>
 
@@ -988,14 +990,14 @@ export default function FarmerDashboard() {
                             onClick={() => handleAcceptBid(bid.id)}
                             className="flex-1 px-5 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold transition-colors"
                           >
-                            Accept Offer
+                            {t('farmer.acceptOffer')}
                           </button>
                           <button
                             type="button"
                             onClick={() => handleRejectBid(bid.id)}
                             className="flex-1 px-4 py-2.5 rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50 text-xs font-semibold transition-colors"
                           >
-                            Decline
+                            {t('common.decline')}
                           </button>
                         </div>
                       ) : isAccepted ? (
@@ -1005,7 +1007,7 @@ export default function FarmerDashboard() {
                           className="px-4 py-2.5 rounded-xl bg-green-50 hover:bg-green-100 text-[#166534] text-xs font-bold flex items-center gap-1.5 shrink-0"
                         >
                           <FileText className="w-3.5 h-3.5" />
-                          <span>View Sale & Invoice</span>
+                          <span>{t('farmer.viewSaleInvoice')}</span>
                         </button>
                       ) : null}
                     </div>
@@ -1021,9 +1023,9 @@ export default function FarmerDashboard() {
           <div className="space-y-6">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h2 className="text-xl font-extrabold text-gray-900">Completed Sales & Bills</h2>
+                <h2 className="text-xl font-extrabold text-gray-900">{t('farmer.completedSalesTitle')}</h2>
                 <p className="text-xs text-gray-500">
-                  View your sold crops, money earned, and print official bills.
+                  {t('farmer.completedSalesSub')}
                 </p>
               </div>
 
@@ -1034,7 +1036,7 @@ export default function FarmerDashboard() {
                   className="px-4 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs"
                 >
                   <FileText className="w-4 h-4" />
-                  <span>Download Sales Report</span>
+                  <span>{t('farmer.downloadReport')}</span>
                 </button>
               )}
             </div>
@@ -1042,8 +1044,8 @@ export default function FarmerDashboard() {
             {transactions.length === 0 ? (
               <div className="bg-white rounded-3xl p-12 text-center border border-gray-100 space-y-3">
                 <FileText className="w-10 h-10 text-gray-400 mx-auto" />
-                <h3 className="font-bold text-gray-900">No completed sales yet</h3>
-                <p className="text-xs text-gray-500">When you accept a buyer offer, your sale and bill will appear here.</p>
+                <h3 className="font-bold text-gray-900">{t('farmer.noCompletedSales')}</h3>
+                <p className="text-xs text-gray-500">{t('farmer.noCompletedSalesHint')}</p>
               </div>
             ) : (
               <div className="bg-white rounded-3xl overflow-hidden border border-gray-100 shadow-xs">
@@ -1051,13 +1053,13 @@ export default function FarmerDashboard() {
                   <table className="w-full text-left text-xs">
                     <thead className="bg-gray-50 text-gray-500 font-bold uppercase tracking-wider text-[11px] border-b border-gray-100">
                       <tr>
-                        <th className="p-4">Reference</th>
-                        <th className="p-4">Crop & Quantity</th>
-                        <th className="p-4">Buyer Desk</th>
-                        <th className="p-4">Total Payout</th>
-                        <th className="p-4">Delivery Milestone</th>
-                        <th className="p-4">Settlement</th>
-                        <th className="p-4 text-right">Invoice</th>
+                        <th className="p-4">{t('common.reference')}</th>
+                        <th className="p-4">{t('farmer.cropAndQty')}</th>
+                        <th className="p-4">{t('farmer.buyerDesk')}</th>
+                        <th className="p-4">{t('farmer.totalPayout')}</th>
+                        <th className="p-4">{t('farmer.deliveryMilestone')}</th>
+                        <th className="p-4">{t('farmer.settlement')}</th>
+                        <th className="p-4 text-right">{t('farmer.invoice')}</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100">
@@ -1067,20 +1069,20 @@ export default function FarmerDashboard() {
                             {tx.transaction_reference || tx.reference_code || `TXN-${String(tx.id).slice(0, 8)}`}
                           </td>
                           <td className="p-4 font-semibold text-gray-900">
-                            {tx.crop_name || tx.crop?.crop_name || 'Farm Crop'} ({tx.quantity} {tx.unit || 'qtl'})
+                            {tx.crop_name || tx.crop?.crop_name || 'Farm Crop'} ({tx.quantity} {tx.unit || t('common.qtl')})
                           </td>
                           <td className="p-4 text-gray-600">
-                            {tx.buyer?.business_name || tx.buyer?.full_name || tx.buyerName || 'Verified Buyer'}
+                            {tx.buyer?.business_name || tx.buyer?.full_name || tx.buyerName || t('common.buyer')}
                           </td>
                           <td className="p-4 font-extrabold text-[#166534]">₹{Number(tx.total_amount || 0).toLocaleString('en-IN')}</td>
                           <td className="p-4">
                             <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-blue-50 text-blue-700 uppercase">
-                              {tx.delivery_status || 'In Transit'}
+                              {tx.delivery_status || t('admin.inTransit')}
                             </span>
                           </td>
                           <td className="p-4">
                             <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-green-50 text-[#166534]">
-                              ✓ Paid via Escrow
+                              {t('farmer.paidViaEscrow')}
                             </span>
                           </td>
                           <td className="p-4 text-right">
@@ -1090,7 +1092,7 @@ export default function FarmerDashboard() {
                               className="px-2.5 py-1 rounded-lg border border-gray-200 hover:border-emerald-600 hover:text-[#166534] text-gray-700 text-xs font-bold inline-flex items-center gap-1 transition-colors"
                             >
                               <Printer className="w-3 h-3" />
-                              <span>Invoice</span>
+                              <span>{t('farmer.invoice')}</span>
                             </button>
                           </td>
                         </tr>
@@ -1107,9 +1109,9 @@ export default function FarmerDashboard() {
         {activeTab === 'rewards' && (
           <div className="space-y-6">
             <div>
-              <h2 className="text-xl font-extrabold text-gray-900">Farmer Loyalty & Input Rewards</h2>
+              <h2 className="text-xl font-extrabold text-gray-900">{t('farmer.rewardsTitle')}</h2>
               <p className="text-xs text-gray-500">
-                Earn reward points for listing crops and completing trades. Redeem for seed and fertilizer vouchers.
+                {t('farmer.rewardsSub')}
               </p>
             </div>
 
@@ -1117,11 +1119,11 @@ export default function FarmerDashboard() {
             <div className="bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 rounded-3xl p-6 sm:p-8 text-white shadow-md space-y-4">
               <div className="flex justify-between items-center">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-amber-200">Current Loyalty Tier</span>
-                  <h3 className="text-2xl font-extrabold">{rewards.tier || 'Silver'} Farmer</h3>
+                  <span className="text-xs font-bold uppercase tracking-wider text-amber-200">{t('farmer.currentTier')}</span>
+                  <h3 className="text-2xl font-extrabold">{rewards.tier || 'Silver'} {t('common.farmer')}</h3>
                 </div>
                 <div className="text-right">
-                  <span className="text-xs text-amber-200 uppercase font-bold">Total Points</span>
+                  <span className="text-xs text-amber-200 uppercase font-bold">{t('farmer.totalPoints')}</span>
                   <p className="text-3xl font-extrabold">⭐ {rewards.total_points || 240}</p>
                 </div>
               </div>
@@ -1129,18 +1131,17 @@ export default function FarmerDashboard() {
               {/* Progress bar */}
               <div className="space-y-1">
                 <div className="flex justify-between text-xs text-amber-100 font-semibold">
-                  <span>Silver (200 pts)</span>
-                  <span>Gold Tier (500 pts)</span>
+                  <span>Silver (200)</span>
+                  <span>Gold (500)</span>
                 </div>
                 <div className="w-full bg-white/20 rounded-full h-3 overflow-hidden">
                   <div className="bg-white h-full rounded-full transition-all" style={{ width: '48%' }} />
                 </div>
-                <p className="text-[11px] text-amber-100 mt-1">260 more points to reach Gold Tier & unlock 15% equipment vouchers</p>
               </div>
             </div>
 
             {/* Input Subsidy Vouchers */}
-            <h3 className="text-base font-bold text-gray-900 pt-2">Available Input Subsidy Vouchers</h3>
+            <h3 className="text-base font-bold text-gray-900 pt-2">{t('farmer.vouchersTitle')}</h3>
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {[
                 { title: 'Certified Paddy Seeds (5kg)', cost: 100, off: '15% Off', brand: 'KrishiSeeds Co.', icon: '🌾' },
@@ -1154,16 +1155,16 @@ export default function FarmerDashboard() {
                       {v.off}
                     </span>
                     <h4 className="font-bold text-sm text-gray-900 mt-1">{v.title}</h4>
-                    <p className="text-xs text-gray-400">by {v.brand}</p>
+                    <p className="text-xs text-gray-400">{v.brand}</p>
                   </div>
                   <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
-                    <span className="text-xs font-bold text-gray-700">Cost: ⭐ {v.cost} pts</span>
+                    <span className="text-xs font-bold text-gray-700">⭐ {v.cost} {t('farmer.points')}</span>
                     <button
                       type="button"
-                      onClick={() => setActionMsg(`✅ Voucher redeemed for ${v.title}! Code: VOUCH-2026`)}
+                      onClick={() => setActionMsg(`✅ ${v.title}: VOUCH-2026`)}
                       className="px-3 py-1.5 rounded-xl bg-[#166534] text-white text-xs font-bold"
                     >
-                      Redeem
+                      {t('farmer.redeem')}
                     </button>
                   </div>
                 </div>
@@ -1176,8 +1177,8 @@ export default function FarmerDashboard() {
         {activeTab === 'profile' && (
           <div className="max-w-2xl mx-auto space-y-6">
             <div>
-              <h2 className="text-xl font-extrabold text-gray-900">Farmer Profile & KYC Verification</h2>
-              <p className="text-xs text-gray-500">Your agricultural credentials visible to commercial buyers.</p>
+              <h2 className="text-xl font-extrabold text-gray-900">{t('farmer.profileTitle')}</h2>
+              <p className="text-xs text-gray-500">{t('farmer.profileSub')}</p>
             </div>
 
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-100 shadow-xs space-y-5 text-xs">
@@ -1190,26 +1191,26 @@ export default function FarmerDashboard() {
                   <p className="text-gray-500">{user?.email || 'balwinder.singh@agriconnect.in'} · +91 {user?.phone || user?.mobile || '9876543210'}</p>
                   <span className="inline-flex items-center gap-1 mt-1 px-2.5 py-0.5 rounded-full bg-green-100 text-[#166534] text-[10px] font-bold">
                     <ShieldCheck className="w-3 h-3" />
-                    Government Aadhaar / KCC Verified
+                    {t('farmer.kycVerified')}
                   </span>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <span className="text-gray-400 font-semibold uppercase text-[10px]">State</span>
+                  <span className="text-gray-400 font-semibold uppercase text-[10px]">{t('common.state')}</span>
                   <p className="font-bold text-gray-900 text-sm mt-0.5">{user?.state || 'Punjab'}</p>
                 </div>
                 <div>
-                  <span className="text-gray-400 font-semibold uppercase text-[10px]">District</span>
+                  <span className="text-gray-400 font-semibold uppercase text-[10px]">{t('common.district')}</span>
                   <p className="font-bold text-gray-900 text-sm mt-0.5">{user?.district || 'Ludhiana'}</p>
                 </div>
                 <div>
-                  <span className="text-gray-400 font-semibold uppercase text-[10px]">Farm Size</span>
-                  <p className="font-bold text-gray-900 text-sm mt-0.5">14.5 Acres (Canal Irrigated)</p>
+                  <span className="text-gray-400 font-semibold uppercase text-[10px]">{t('farmer.farmSize')}</span>
+                  <p className="font-bold text-gray-900 text-sm mt-0.5">14.5 Acres</p>
                 </div>
                 <div>
-                  <span className="text-gray-400 font-semibold uppercase text-[10px]">Primary Crops</span>
+                  <span className="text-gray-400 font-semibold uppercase text-[10px]">{t('farmer.primaryCrops')}</span>
                   <p className="font-bold text-gray-900 text-sm mt-0.5">Basmati Rice, Sharbati Wheat</p>
                 </div>
               </div>
@@ -1220,7 +1221,7 @@ export default function FarmerDashboard() {
                   onClick={handleLogout}
                   className="px-4 py-2 rounded-xl border border-red-200 text-red-600 hover:bg-red-50 text-xs font-bold"
                 >
-                  Log Out
+                  {t('nav.logout')}
                 </button>
               </div>
             </div>
