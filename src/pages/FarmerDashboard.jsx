@@ -97,7 +97,9 @@ export default function FarmerDashboard() {
         setMyCrops(cropsList);
       }
       if (bidsRes.status === 'fulfilled') {
-        const bidsList = Array.isArray(bidsRes.value) ? bidsRes.value : bidsRes.value?.bids || [];
+        const bidsList = Array.isArray(bidsRes.value)
+          ? bidsRes.value
+          : bidsRes.value?.incoming_bids || bidsRes.value?.bids || [];
         setIncomingBids(bidsList);
       }
       if (rewardsRes.status === 'fulfilled' && rewardsRes.value) {
@@ -363,6 +365,31 @@ export default function FarmerDashboard() {
               </div>
             </div>
 
+            {incomingBids.some((b) => b.status === 'pending') && (
+              <div className="p-4 sm:p-5 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-amber-500 text-white flex items-center justify-center shrink-0">
+                    <Gavel className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <p className="text-sm font-extrabold text-amber-950">
+                      You have {incomingBids.filter((b) => b.status === 'pending').length} buyer offer(s) waiting for your approval!
+                    </p>
+                    <p className="text-xs text-amber-800">
+                      Review the offered price and click <strong>Accept</strong> to finalize the sale directly.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => switchTab('bids-received')}
+                  className="px-4 py-2.5 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white text-xs font-bold shrink-0 shadow-xs"
+                >
+                  Review & Accept Offers
+                </button>
+              </div>
+            )}
+
             {/* Metrics Grid */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
               <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-xs">
@@ -570,6 +597,9 @@ export default function FarmerDashboard() {
                   const imgUrl = getCropImage(crop);
                   const price = crop.expected_price_per_unit || crop.price || crop.basePrice || 0;
                   const bids = Array.isArray(crop.bids) ? crop.bids : [];
+                  const matchingBids = incomingBids.filter((b) => String(b.crop_id) === String(crop.id));
+                  const totalBids = matchingBids.length || crop.bid_count || bids.length;
+                  const pendingBids = matchingBids.filter((b) => b.status === 'pending').length;
 
                   return (
                     <div
@@ -604,20 +634,24 @@ export default function FarmerDashboard() {
 
                         <div className="pt-3 border-t border-gray-100 flex items-center justify-between">
                           <div>
-                            <span className="text-[10px] text-gray-400 uppercase font-semibold">Reserve Price</span>
+                            <span className="text-[10px] text-gray-400 uppercase font-semibold">Asking Price</span>
                             <p className="text-base font-extrabold text-[#166534]">₹{Number(price).toLocaleString('en-IN')}/qtl</p>
                           </div>
                           <span className="text-xs font-semibold px-2 py-1 rounded-md bg-amber-50 text-amber-700">
-                            {bids.length} Bids
+                            {totalBids} {totalBids === 1 ? 'Offer' : 'Offers'}
                           </span>
                         </div>
 
                         <button
                           type="button"
                           onClick={() => switchTab('bids-received')}
-                          className="w-full py-2 rounded-xl bg-green-50 hover:bg-green-100 text-[#166534] text-xs font-bold text-center transition-colors"
+                          className={`w-full py-2.5 rounded-xl text-xs font-bold text-center transition-colors ${
+                            pendingBids > 0
+                              ? 'bg-[#166534] hover:bg-[#14532d] text-white shadow-xs'
+                              : 'bg-green-50 hover:bg-green-100 text-[#166534]'
+                          }`}
                         >
-                          View Bids ({bids.length})
+                          {pendingBids > 0 ? `Review & Accept Offer (${pendingBids})` : `View Offers (${totalBids})`}
                         </button>
                       </div>
                     </div>

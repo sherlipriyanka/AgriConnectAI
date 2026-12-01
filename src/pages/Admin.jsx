@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Users,
   Sprout,
@@ -11,14 +12,78 @@ import {
   FileText,
   Trash2,
   TrendingUp,
+  Lock,
+  Mail,
+  Eye,
+  EyeOff,
+  LogOut,
+  AlertCircle,
 } from 'lucide-react';
-import { cropsApi, transactionsApi } from '../api/client';
+import {
+  authApi,
+  cropsApi,
+  transactionsApi,
+  getStoredUser,
+  isAuthenticated,
+  clearSession,
+} from '../api/client';
 import InvoiceModal from '../components/InvoiceModal';
 
 export default function Admin() {
+  const [adminUser, setAdminUser] = useState(() => (isAuthenticated() ? getStoredUser() : null));
+  const [adminEmail, setAdminEmail] = useState('');
+  const [adminPassword, setAdminPassword] = useState('');
+  const [showPass, setShowPass] = useState(false);
+  const [authLoading, setAuthLoading] = useState(false);
+  const [authError, setAuthError] = useState('');
+
   const [activeTab, setActiveTab] = useState('overview');
   const [search, setSearch] = useState('');
   const [selectedInvoice, setSelectedInvoice] = useState(null);
+
+  useEffect(() => {
+    const syncAuth = () => setAdminUser(isAuthenticated() ? getStoredUser() : null);
+    window.addEventListener('storage', syncAuth);
+    window.addEventListener('agri-auth-change', syncAuth);
+    return () => {
+      window.removeEventListener('storage', syncAuth);
+      window.removeEventListener('agri-auth-change', syncAuth);
+    };
+  }, []);
+
+  const isAdminSession = Boolean(adminUser && adminUser.role === 'admin');
+
+  const handleAdminLogin = async (e) => {
+    e.preventDefault();
+    setAuthError('');
+    if (!adminEmail.trim() || !adminPassword) {
+      setAuthError('Please enter your administrator email and password.');
+      return;
+    }
+
+    setAuthLoading(true);
+    try {
+      const res = await authApi.login({ email: adminEmail, password: adminPassword, role: 'admin' });
+      if (!res.access_token || res.user?.role !== 'admin') {
+        clearSession();
+        window.dispatchEvent(new Event('agri-auth-change'));
+        setAuthError('Access denied: this portal is strictly for administrator accounts.');
+        return;
+      }
+      setAdminUser(res.user);
+      window.dispatchEvent(new Event('agri-auth-change'));
+    } catch (err) {
+      setAuthError(err.message || 'Invalid administrator credentials.');
+    } finally {
+      setAuthLoading(false);
+    }
+  };
+
+  const handleAdminLogout = () => {
+    clearSession();
+    setAdminUser(null);
+    window.dispatchEvent(new Event('agri-auth-change'));
+  };
 
   // Data states
   const [users, setUsers] = useState([
@@ -196,7 +261,8 @@ export default function Admin() {
   ]);
 
   useEffect(() => {
-    // Attempt live sync with backend
+    if (!isAdminSession) return;
+    // Sync live data when authenticated as administrator
     cropsApi.getAll().then((data) => {
       const list = Array.isArray(data) ? data : data.crops || [];
       if (list.length > 0) setListings(list);
@@ -206,7 +272,96 @@ export default function Admin() {
       const list = Array.isArray(data) ? data : data.transactions || [];
       if (list.length > 0) setTransactions(list);
     }).catch(() => {});
-  }, []);
+  }, [isAdminSession]);
+
+  if (!isAdminSession) {
+    return (
+      <div className="min-h-[85vh] bg-[#F8FAF5] flex items-center justify-center p-4">
+        <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
+          <div className="bg-gradient-to-r from-[#14532d] to-[#166534] p-6 text-white text-center space-y-1.5">
+            <div className="w-12 h-12 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center mx-auto">
+              <ShieldCheck className="w-7 h-7 text-[#86efac]" />
+            </div>
+            <h1 className="text-xl font-extrabold tracking-tight">AgriConnect AI Admin Portal</h1>
+            <p className="text-xs text-emerald-100">Separate Administrator Oversight & Verification Console</p>
+          </div>
+
+          <div className="p-6 sm:p-8 space-y-5">
+            {adminUser && adminUser.role !== 'admin' && (
+              <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-2">
+                <p className="font-bold">
+                  Signed in as {adminUser.full_name || adminUser.name} ({adminUser.role}).
+                </p>
+                <p className="text-[11px]">
+                  This Admin Portal is separate from Farmer and Buyer accounts. Sign in with an administrator account below, or return to your portal.
+                </p>
+                <Link
+                  to={adminUser.role === 'buyer' ? '/buyer' : '/farmer'}
+                  className="inline-block px-3 py-1.5 rounded-lg bg-[#166534] text-white font-bold text-[11px]"
+                >
+                  Return to {adminUser.role === 'buyer' ? 'Buyer' : 'Farmer'} Portal
+                </Link>
+              </div>
+            )}
+
+            {authError && (
+              <div className="p-3 rounded-xl bg-red-50 border border-red-200 flex items-start gap-2 text-xs text-red-700">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{authError}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleAdminLogin} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Administrator Email</label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
+                  <input
+                    type="email"
+                    required
+                    placeholder="admin@agriconnect.in"
+                    value={adminEmail}
+                    onChange={(e) => setAdminEmail(e.target.value)}
+                    className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-700 mb-1">Password</label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
+                  <input
+                    type={showPass ? 'text' : 'password'}
+                    required
+                    placeholder="••••••••"
+                    value={adminPassword}
+                    onChange={(e) => setAdminPassword(e.target.value)}
+                    className="w-full pl-9 pr-9 py-2.5 rounded-xl border border-gray-200 text-xs focus:outline-none focus:ring-2 focus:ring-[#166534]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPass(!showPass)}
+                    className="absolute right-3 top-3 text-gray-400 hover:text-gray-600"
+                  >
+                    {showPass ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={authLoading}
+                className="w-full py-3 rounded-xl bg-[#166534] hover:bg-[#14532d] text-white font-bold text-xs shadow-sm transition-colors disabled:opacity-60"
+              >
+                {authLoading ? 'Signing in...' : 'Sign In to Admin Portal'}
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   const totalVolumeTraded = transactions.reduce((sum, t) => sum + Number(t.quantity || 0), 0);
   const totalFinancialClearing = transactions.reduce((sum, t) => sum + Number(t.total_amount || 0), 0);
@@ -254,16 +409,26 @@ export default function Admin() {
           </p>
         </div>
 
-        {/* Global Search Bar */}
-        <div className="relative w-full sm:w-72">
-          <Search className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
-          <input
-            type="text"
-            placeholder="Search users, crops, references..."
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
-          />
+        {/* Global Search Bar & Admin Sign Out */}
+        <div className="flex items-center gap-3 w-full sm:w-auto">
+          <div className="relative flex-1 sm:w-64">
+            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-3" />
+            <input
+              type="text"
+              placeholder="Search users, crops, references..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
+            />
+          </div>
+          <button
+            type="button"
+            onClick={handleAdminLogout}
+            className="px-3.5 py-2.5 rounded-xl border border-red-200 bg-white hover:bg-red-50 text-red-600 text-xs font-bold flex items-center gap-1.5 shrink-0"
+          >
+            <LogOut className="w-4 h-4" />
+            <span>Log Out</span>
+          </button>
         </div>
       </div>
 

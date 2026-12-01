@@ -87,7 +87,12 @@ export default function Navbar() {
           {/* Desktop Navigation Links */}
           {user ? (
             <nav className="hidden lg:flex items-center gap-1">
-              {user.role === 'farmer' ? (
+              {user.role === 'admin' ? (
+                <NavLink to="/admin" className={activeLinkStyle}>
+                  <ShieldCheck className="w-4 h-4 text-[#166534]" />
+                  Admin Portal
+                </NavLink>
+              ) : user.role === 'farmer' ? (
                 <>
                   <NavLink to="/farmer" className={activeLinkStyle}>
                     <LayoutDashboard className="w-4 h-4 text-[#166534]" />
@@ -208,46 +213,53 @@ export default function Navbar() {
                     </div>
 
                     <div className="py-1">
-                      <Link
-                        to={user.role === 'farmer' ? '/farmer' : '/buyer'}
-                        onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-green-50 hover:text-[#166534]"
-                      >
-                        <LayoutDashboard className="w-4 h-4 text-[#166534]" />
-                        {user.role === 'farmer' ? 'Farmer Dashboard' : 'Buyer Dashboard'}
-                      </Link>
-                      <Link
-                        to="/wallet"
-                        onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-green-50 hover:text-[#166534]"
-                      >
-                        <Wallet className="w-4 h-4 text-emerald-600" />
-                        Digital Wallet
-                      </Link>
-                      <Link
-                        to={user.role === 'farmer' ? '/farmer?tab=transactions' : '/buyer?tab=purchases'}
-                        onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-green-50 hover:text-[#166534]"
-                      >
-                        <FileText className="w-4 h-4 text-[#166534]" />
-                        Invoices & Reports
-                      </Link>
-                      <Link
-                        to="/store"
-                        onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-green-50 hover:text-[#166534]"
-                      >
-                        <Wrench className="w-4 h-4 text-emerald-600" />
-                        Equipment & Inputs
-                      </Link>
-                      <Link
-                        to="/admin"
-                        onClick={() => setUserDropdownOpen(false)}
-                        className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-green-50 hover:text-[#166534]"
-                      >
-                        <ShieldCheck className="w-4 h-4 text-emerald-700" />
-                        Admin Console
-                      </Link>
+                      {user.role === 'admin' ? (
+                        <Link
+                          to="/admin"
+                          onClick={() => setUserDropdownOpen(false)}
+                          className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-green-50 hover:text-[#166534]"
+                        >
+                          <ShieldCheck className="w-4 h-4 text-emerald-700" />
+                          Admin Portal
+                        </Link>
+                      ) : (
+                        <>
+                          <Link
+                            to={user.role === 'farmer' ? '/farmer' : '/buyer'}
+                            onClick={() => setUserDropdownOpen(false)}
+                            className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-green-50 hover:text-[#166534]"
+                          >
+                            <LayoutDashboard className="w-4 h-4 text-[#166534]" />
+                            {user.role === 'farmer' ? 'Farmer Dashboard' : 'Buyer Dashboard'}
+                          </Link>
+                          <Link
+                            to="/wallet"
+                            onClick={() => setUserDropdownOpen(false)}
+                            className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-green-50 hover:text-[#166534]"
+                          >
+                            <Wallet className="w-4 h-4 text-emerald-600" />
+                            Wallet
+                          </Link>
+                          <Link
+                            to={user.role === 'farmer' ? '/farmer?tab=transactions' : '/buyer?tab=purchases'}
+                            onClick={() => setUserDropdownOpen(false)}
+                            className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-green-50 hover:text-[#166534]"
+                          >
+                            <FileText className="w-4 h-4 text-[#166534]" />
+                            Invoices & Reports
+                          </Link>
+                          {user.role === 'farmer' && (
+                            <Link
+                              to="/store"
+                              onClick={() => setUserDropdownOpen(false)}
+                              className="flex items-center gap-2.5 px-4 py-2 text-xs font-semibold text-gray-700 hover:bg-green-50 hover:text-[#166534]"
+                            >
+                              <Wrench className="w-4 h-4 text-emerald-600" />
+                              Farm Store
+                            </Link>
+                          )}
+                        </>
+                      )}
                     </div>
 
                     <div className="border-t border-gray-100 pt-1">
@@ -307,7 +319,15 @@ export default function Navbar() {
               >
                 Home
               </NavLink>
-              {user.role === 'farmer' ? (
+              {user.role === 'admin' ? (
+                <NavLink
+                  to="/admin"
+                  onClick={() => setMobileMenuOpen(false)}
+                  className="block px-3 py-2 rounded-lg text-sm font-semibold text-gray-800 hover:bg-green-50"
+                >
+                  🛡️ Admin Portal
+                </NavLink>
+              ) : user.role === 'farmer' ? (
                 <>
                   <NavLink
                     to="/farmer"

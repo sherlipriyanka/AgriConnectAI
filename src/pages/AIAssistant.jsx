@@ -12,36 +12,48 @@ import {
   VolumeX,
 } from 'lucide-react';
 import { aiApi } from '../api/client';
-import { LANGUAGE_OPTIONS } from '../i18n';
+import { LANGUAGE_OPTIONS, setAppLanguage } from '../i18n';
+import { getAiPack, getLocalizedAiReply } from '../utils/aiLanguages';
 
 export default function AIAssistant() {
   const [searchParams] = useSearchParams();
+  const [selectedLang, setSelectedLang] = useState(() => localStorage.getItem('agri_lang') || 'en');
+  const [showAllLanguages, setShowAllLanguages] = useState(false);
 
-  const [messages, setMessages] = useState([
+  const langPack = getAiPack(selectedLang);
+
+  const [messages, setMessages] = useState(() => [
     {
       id: 'init-1',
       sender: 'bot',
-      text: 'Namaste! I am AgriBot, your AI Agricultural & Market Intelligence Assistant. How can I help you today? You can ask about APMC mandi price trends, optimal harvest timings, competitive bidding rules, or crop pest remedies in any of the 22 Indian regional languages.',
+      text: getAiPack(localStorage.getItem('agri_lang') || 'en').greeting,
       time: 'Just now',
     },
   ]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
-  const [selectedLang, setSelectedLang] = useState('en');
   const [speakingId, setSpeakingId] = useState(null);
   const recognitionRef = useRef(null);
   const chatBottomRef = useRef(null);
 
   const selectedLangObj = LANGUAGE_OPTIONS.find((l) => l.code === selectedLang) || LANGUAGE_OPTIONS[0];
+  const suggestedQuestions = langPack.suggestions;
 
-  const suggestedQuestions = [
-    'How does competitive bidding ensure better prices than local arhtiyas?',
-    'What is the current price trend for Pusa 1121 Basmati Rice in Punjab?',
-    'How do I list my crop harvest and get verified by commercial buyers?',
-    'How does the buyer prepaid escrow wallet protect my payout?',
-    'Organic remedies for tomato leaf curl virus in polyhouse farming?',
-  ];
+  const handleLanguageChange = (newLang) => {
+    setSelectedLang(newLang);
+    setAppLanguage(newLang);
+    const nextPack = getAiPack(newLang);
+    setMessages((prev) => [
+      ...prev,
+      {
+        id: `lang-${Date.now()}`,
+        sender: 'bot',
+        text: nextPack.greeting,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      },
+    ]);
+  };
 
   useEffect(() => {
     const queryQ = searchParams.get('q');
@@ -70,8 +82,17 @@ export default function AIAssistant() {
     setLoading(true);
 
     try {
-      const res = await aiApi.chat(text);
-      const reply = res.reply || res.message || res.answer || 'Thank you for your question. Our agronomic models recommend monitoring current mandi arrivals and maintaining safe grain moisture (<12%).';
+      const promptWithLang =
+        selectedLang === 'en'
+          ? text
+          : `[Please answer concisely in ${selectedLangObj.label} (${selectedLangObj.nativeName}) language] ${text}`;
+      const res = await aiApi.chat(promptWithLang);
+
+      // If Gemini responded directly in the requested language, show its reply;
+      // otherwise provide our native 22-language agricultural response.
+      const useGeminiReply =
+        res.reply && (selectedLang === 'en' || String(res.source || '').includes('Gemini'));
+      const reply = useGeminiReply ? res.reply : getLocalizedAiReply(selectedLang, text);
 
       setMessages((prev) => [
         ...prev,
@@ -83,18 +104,7 @@ export default function AIAssistant() {
         },
       ]);
     } catch {
-      // Fallback domain-rich response generator
-      let fallbackAnswer = 'AgriConnect AI directly connects you with commercial buyers to eliminate middleman commissions. Ensure your crops have certified quality grades and optimal moisture content to receive competitive counter-offers in the order book.';
-      const s = text.toLowerCase();
-      if (s.includes('basmati') || s.includes('rice')) {
-        fallbackAnswer = 'Pusa 1121 Basmati prices are currently holding strong at ₹3,600–₹3,750/qtl in Ludhiana and Amritsar. Export demand from Middle Eastern markets is strong. Holding Grade-A moisture (<12%) Basmati for another 7-10 days is projected to realize a +4% price gain.';
-      } else if (s.includes('wheat')) {
-        fallbackAnswer = 'Sharbati Wheat is trading at ₹2,800–₹2,950/qtl. Urban flour mills and corporate atta brands are procuring aggressively on AgriConnect AI. We recommend setting a reserve price of ₹2,850/qtl.';
-      } else if (s.includes('onion')) {
-        fallbackAnswer = 'Lasalgaon and Nashik red onions are experiencing supply consolidation. Grade-A stock is commanding ₹2,100–₹2,250/qtl. If you have ventilated storage, stagger lots across weekly intervals.';
-      } else if (s.includes('bidding') || s.includes('order book')) {
-        fallbackAnswer = 'Competitive bidding lets multiple commercial buyers (ITC, BigBasket, Haldirams) place counter-offers on your listed crop. Funds are pre-locked in escrow, guaranteeing zero payment defaults upon delivery!';
-      }
+      const fallbackAnswer = getLocalizedAiReply(selectedLang, text);
 
       setMessages((prev) => [
         ...prev,
@@ -203,13 +213,13 @@ export default function AIAssistant() {
         <div>
           <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-green-50 border border-green-200 text-xs font-bold text-[#166534] mb-1">
             <Sparkles className="w-3.5 h-3.5 text-[#22C55E]" />
-            <span>Dual-Mode AI Engine (Gemini & Agronomy Fallback)</span>
+            <span>Multilingual AI · 22 Scheduled Indian Languages</span>
           </div>
           <h1 className="text-2xl font-extrabold text-gray-900 tracking-tight">
-            AgriBot Agricultural & Price Advisory
+            AgriBot Agricultural Assistant
           </h1>
           <p className="text-xs text-gray-500">
-            Real-time advisory on mandi benchmarks, crop pathology, and fair trade guidance.
+            Ask in English or any of the 22 Indian languages about Mandi rates, crop care, and buyer offers.
           </p>
         </div>
 
@@ -218,15 +228,57 @@ export default function AIAssistant() {
           <Globe className="w-4 h-4 text-[#166534]" />
           <select
             value={selectedLang}
-            onChange={(e) => setSelectedLang(e.target.value)}
-            className="px-3 py-1.5 rounded-xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
+            onChange={(e) => handleLanguageChange(e.target.value)}
+            className="px-3 py-1.5 rounded-xl border border-gray-200 text-xs font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"
           >
             {LANGUAGE_OPTIONS.map((l) => (
               <option key={l.code} value={l.code}>
-                {l.nativeName || l.label} ({l.code.toUpperCase()})
+                {l.nativeName || l.label} — {l.label}
               </option>
             ))}
           </select>
+          <button
+            type="button"
+            onClick={() => setShowAllLanguages(!showAllLanguages)}
+            className="px-2.5 py-1.5 rounded-xl border border-green-200 bg-green-50 text-[#166534] text-xs font-bold hover:bg-green-100 shrink-0"
+          >
+            {showAllLanguages ? 'Hide 22 Languages' : 'All 22 Languages'}
+          </button>
+        </div>
+      </div>
+
+      {/* Interactive 22 Scheduled Indian Languages Bar */}
+      <div className="bg-white rounded-2xl p-3 border border-gray-100 shadow-2xs space-y-2">
+        <div className="flex items-center justify-between text-[11px]">
+          <span className="font-bold text-gray-600">
+            Active Language: <strong className="text-[#166534]">{selectedLangObj.nativeName} ({selectedLangObj.label})</strong>
+          </span>
+          <span className="text-gray-400">22 Scheduled Indian Languages + English</span>
+        </div>
+        <div className="flex flex-wrap gap-1.5">
+          {(showAllLanguages ? LANGUAGE_OPTIONS : LANGUAGE_OPTIONS.slice(0, 9)).map((l) => (
+            <button
+              key={l.code}
+              type="button"
+              onClick={() => handleLanguageChange(l.code)}
+              className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-all ${
+                selectedLang === l.code
+                  ? 'bg-[#166534] text-white shadow-2xs'
+                  : 'bg-gray-50 text-gray-700 hover:bg-green-50 hover:text-[#166534] border border-gray-200/70'
+              }`}
+            >
+              {l.nativeName} <span className="opacity-75 text-[10px]">({l.label})</span>
+            </button>
+          ))}
+          {!showAllLanguages && (
+            <button
+              type="button"
+              onClick={() => setShowAllLanguages(true)}
+              className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-[#166534] bg-green-50 hover:bg-green-100"
+            >
+              +{LANGUAGE_OPTIONS.length - 9} more languages
+            </button>
+          )}
         </div>
       </div>
 
@@ -297,12 +349,12 @@ export default function AIAssistant() {
                         {speakingId === m.id ? (
                           <>
                             <VolumeX className="w-3 h-3" />
-                            <span>Stop voice</span>
+                            <span>{langPack.stopLabel}</span>
                           </>
                         ) : (
                           <>
                             <Volume2 className="w-3 h-3" />
-                            <span>Listen</span>
+                            <span>{langPack.listenLabel}</span>
                           </>
                         )}
                       </button>
@@ -362,7 +414,7 @@ export default function AIAssistant() {
 
             <input
               type="text"
-              placeholder="Ask AgriBot about mandi prices, optimal harvesting, bidding, or pest diagnosis..."
+              placeholder={langPack.placeholder}
               value={input}
               onChange={(e) => setInput(e.target.value)}
               className="flex-1 px-4 py-3 rounded-2xl border border-gray-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-[#166534]"

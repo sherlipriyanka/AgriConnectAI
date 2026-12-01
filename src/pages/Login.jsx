@@ -66,7 +66,8 @@ export default function Login() {
         window.dispatchEvent(new Event('agri-auth-change'));
 
         setTimeout(() => {
-          navigate(res.user?.role === 'buyer' ? '/buyer' : '/farmer');
+          const r = res.user?.role;
+          navigate(r === 'admin' ? '/admin' : r === 'buyer' ? '/buyer' : '/farmer');
         }, 600);
       } catch (err) {
         const msg = err.message || 'Login failed';
