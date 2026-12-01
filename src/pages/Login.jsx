@@ -13,7 +13,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from 'lucide-react';
-import { authApi } from '../api/client';
+import { authApi, clearSession, isUserSuspended } from '../api/client';
 import { LANGUAGE_OPTIONS } from '../i18n';
 
 export default function Login() {
@@ -61,6 +61,12 @@ export default function Login() {
         const res = await authApi.login({ email, password, role });
         if (!res.access_token) {
           throw new Error('Authentication token was not returned by server.');
+        }
+        if (isUserSuspended(res.user)) {
+          clearSession();
+          window.dispatchEvent(new Event('agri-auth-change'));
+          setError('Your account has been suspended by the platform administrator. Contact support for reactivation.');
+          return;
         }
         setSuccessMsg('Login successful! Redirecting to dashboard...');
         window.dispatchEvent(new Event('agri-auth-change'));

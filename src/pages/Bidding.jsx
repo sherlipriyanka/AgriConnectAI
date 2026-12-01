@@ -7,7 +7,7 @@ import {
   MapPin,
   Zap,
 } from 'lucide-react';
-import { bidsApi, cropsApi, getStoredUser } from '../api/client';
+import { bidsApi, cropsApi, getStoredUser, isListingRemoved } from '../api/client';
 import { getCropImage, getCropTitle, handleCropImageError } from '../utils/cropImages';
 
 export default function Bidding() {
@@ -115,7 +115,7 @@ export default function Bidding() {
     try {
       const res = await cropsApi.getAll({ status: 'all' });
       const list = Array.isArray(res) ? res : res?.crops || [];
-      const openList = list.filter((c) => c.status !== 'sold');
+      const openList = list.filter((c) => c.status !== 'sold' && !isListingRemoved(c.id));
       if (openList.length === 0) return;
 
       const enriched = await Promise.all(

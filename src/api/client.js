@@ -44,6 +44,44 @@ export function isAuthenticated() {
   return Boolean(user && token && token !== 'demo-token');
 }
 
+const ADMIN_CONTROLS_KEY = 'agri_admin_controls';
+
+export function getAdminControls() {
+  try {
+    const raw = localStorage.getItem(ADMIN_CONTROLS_KEY);
+    return raw
+      ? JSON.parse(raw)
+      : { suspended: {}, verified: {}, removedUsers: {}, removedListings: {}, extraUsers: [] };
+  } catch {
+    return { suspended: {}, verified: {}, removedUsers: {}, removedListings: {}, extraUsers: [] };
+  }
+}
+
+export function saveAdminControls(controls) {
+  localStorage.setItem(ADMIN_CONTROLS_KEY, JSON.stringify(controls));
+  window.dispatchEvent(new Event('agri-admin-controls-change'));
+}
+
+export function getUserControlKey(user) {
+  if (!user) return '';
+  return String(user.phone || user.mobile || user.email || user.id || '').toLowerCase();
+}
+
+export function isUserSuspended(user) {
+  if (!user || user.role === 'admin') return false;
+  const controls = getAdminControls();
+  const keys = [user.id, user.phone, user.mobile, user.email]
+    .filter(Boolean)
+    .map((k) => String(k).toLowerCase());
+  return keys.some((k) => Boolean(controls.suspended?.[k] || controls.removedUsers?.[k]));
+}
+
+export function isListingRemoved(cropId) {
+  if (!cropId) return false;
+  const controls = getAdminControls();
+  return Boolean(controls.removedListings?.[String(cropId)]);
+}
+
 // ─── Base Fetch Wrapper ──────────────────────────────────────────────────────
 async function request(endpoint, options = {}) {
   const token = getStoredToken();
@@ -113,6 +151,13 @@ export const authApi = {
       setSession(data.user, data.access_token);
     }
     return data;
+  },
+
+  adminCreateUser: async (userData) => {
+    return request('/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(userData),
+    });
   },
 
   me: () => request('/auth/me'),

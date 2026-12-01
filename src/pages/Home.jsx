@@ -11,7 +11,7 @@ import {
   FileText,
   ShieldCheck,
 } from 'lucide-react';
-import { cropsApi, getStoredUser, isAuthenticated } from '../api/client';
+import { cropsApi, getStoredUser, isAuthenticated, isListingRemoved } from '../api/client';
 import { getCropImage, getCropTitle, handleCropImageError } from '../utils/cropImages';
 
 export default function Home() {
@@ -115,6 +115,7 @@ export default function Home() {
   ];
 
   const filteredCrops = featuredCrops.filter((crop) => {
+    if (isListingRemoved(crop.id)) return false;
     const q = search.toLowerCase();
     const title = getCropTitle(crop).toLowerCase();
     const loc = `${crop.district || ''} ${crop.state || ''}`.toLowerCase();

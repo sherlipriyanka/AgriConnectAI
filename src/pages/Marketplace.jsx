@@ -9,7 +9,7 @@ import {
   TrendingUp,
   ShieldCheck,
 } from 'lucide-react';
-import { cropsApi, bidsApi, getStoredUser } from '../api/client';
+import { cropsApi, bidsApi, getStoredUser, isListingRemoved } from '../api/client';
 import { getCropImage, getCropTitle, handleCropImageError } from '../utils/cropImages';
 
 export default function Marketplace({ mode = 'market' }) {
@@ -224,6 +224,7 @@ export default function Marketplace({ mode = 'market' }) {
 
   // Filter and sort logic
   const filteredCrops = crops.filter((item) => {
+    if (isListingRemoved(item.id)) return false;
     const q = search.toLowerCase();
     const title = getCropTitle(item).toLowerCase();
     const loc = `${item.district || ''} ${item.state || ''}`.toLowerCase();

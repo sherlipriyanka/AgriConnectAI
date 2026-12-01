@@ -12,26 +12,28 @@ import Bidding from './pages/Bidding';
 import MarketInsights from './pages/MarketInsights';
 import AIAssistant from './pages/AIAssistant';
 import Admin from './pages/Admin';
-import { isAuthenticated, clearSession } from './api/client';
+import { getStoredUser, isAuthenticated, isUserSuspended, clearSession } from './api/client';
 
 function ProtectedRoute({ children }) {
   const [authed, setAuthed] = useState(() => {
-    const ok = isAuthenticated();
+    const ok = isAuthenticated() && !isUserSuspended(getStoredUser());
     if (!ok) clearSession();
     return ok;
   });
 
   useEffect(() => {
     const syncAuth = () => {
-      const ok = isAuthenticated();
+      const ok = isAuthenticated() && !isUserSuspended(getStoredUser());
       if (!ok) clearSession();
       setAuthed(ok);
     };
     window.addEventListener('storage', syncAuth);
     window.addEventListener('agri-auth-change', syncAuth);
+    window.addEventListener('agri-admin-controls-change', syncAuth);
     return () => {
       window.removeEventListener('storage', syncAuth);
       window.removeEventListener('agri-auth-change', syncAuth);
+      window.removeEventListener('agri-admin-controls-change', syncAuth);
     };
   }, []);
 
